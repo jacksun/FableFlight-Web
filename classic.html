@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1220">
+<title>FableFlight — web</title>
+<!--
+  Shell de jeu FableFlight (portage Rust -> wasm + WebGPU).
+  Autonome : aucun build, aucune dépendance. Ouvrir via serve.py (COOP/COEP)
+  ou un hébergement https. WebGPU exige un contexte sécurisé : https ou
+  localhost — un http:// sur le réseau local ne donnera PAS navigator.gpu
+  sur la tablette (voir README.md).
+
+  MODULE WASM (chantier Rust) :
+  Le paquet wasm-bindgen (cible --target web) vit dans ./pkg/
+  (fablegame.js + fablegame_bg.wasm) et WASM_ENTRY ci-dessous pointe
+  dessus. loadGame() fait : import() -> init() -> start(canvas) si exporté.
+  Le canvas a l'id "game" ; winit-web peut aussi créer le sien, auquel cas
+  il faudra l'insérer dans #stage et masquer #game.
+  Si le .wasm est absent ou échoue, loadGame() le dit honnêtement et le
+  shell reste utilisable pour tester les contrôles tactiles (touch.js).
+  Limites textures échantillonnées/étage : 27 = qualité max,
+  16–26 = mode core automatique, <16 = arrêt avec diagnostic.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden; background: #0a1220; color: #eef3fb;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overscroll-behavior: none; touch-action: none;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  }
+  #stage { position: fixed; inset: 0;
+    background: linear-gradient(#7db3e8 0%, #cfe4f7 62%, #5d7a52 63%, #3d5636 100%); }
+  #placeholderLabel { position: absolute; left: 0; right: 0; top: 28%; text-align: center;
+    color: rgba(10,18,32,.6); font-weight: 600; font-size: clamp(14px, 2.4vw, 20px); padding: 0 20px; }
+  #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 30; display: flex;
+    align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(120% 90% at 50% 0%, #16283f 0%, #0a1220 62%);
+  }
+  .card { max-width: 560px; width: 100%; text-align: center; }
+  .card h1 { font-size: clamp(30px, 6vw, 46px); letter-spacing: .02em; font-weight: 800; }
+  .card h1 span { color: #2e7df6; }
+  .sub { margin-top: 6px; color: #9db4d0; font-size: 15px; }
+  #status { margin: 28px 0 10px; font-size: 16px; min-height: 24px; }
+  #barWrap { height: 10px; border-radius: 5px; background: rgba(255,255,255,.14); overflow: hidden; }
+  #bar { height: 100%; width: 0%; border-radius: 5px; background: #2e7df6; transition: width .25s ease; }
+  #detail { margin-top: 10px; color: #7e95b4; font-size: 13px; min-height: 18px; }
+  .btn {
+    display: inline-block; margin: 18px 6px 0; padding: 13px 22px; border-radius: 14px;
+    border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08);
+    color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+  }
+  .btn.primary { background: #2e7df6; border-color: #2e7df6; }
+  .btn:active { transform: scale(.98); }
+  #error { display: none; }
+  #error .card { text-align: left; background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 18px; padding: 26px; }
+  #error h2 { font-size: 24px; margin-bottom: 12px; }
+  #error p { color: #c4d3e6; line-height: 1.55; margin-bottom: 10px; font-size: 15px; }
+  #error code { background: rgba(255,255,255,.12); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+  #error a { color: #6aa8ff; }
+  #diag { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px;
+    color: #8fa8c4; white-space: pre-wrap; word-break: break-word; margin-top: 14px; }
+
+  #cornerBtns { position: fixed; top: 12px; right: 12px; z-index: 25; display: flex; gap: 10px; }
+  .corner {
+    min-width: 52px; min-height: 48px; padding: 6px 10px; border-radius: 14px;
+    border: 2px solid rgba(255,255,255,.4); background: rgba(10,18,32,.42);
+    color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+  }
+  .corner small { display: block; font-size: 11px; font-weight: 600; color: rgba(255,255,255,.7); }
+  #showTouch { display: none; }
+  #hud {
+    position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 24;
+    padding: 7px 14px; border-radius: 999px; background: rgba(10,18,32,.45);
+    border: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.85);
+    font-size: 13px; font-weight: 600; display: none; pointer-events: none;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="stage"><div id="placeholderLabel">Module wasm pas encore branché — contrôles tactiles actifs</div><canvas id="game"></canvas></div>
+
+<div id="hud"></div>
+<div id="cornerBtns">
+  <button class="corner" id="showTouch">Contrôles<small>tactiles</small></button>
+  <button class="corner" id="fsBtn">⛶<small>plein écran</small></button>
+</div>
+
+<div class="overlay" id="loading">
+  <div class="card">
+    <h1>Fable<span>Flight</span></h1>
+    <p class="sub">Le vrai moteur Rust, dans le navigateur — WebGPU</p>
+    <p id="status">Vérification de WebGPU…</p>
+    <div id="barWrap"><div id="bar"></div></div>
+    <p id="detail"></p>
+    <div id="loadBtns" style="display:none">
+      <button class="btn primary" id="testTouchBtn">Tester les contrôles tactiles</button>
+      <button class="btn" id="retryBtn">Réessayer</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="error">
+  <div class="card">
+    <h2 id="errorTitle">WebGPU indisponible</h2>
+    <div id="errorBody"></div>
+    <p><a href="probe-webgpu.html">Ouvrir la sonde WebGPU</a> pour mesurer ce que cet appareil expose réellement.</p>
+    <p><a href="?minimal=1">Test minimal WebGPU</a> : un triangle, aucun asset du jeu — prouve si le device/surface tient seul.</p>
+    <p id="diag"></p>
+    <button class="btn" id="errorTouchBtn">Tester quand même les contrôles tactiles</button>
+  </div>
+</div>
+
+<script src="touch.js"></script>
+<script>
+'use strict';
+/* ======================================================================
+   Configuration du branchement wasm.
+   - WASM_ENTRY : './pkg/fablegame.js' (sortie wasm-bindgen --target web).
+     Limites textures échantillonnées/étage : 27 = qualité max,
+     16–26 = mode core automatique, <16 = arrêt avec diagnostic.
+   - RENDER_SCALE : échelle de rendu interne relative au DPR. Sur la
+     Tab K11 (2560x1600, Mali-G57) viser 0.5–0.67 d'après l'audit ;
+     1.0 sur PC. Surchargeable par ?scale=0.6.
+   ====================================================================== */
+var WASM_ENTRY = './pkg/fablegame.js'; // chantier D : wasm-bindgen --target web, entrée #[wasm_bindgen(start)]
+var params = new URLSearchParams(location.search);
+var RENDER_SCALE = Math.min(2, Math.max(0.25, parseFloat(params.get('scale')) || 0.67));
+
+var canvas = document.getElementById('game');
+var loadingEl = document.getElementById('loading');
+var errorEl = document.getElementById('error');
+var statusEl = document.getElementById('status');
+var detailEl = document.getElementById('detail');
+var barEl = document.getElementById('bar');
+var hudEl = document.getElementById('hud');
+
+/* API progression, utilisable aussi depuis le wasm (window.FableShell). */
+window.FableShell = {
+  setProgress: function (fraction, label) {
+    barEl.style.width = Math.round(Math.max(0, Math.min(1, fraction)) * 100) + '%';
+    if (label) statusEl.textContent = label;
+  },
+  setDetail: function (text) { detailEl.textContent = text || ''; },
+  /* Préparation du vol étalée (petit GPU) : réafficher l'overlay de
+     progression sans toucher au mode des contrôles tactiles. */
+  showPrep: function () { loadingEl.style.display = 'flex'; },
+  hidePrep: function () { loadingEl.style.display = 'none'; },
+  hideLoading: function () {
+    loadingEl.style.display = 'none';
+    /* Menu affiché : contrôles de vol masqués, barre menu tactile seule
+       (le Rust posera 'fly'/'pause'/'loading' via setTouchMode). */
+    if (window.FableTouchUI) window.FableTouchUI.setMode('menu');
+  },
+  /* Canal tactile (chantier H) : le Rust signale le mode de jeu, accuse
+     réception du canal analogique window.FableTouch (coupe alors tout
+     événement clavier synthétique anti-doublon) et peut resynchroniser
+     l'affichage du slider gaz sans l'appliquer. */
+  setTouchMode: function (mode) { if (window.FableTouchUI) window.FableTouchUI.setMode(mode); },
+  setTouchAnalog: function (on) { if (window.FableTouchUI) window.FableTouchUI.setAnalog(on); },
+  setTouchThrottle: function (v) { if (window.FableTouchUI) window.FableTouchUI.setThrottle(v, false); },
+  showError: function (title, html) { showError(title, html); },
+  canvas: canvas,
+  renderScale: RENDER_SCALE
+};
+
+function diagText() {
+  return [
+    'contexte sécurisé : ' + window.isSecureContext,
+    'origine : ' + location.origin,
+    'navigator.gpu : ' + ('gpu' in navigator ? 'présent' : 'ABSENT'),
+    'crossOriginIsolated : ' + window.crossOriginIsolated,
+    'écran : ' + screen.width + 'x' + screen.height + ' · DPR ' + window.devicePixelRatio,
+    'UA : ' + navigator.userAgent
+  ].join('\n');
+}
+
+function showError(title, html) {
+  loadingEl.style.display = 'none';
+  /* v10: GPU/wasm not wired up — never leave live-looking touch
+     controls (Vol rapide etc.) floating over a dead game. */
+  window.__fableDead = true;
+  var touchEl = document.getElementById('touch');
+  if (touchEl) touchEl.style.display = 'none';
+  var cornerEl = document.getElementById('cornerBtns');
+  if (cornerEl) cornerEl.style.display = 'none';
+  document.getElementById('errorTitle').textContent = title;
+  document.getElementById('errorBody').innerHTML = html;
+  document.getElementById('diag').textContent = diagText();
+  errorEl.style.display = 'flex';
+}
+
+/* ------------------------------------------------ canvas / resize / DPR */
+function resizeCanvas() {
+  /* Chantier D : quand le wasm est branché, winit/wgpu possèdent la
+     taille du canvas (backing store + style inline) ; le shell ne doit
+     plus la réécrire, sinon les deux se battent à chaque resize. */
+  if (WASM_ENTRY) return;
+  var w = window.innerWidth, h = window.innerHeight;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var bw = Math.max(1, Math.round(w * dpr * RENDER_SCALE));
+  var bh = Math.max(1, Math.round(h * dpr * RENDER_SCALE));
+  if (canvas.width !== bw || canvas.height !== bh) {
+    canvas.width = bw; canvas.height = bh;
+    drawPlaceholder();
+  }
+}
+var resizeQueued = false;
+function queueResize() {
+  if (resizeQueued) return; resizeQueued = true;
+  requestAnimationFrame(function () { resizeQueued = false; resizeCanvas(); });
+}
+window.addEventListener('resize', queueResize);
+window.addEventListener('orientationchange', queueResize);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', queueResize);
+
+/* Fond d'attente honnête : dégradé CSS derrière le canvas, PAS un contexte
+   2D sur #game — prendre getContext('2d') empêcherait ensuite
+   getContext('webgpu') sur le même canvas. Le libellé se masque au boot. */
+var placeholderOn = true;
+function drawPlaceholder() {
+  document.getElementById('placeholderLabel').style.display = placeholderOn ? 'block' : 'none';
+}
+
+/* ------------------------------------------- anti scroll / zoom tactile */
+document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+
+/* --------------------------------------------------------- plein écran */
+var wakeLock = null;
+function requestWakeLock() {
+  if ('wakeLock' in navigator) {
+    navigator.wakeLock.request('screen').then(function (wl) { wakeLock = wl; }).catch(function () {});
+  }
+}
+document.getElementById('fsBtn').addEventListener('click', function () {
+  if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); return; }
+  var p = document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  if (p && p.catch) p.catch(function () { document.documentElement.requestFullscreen().catch(function () {}); });
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('landscape').catch(function () {}); // refusé hors plein écran sur certains navigateurs : sans gravité
+  }
+  requestWakeLock();
+});
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && document.fullscreenElement) requestWakeLock();
+});
+
+/* ---------------------------------------------- retour visuel des axes */
+function refreshHud() {
+  var t = window.FableTouch;
+  if (!t) return;
+  hudEl.textContent =
+    'pitch ' + t.pitch.toFixed(2) + ' · roll ' + t.roll.toFixed(2) +
+    ' · gaz ' + Math.round(t.throttle * 100) + ' %' +
+    (t.brake ? ' · FREIN' : '') + (t.boost ? ' · BOOST' : '');
+}
+if (window.FableTouch) window.FableTouch.onChange(refreshHud);
+document.getElementById('showTouch').addEventListener('click', function () {
+  if (window.FableTouchUI) window.FableTouchUI.show();
+});
+function enterTouchTest() {
+  loadingEl.style.display = 'none'; errorEl.style.display = 'none';
+  hudEl.style.display = 'block'; refreshHud();
+  if (window.FableTouchUI) { window.FableTouchUI.setMode('fly'); window.FableTouchUI.show(); }
+  drawPlaceholder();
+}
+document.getElementById('testTouchBtn').addEventListener('click', enterTouchTest);
+document.getElementById('errorTouchBtn').addEventListener('click', enterTouchTest);
+document.getElementById('retryBtn').addEventListener('click', function () { loadGame(); });
+
+/* ============================================================ loadGame()
+   Point de branchement unique du module wasm.
+   Étapes : 1) contexte sécurisé + navigator.gpu, 2) adapter WebGPU,
+   3) si WASM_ENTRY est défini : import du glue wasm-bindgen, init(),
+      puis start(canvas) / main() si exporté. La progression réelle du
+      téléchargement du .wasm est affichée quand le glue le permet
+      (fetch du .wasm avec lecture du flux avant init).
+   Tant que WASM_ENTRY vaut null, on s'arrête après l'étape 2 en le disant.
+   ====================================================================== */
+
+/* Chantier Z: ?minimal=1 — trivial WebGPU loop (clear + triangle),
+   no game asset/pipeline at all. Proves device+surface presentation
+   holds on the tablet independently of the game. */
+async function runMinimal() {
+  loadingEl.style.display = 'flex'; errorEl.style.display = 'none';
+  FableShell.setProgress(0.2, 'Test minimal WebGPU…');
+  try {
+    var adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) { showError('Test minimal', '<p>Aucun adapter WebGPU.</p>'); return; }
+    var device = await adapter.requestDevice();
+    var info = adapter.info || {};
+    device.lost.then(function (i) {
+      showError('Test minimal : device perdu', '<p><code>' + i.reason + ' : ' + i.message + '</code></p><p>Frames présentées : ' + frames + ' en ' + ((performance.now()-t0)/1000).toFixed(1) + ' s</p>');
+    });
+    var ctx = canvas.getContext('webgpu');
+    var fmt = navigator.gpu.getPreferredCanvasFormat();
+    canvas.width = Math.max(1, Math.round(innerWidth * devicePixelRatio));
+    canvas.height = Math.max(1, Math.round(innerHeight * devicePixelRatio));
+    ctx.configure({ device: device, format: fmt, alphaMode: 'opaque' });
+    var mod = device.createShaderModule({ code: '@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { var p = array(vec2f(0.0,0.6), vec2f(-0.6,-0.5), vec2f(0.6,-0.5)); return vec4f(p[i], 0.0, 1.0); } @fragment fn fs() -> @location(0) vec4f { return vec4f(0.18,0.49,0.96,1.0); }' });
+    var pipe = device.createRenderPipeline({ layout: 'auto', vertex: { module: mod, entryPoint: 'vs' }, fragment: { module: mod, entryPoint: 'fs', targets: [{ format: fmt }] }, primitive: { topology: 'triangle-list' } });
+    var frames = 0; var t0 = performance.now();
+    placeholderOn = false; drawPlaceholder();
+    function frame() {
+      var enc = device.createCommandEncoder();
+      var rp = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', clearValue: { r: 0.012, g: 0.03, b: 0.07, a: 1 }, storeOp: 'store' }] });
+      rp.setPipeline(pipe); rp.draw(3); rp.end();
+      device.queue.submit([enc.finish()]);
+      frames++;
+      if (frames % 30 === 0) {
+        FableShell.setProgress(1, 'Test minimal OK — triangle WebGPU');
+        FableShell.setDetail('GPU : ' + [info.vendor, info.architecture].filter(Boolean).join(' ') + ' · frames présentées : ' + frames + ' · ' + ((performance.now()-t0)/1000).toFixed(1) + ' s · si ça tient, le device/surface est sain et le souci est dans le jeu.');
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  } catch (e) {
+    showError('Test minimal en échec', '<p><code>' + (e && e.message ? e.message : e) + '</code></p>');
+  }
+}
+
+async function loadGame() {
+  if (params.get('minimal') === '1') { runMinimal(); return; }
+  errorEl.style.display = 'none';
+  loadingEl.style.display = 'flex';
+  document.getElementById('loadBtns').style.display = 'none';
+  FableShell.setProgress(0.05, 'Vérification de WebGPU…');
+  FableShell.setDetail('');
+
+  if (!window.isSecureContext) {
+    showError('Contexte non sécurisé : WebGPU est bloqué',
+      '<p>Cette page est servie en <code>' + location.protocol + '//' + location.host + '</code>. ' +
+      'Les navigateurs ne donnent <code>navigator.gpu</code> que sur <b>https</b> ou <b>localhost</b>.</p>' +
+      '<p>Sur la tablette, un <code>http://192.168.…</code> du réseau local ne suffira donc pas, ' +
+      'même si le serveur répond. Options réelles dans <code>README.md</code> : tunnel https, ' +
+      'hébergement statique https, ou flag Chrome ' +
+      '<code>--unsafely-treat-insecure-origin-as-secure</code>.</p>');
+    return;
+  }
+  if (!('gpu' in navigator)) {
+    showError('WebGPU absent de ce navigateur',
+      '<p><code>navigator.gpu</code> n\'existe pas ici. FableFlight repose sur les compute shaders ' +
+      'et les storage buffers : <b>aucun fallback WebGL2 possible</b> sans réécrire le renderer.</p>' +
+      '<p>Essaie Chrome ou Edge récent (Chrome Android ≥ 121 sur la tablette).</p>');
+    return;
+  }
+
+  FableShell.setProgress(0.18, 'Demande de l\'adapter GPU…');
+  var adapter = null;
+  try { adapter = await navigator.gpu.requestAdapter(); } catch (e) { /* traité ci-dessous */ }
+  if (!adapter) {
+    showError('Aucun adapter WebGPU',
+      '<p><code>navigator.gpu</code> existe mais <code>requestAdapter()</code> ne renvoie rien : ' +
+      'GPU non pris en charge ou WebGPU désactivé dans ce navigateur.</p>');
+    return;
+  }
+  var info = adapter.info || {};
+  FableShell.setDetail('GPU : ' + [info.vendor, info.architecture, info.description].filter(Boolean).join(' ') +
+    (adapter.limits ? ' · limites WebGPU — texture 2D max : ' + adapter.limits.maxTextureDimension2D +
+      ' · textures échantillonnées/étage : ' + adapter.limits.maxSampledTexturesPerShaderStage +
+      ' · storage buffers/étage : ' + adapter.limits.maxStorageBuffersPerShaderStage +
+      ' · storage textures/étage : ' + adapter.limits.maxStorageTexturesPerShaderStage +
+      ' (moteur : texture 2D 8192, storage buffers 8, storage textures 4 ; ' +
+      'textures échantillonnées/étage : 27 = qualité max, 16–26 = mode core automatique, ' +
+      '<16 = arrêt avec diagnostic)' : ''));
+
+  if (!WASM_ENTRY) {
+    FableShell.setProgress(0.35, 'WebGPU OK — module wasm pas encore construit');
+    FableShell.setDetail(detailEl.textContent + ' · Le chantier Rust n\'a pas encore livré le .wasm : rien à charger pour l\'instant, et ce shell ne prétend pas le contraire.');
+    document.getElementById('loadBtns').style.display = 'block';
+    return;
+  }
+
+  try {
+    FableShell.setProgress(0.45, 'Chargement du module wasm…');
+    var diag2 = params.get('diag2');
+    // v12: ?v=12 (or any ?v=) cache-busts JS+wasm together, so the
+    // tablet can never run a stale mix. Diag2 stays explicit-only.
+    var ver = diag2 ? 'diag2' : (params.get('v') || '11');
+    var mod = await import(WASM_ENTRY + '?v=' + encodeURIComponent(ver));
+    if (typeof mod.default === 'function') {
+      await mod.default({ module_or_path: './pkg/fablegame_bg.wasm?v=' + encodeURIComponent(ver) });
+    }
+    FableShell.setProgress(0.85, 'Démarrage du moteur…');
+    placeholderOn = false; drawPlaceholder();
+    if (typeof mod.start === 'function') mod.start(canvas);
+    else if (typeof mod.main === 'function') mod.main();
+    /* Sinon : le #[wasm_bindgen(start)] du crate a déjà démarré à l'init.
+       Chantier D : ne PAS cacher l'overlay ici — la construction async
+       (adapter, shaders, monde) continue côté Rust, qui appelle
+       FableShell.hideLoading() après la première frame du menu, ou
+       showError() si le boot échoue. */
+    FableShell.setProgress(0.52, 'Moteur démarré, construction…');
+  } catch (err) {
+    showError('Le module wasm n\'a pas démarré',
+      '<p>Échec au chargement de <code>' + WASM_ENTRY + '</code> :</p><p><code>' +
+      String(err && err.message ? err.message : err) + '</code></p>' +
+      '<p>Vérifie que le paquet wasm-pack est bien déposé dans <code>web/pkg/</code> ' +
+      'et servi avec le MIME <code>application/wasm</code>.</p>');
+  }
+}
+
+/* Chantier D : erreurs JS non rattrapées visibles dans la page (sur
+   tablette, pas de devtools sous la main). Les panics Rust passent déjà
+   par FableShell.showError côté wasm. */
+function escHtml(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+window.addEventListener('error', function (e) {
+  if (e.message && e.message.indexOf('ResizeObserver') !== -1) return;
+  /* A released finger racing setPointerCapture is not a game crash. */
+  if (e.message && e.message.indexOf('setPointerCapture') !== -1) return;
+  showError('Erreur JavaScript', '<p><code>' + escHtml(e.message || e.type) + '</code></p>' +
+    (e.filename ? '<p><code>' + escHtml(e.filename + ':' + e.lineno) + '</code></p>' : ''));
+});
+window.addEventListener('unhandledrejection', function (e) {
+  var r = e.reason;
+  showError('Erreur JavaScript (promesse)', '<p><code>' + escHtml(r && r.message ? r.message : r) + '</code></p>');
+});
+
+/* ============================================================ diag2
+   Bisection dans le vrai jeu (18/12/2026, après diag1 tout vert).
+   ?diag2=run : écran de départ puis séquence automatique, un étage
+   par chargement de page frais, résultats en localStorage. Sans
+   ?diag2, le jeu est strictement inchangé. */
+var DIAG2_STAGES = [
+  { n:1, secs:6,  name:'1 · Shell seul', desc:'Page + tactile + diagnostic adapter, aucun wasm, aucun contexte WebGPU.' },
+  { n:2, secs:8,  name:'2 · Wasm + assets de boot', desc:'Vrai boot jusqu\'aux assets, sans device ni renderer.' },
+  { n:3, secs:10, name:'3 · Renderer + egui sans Game', desc:'Vrai Renderer complet, présentation egui seule, pas de Game.' },
+  { n:4, secs:10, name:'4 · Menu réel sans avion, monde ni fetch', desc:'Game + menu egui réel, avion vide, streaming et fetch menu coupés.' },
+  { n:5, secs:10, name:'5 · + avion réel', desc:'Une variable : génération et upload GPU du C172.' },
+  { n:6, secs:10, name:'6 · + fetch assets menu', desc:'Une variable : groupe world, still avion, paint, pendant le menu.' },
+  { n:7, secs:15, name:'7 · + streaming monde (= v8 + garde bake)', desc:'Une variable : world.update, tuiles, uploads, night-lights 26 Mo. Reproduction v8.' },
+  { n:8, secs:15, name:'8 · Streaming + première frame pacée', desc:'Une variable vs 7 : première frame par le pacer, pas synchrone.' },
+  { n:9, secs:15, name:'9 · Correctif : pas de streaming au menu minimal', desc:'Une variable vs 8 : world.update coupé au menu. Le correctif candidat.' }
+];
+var DIAG2_KEY = 'fable-diag-diag2';
+function diag2Results() { try { return JSON.parse(localStorage.getItem(DIAG2_KEY) || '{}'); } catch (e) { return {}; } }
+function diag2Save(r) { try { localStorage.setItem(DIAG2_KEY, JSON.stringify(r)); } catch (e) {} }
+function diag2Esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function diag2VerdictLine(r) {
+  if (!r) return '<span style="color:#7e95b4">en attente</span>';
+  var cls = r.verdict === 'OK' ? '#5ee08a' : (r.verdict === 'DÉGRADÉ' ? '#ffd166' : '#ff8a7a');
+  return '<span style="color:' + cls + ';font-weight:800">' + diag2Esc(r.verdict) + '</span> · ' +
+    r.frames + ' frames · ' + r.fps + ' fps · tenue ' + r.hold + ' s · boot ' + r.boot + ' s · rAF ' + r.raf +
+    (r.error ? ' · ' + diag2Esc(r.error.slice(0, 130)) : '');
+}
+function diag2Hud() {
+  var hud = document.createElement('div');
+  hud.id = 'diag2hud';
+  hud.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;pointer-events:none;padding:12px 16px;font-family:system-ui,sans-serif';
+  hud.innerHTML =
+    '<div style="background:rgba(6,12,24,.86);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:12px 16px">' +
+    '<div style="font-size:14px;font-weight:800;letter-spacing:.14em;color:#6aa8ff">DIAG2 · VRAI JEU · 18/12/2026</div>' +
+    '<div id="d2name" style="font-size:clamp(24px,4.4vw,40px);font-weight:800;line-height:1.12"></div>' +
+    '<div id="d2desc" style="font-size:clamp(14px,2.1vw,19px);color:#b9cbe4"></div>' +
+    '<div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:8px;font-variant-numeric:tabular-nums">' +
+    '<div><b id="d2frames" style="display:block;font-size:clamp(28px,4.6vw,48px);line-height:1">0</b><span style="font-size:13px;font-weight:700;color:#8fa8c4">FRAMES PRÉSENTÉES</span></div>' +
+    '<div><b id="d2fps" style="display:block;font-size:clamp(28px,4.6vw,48px);line-height:1">—</b><span style="font-size:13px;font-weight:700;color:#8fa8c4">FPS</span></div>' +
+    '<div><b id="d2raf" style="display:block;font-size:clamp(28px,4.6vw,48px);line-height:1">0</b><span style="font-size:13px;font-weight:700;color:#8fa8c4">RAF JS</span></div>' +
+    '<div><b id="d2hold" style="display:block;font-size:clamp(28px,4.6vw,48px);line-height:1">—</b><span style="font-size:13px;font-weight:700;color:#8fa8c4">TENUE / RESTE</span></div></div>' +
+    '<div id="d2step" style="margin-top:8px;font-size:16px;color:#c4d3e6"></div>' +
+    '<div id="d2config" style="margin-top:4px;font-family:ui-monospace,monospace;font-size:12.5px;color:#9db4d0;word-break:break-word"></div>' +
+    '<div id="d2error" style="margin-top:6px;font-size:16px;font-weight:700;color:#ff8a7a;word-break:break-word"></div></div>' +
+    '<div style="flex:1"></div>' +
+    '<div id="d2results" style="background:rgba(6,12,24,.86);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 16px;font-size:clamp(13px,1.9vw,17px);line-height:1.45;font-variant-numeric:tabular-nums"></div>';
+  document.body.appendChild(hud);
+  return hud;
+}
+function diag2RenderResults(current) {
+  var r = diag2Results();
+  document.getElementById('d2results').innerHTML = DIAG2_STAGES.map(function (s) {
+    return '<div>' + (s.n === current ? '▶ ' : '') + '<b>' + s.n + '</b> ' + diag2VerdictLine(r[s.n]) + '</div>';
+  }).join('');
+}
+function diag2Card(title, bodyHtml, btnLabel, onBtn) {
+  diag2Hud();
+  document.getElementById('d2name').textContent = title;
+  document.getElementById('d2results').innerHTML = bodyHtml;
+  var b = document.createElement('button');
+  b.textContent = btnLabel;
+  b.style.cssText = 'pointer-events:auto;position:fixed;left:50%;top:52%;transform:translate(-50%,-50%);z-index:50;padding:20px 38px;border-radius:16px;border:0;background:#2e7df6;color:#fff;font-size:24px;font-weight:800;cursor:pointer;touch-action:manipulation';
+  b.addEventListener('click', onBtn);
+  document.body.appendChild(b);
+}
+function diag2Run() {
+  var p = params.get('diag2');
+  if (!p) return false;
+  if (p === 'run') {
+    loadingEl.style.display = 'none';
+    diag2Card('Sonde diag2 — vrai jeu',
+      '<p style="font-size:19px;line-height:1.55">9 étages automatiques dans le vrai jeu, environ 3 minutes.<br>Tablette en paysage, ne touche à rien pendant la séquence.<br>À la fin : capture du tableau complet.</p>',
+      'Lancer diag2', function () {
+        diag2Save({});
+        location.href = location.pathname + '?v=diag2&diag2=1&auto=1';
+      });
+    return true;
+  }
+  if (p === 'done') {
+    loadingEl.style.display = 'none';
+    var r = diag2Results();
+    var lines = DIAG2_STAGES.map(function (s) {
+      return '<div><b>' + diag2Esc(s.name) + '</b><br>' + diag2VerdictLine(r[s.n]) + '</div>';
+    }).join('');
+    diag2Card('Diag2 terminée — capture cet écran', lines, 'Copier le résultat', function () {
+      var txt = 'DIAG2 FableFlight 18/12/2026\n' + DIAG2_STAGES.map(function (s) {
+        var x = r[s.n];
+        return x ? (s.name + ' : ' + x.verdict + ' · ' + x.frames + ' frames · ' + x.fps + ' fps · tenue ' + x.hold + ' s · boot ' + x.boot + ' s · rAF ' + x.raf + (x.error ? ' · ' + x.error : '') + (x.config ? ' · ' + x.config : '')) : (s.name + ' : manquant');
+      }).join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    });
+    return true;
+  }
+  var n = parseInt(p, 10);
+  var stage = DIAG2_STAGES.filter(function (s) { return s.n === n; })[0];
+  if (!stage || params.get('auto') !== '1') return false;
+  diag2Hud();
+  document.getElementById('d2name').textContent = stage.name;
+  document.getElementById('d2desc').textContent = stage.desc;
+  diag2RenderResults(n);
+  var t0 = performance.now(), reachedAt = 0, framesAtReach = 0, raf = 0, rafAtReach = 0, ticks = 0;
+  var last = null, finished = false;
+  function rafLoop() { raf++; if (!finished) requestAnimationFrame(rafLoop); }
+  requestAnimationFrame(rafLoop);
+  function finish(verdict, error) {
+    if (finished) return; finished = true;
+    var now = performance.now();
+    var hold = reachedAt ? (now - reachedAt) / 1000 : 0;
+    var frames = last ? Math.max(0, last.frames - framesAtReach) : 0;
+    if (n <= 2) frames = raf - rafAtReach;
+    var fps = hold > 0.5 ? Math.round(frames / hold * 10) / 10 : 0;
+    var r = diag2Results();
+    r[n] = { verdict: verdict, frames: frames, fps: fps,
+      hold: Math.round(hold * 10) / 10,
+      boot: Math.round(((reachedAt || now) - t0) / 100) / 10,
+      raf: raf - rafAtReach, error: error || (last && last.error) || '',
+      config: (last && last.config) || '', step: (last && last.step) || '' };
+    diag2Save(r);
+    diag2RenderResults(n);
+    setTimeout(function () {
+      location.href = location.pathname + (n >= 9 ? '?v=diag2&diag2=done' : '?v=diag2&diag2=' + (n + 1) + '&auto=1');
+    }, 900);
+  }
+  var iv = setInterval(function () {
+    ticks++;
+    var now = performance.now();
+    try { last = window.__fableDiag ? JSON.parse(window.__fableDiag) : last; } catch (e) {}
+    if (n === 1 && !reachedAt) { reachedAt = now; rafAtReach = raf; }
+    if (last && last.reached && !reachedAt) { reachedAt = now; framesAtReach = last.frames; rafAtReach = raf; }
+    var frames = n <= 2 ? raf - rafAtReach : (last ? Math.max(0, last.frames - framesAtReach) : 0);
+    var hold = reachedAt ? (now - reachedAt) / 1000 : 0;
+    document.getElementById('d2frames').textContent = frames;
+    document.getElementById('d2fps').textContent = hold > 0.5 ? Math.round(frames / hold) : '—';
+    document.getElementById('d2raf').textContent = raf - rafAtReach;
+    document.getElementById('d2hold').textContent = reachedAt ?
+      hold.toFixed(1).replace('.', ',') + ' / ' + Math.max(0, stage.secs - hold).toFixed(0) + ' s' :
+      'boot ' + ((now - t0) / 1000).toFixed(0) + ' s';
+    if (last) {
+      document.getElementById('d2step').textContent = last.step || '';
+      if (last.config) document.getElementById('d2config').textContent = last.config;
+      document.getElementById('d2error').textContent = last.error || '';
+    }
+    if (last && last.lost) { clearInterval(iv); setTimeout(function () { finish('DEVICE LOST'); }, 1200); return; }
+    if (!reachedAt && now - t0 > 4000 && errorEl.style.display === 'flex') { clearInterval(iv); finish('BOOT ERREUR', last ? (last.error || last.step) : 'écran erreur shell'); return; }
+    if (!reachedAt && now - t0 > 60000) { clearInterval(iv); finish('BOOT TIMEOUT', last ? last.step : 'aucun heartbeat Rust'); return; }
+    if (reachedAt && hold >= stage.secs) {
+      clearInterval(iv);
+      var fps = frames / hold;
+      if (n <= 2) finish(ticks >= hold * 4 ? 'OK' : 'AFFAMÉ');
+      else finish(fps >= 15 && frames >= 100 ? 'OK' : (fps >= 5 && frames >= 40 ? 'DÉGRADÉ' : 'AFFAMÉ'));
+    }
+  }, 200);
+  return n === 1; /* stage 1: shell only, loadGame must not import wasm */
+}
+var DIAG2_SHELL_ONLY = diag2Run();
+
+resizeCanvas();
+if (!DIAG2_SHELL_ONLY) loadGame();
+</script>
+</body>
+</html>
