@@ -1,13 +1,15 @@
-# FableFlight v20 — densité moyenne distance, mer côtière, avion/minimap (locale, NON publiée)
+# FableFlight v22 — retour budgets v15, stabilité (locale, NON publiée)
+
+P1-P7 après verdict v20 : DPR tactile 0,72→0,85 max, tuiles ≤60/42, build total ≤5 ms/frame, fetch borné, churn anti charge/décharge, caméra pinch/orbite verrouillée. Base v21 locale non publiée.
 
 Base : v18 locale (non publiée) ; v16 publiée sur `main` le 28/12/2026.
 Boucle NO STOP du 28/12/2026 : itération locale jouée en sessions headless
 8 scènes, captures avant/après mêmes angles dans `../sessions/`
-(s21-v18 → s23/s24/s25-v19 → s26-v20, journal `../sessions/JOURNAL.md`).
+(s21-v18 → s23/s24/s25-v19 → s26-v22, journal `../sessions/JOURNAL.md`).
 **Rien n'est publié : aucun push GitHub/Pages sans le oui explicite de
-l’auteur sur la v20.**
+l’auteur sur la v22.**
 
-## Nouveautés v20
+## Nouveautés v22
 
 - **Mer : vagues réelles** — correction du bug d'interpolation `vWave`
   sur le quad de 140 km (les vagues étaient écrasées d'un facteur ~190) :

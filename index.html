@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FableFlight v20 — Côte d'Azur</title>
-<meta name="description" content="FableFlight v20 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
+<title>FableFlight v22 — Côte d'Azur</title>
+<meta name="description" content="FableFlight v22 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
 <style>
 :root{--panel:rgba(10,26,44,.80);--panel2:rgba(12,32,54,.92);--line:rgba(255,255,255,.16);--accent:#ffb703;--accent2:#2ec4b6;--txt:#f4f9ff;--mut:#b9d2e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -123,7 +123,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 
 <div id="menu">
   <div id="menuLeft">
-    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v20</div></div>
+    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v22</div></div>
     <p class="sub">Terrain réel de la Côte d'Azur, décollage de Cannes Mandelieu, carte satellite synchronisée. Un appui et tu voles.</p>
     <div id="starts"></div>
     <button id="go">✈&nbsp; Voler</button>
@@ -149,7 +149,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <div id="gAlt" class="gauge card"><div class="v" id="alt">0</div><div class="u">PIEDS</div><div class="s" id="vario">0 ft/min</div></div>
   <canvas id="horizon" width="220" height="220" style="width:78px;height:78px"></canvas>
   <div id="msg" class="hidden"></div>
-  <div id="perf" class="card">v20</div>
+  <div id="perf" class="card">v22</div>
   <div id="credits">Carte : Google Maps · Imagerie sol : IGN · Relief : Mapterhorn / AWS · Bâtiments/végétation © IGN BD TOPO (Licence Ouverte 2.0) · © OpenStreetMap, OpenFreeMap</div>
 </div>
 
@@ -254,8 +254,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <h2>Contrôles</h2>
   <div class="keys">
     <div><b>Manche tactile</b> gauche : tangage + roulis &nbsp; <b>Gaz tactile</b> droite</div>
-    <div><b>Tourner autour de l'avion</b> : glisse un doigt (ou la souris) sur l'écran libre — droite/gauche = autour, haut = au-dessus, bas = au niveau de l'avion. Lâche : la caméra revient doucement derrière après ~2,5 s. Bouton <b>◎ Recentrer</b> ou double-tap quand tu es décentré = retour immédiat derrière (zoom par défaut).</div>
-    <div><b>Zoom caméra</b> : pincer à deux doigts (en tournant en même temps si tu veux), molette, boutons loupe, double-tap quand la caméra est derrière, Alt+↑/↓. En cockpit, pas d'orbite : le pincement zoome le regard.</div>
+    <div><b>Tourner autour de l'avion</b> : glisse un doigt (ou la souris) sur l'écran libre — droite/gauche = autour, haut = au-dessus, bas = au niveau de l'avion. Lâche : la caméra revient doucement derrière après ~4 s. Bouton <b>◎ Recentrer</b> ou double-tap quand tu es décentré = retour immédiat derrière, sans changer le zoom.</div>
+    <div><b>Zoom caméra</b> : pincer à deux doigts (l'orbite est verrouillée pendant le pincement), molette, boutons loupe, Alt+↑/↓. En cockpit, pas d'orbite : le pincement zoome le regard.</div>
     <div><b>Z / S</b> (clavier AZERTY) pousser / tirer le manche &nbsp; <b>Q / D</b> roulis</div>
     <div><b>Flèches</b> même chose : ↑ pousser, ↓ tirer, ← → roulis</div>
     <div><b>A / E</b> palonnier (lacet) — dirige aussi la roue avant au sol</div>
@@ -269,7 +269,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 <script>
 "use strict";
 /* =====================================================================
-   FableFlight v20 — BD TOPO IGN, végétation réelle, nuages doux, mode rapide, caméra orbitale au doigt, zoom, streaming budgété WebGL, qualité visuelle
+   FableFlight v22 — BD TOPO IGN, végétation réelle, nuages doux, mode rapide, caméra orbitale au doigt, zoom, streaming budgété WebGL, qualité visuelle
    Défaut gratuit (comme l'original) : imagerie Esri World Imagery,
    élévation Mapzen / AWS Terrain Tiles (terrarium).
    Carte : Google Maps officiel intégré (embed satellite, sans clé).
@@ -328,16 +328,18 @@ canvas.addEventListener("webglcontextrestored",()=>{location.reload();});
 if(!gl){document.body.innerHTML="<div style='padding:40px;font-size:20px'>WebGL non disponible sur ce navigateur.</div>";throw new Error("no webgl");}
 gl.getExtension("OES_element_index_uint");
 const ANISO_EXT=gl.getExtension("EXT_texture_filter_anisotropic");
-const ANISO_MAX=ANISO_EXT?Math.min(8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
+const ANISO_MAX=ANISO_EXT?Math.min(TOUCH_EARLY?4:8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1; // P5 aniso tactile mesuré plafonné à 4
 const GPU_NAME=(()=>{try{const d=gl.getExtension("WEBGL_debug_renderer_info");
  return d?String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)):"renderer inconnu";}catch(e){return "renderer inconnu";}})();
 const PERF={upd:0,build:0,draw:0,buildMax:0}; // ms EMA, instrumenté pour le signal 2 FPS
 const IS_TOUCH=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||"ontouchstart" in window;
-const DPR_LEVELS=IS_TOUCH?[0.60,0.72,0.85,1.00]:[0.70,0.85,1.00,1.25,1.50];
-let dprIdx=IS_TOUCH?2:2, DPR=DPR_LEVELS[dprIdx], quality=IS_TOUCH?2:1; // tactile : départ DPR 0,85 (0,72 = flou permanent), plafond 1,0
+const DPR_LEVELS=IS_TOUCH?[0.60,0.72,0.85]:[0.70,0.85,1.00,1.25,1.50]; // P1 tactile : plafond DPR 0,85
+let dprIdx=IS_TOUCH?1:2, DPR=DPR_LEVELS[dprIdx], quality=IS_TOUCH?2:1; // P1 tactile : départ DPR 0,72, qualité réduite fixe
 let frameEmaMs=16, adaptAt=0, stableSince=0;
-function applyQuality(){DPR=DPR_LEVELS[dprIdx];quality=IS_TOUCH?(dprIdx<=1?3:2):(dprIdx<=0?3:dprIdx===1?2:1); // tactile : monter en DPR n'ajoute pas de tuiles
- if(typeof tileCenterKey!=="undefined")tileCenterKey="";resize();}
+function applyQuality(){DPR=DPR_LEVELS[dprIdx];
+ const prevQuality=quality;
+ if(!IS_TOUCH)quality=dprIdx<=0?3:dprIdx===1?2:1; // P1 découplé : le DPR tactile ne change jamais la qualité (réduite fixe)
+ if(quality!==prevQuality&&typeof tileCenterKey!=="undefined")tileCenterKey="";resize();}
 let lastCanvasW=0,lastCanvasH=0,resizeTimer=0;
 function resize(){const vv=window.visualViewport;
  const w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight);
@@ -369,17 +371,18 @@ const progTerrain=program(VS_TEX,
 `precision mediump float;uniform sampler2D uTex;uniform vec3 uSun;uniform vec3 uFog;uniform vec2 uFogR;uniform float uDay;uniform float uWarm;uniform float uWhiteFix;uniform float uAlpha;uniform float uTime;
 varying vec2 vUv;varying vec3 vNor;varying float vDist;varying vec3 vWorld;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec4 tx=texture2D(uTex,vUv,-0.35);if(tx.a<0.05)discard;vec3 c=tx.rgb;
+void main(){vec4 tx=texture2D(uTex,vUv,-0.2);if(tx.a<0.05)discard;vec3 c=tx.rgb;
  if(uWhiteFix>0.5&&c.r>0.93&&c.g>0.93&&c.b>0.93)c=vec3(.03,.24,.42);
 float luma=dot(c,vec3(.299,.587,.114));
  // mer des orthophotos (bleu très sombre) unifiée avec le plan de mer : fini les plaques
  float seaMask=smoothstep(.02,.10,c.b-c.r)*smoothstep(.34,.16,luma);
- float shallow=seaMask*smoothstep(2.2,0.4,vWorld.y)*step(0.5,uWhiteFix); // bande côtière : bathymétrie lisible
+ float shallow=seaMask*smoothstep(4.2,0.2,vWorld.y)*step(0.5,uWhiteFix); // tablier côtier large // bande côtière : bathymétrie lisible
  if(uWhiteFix>0.5&&seaMask>0.25&&vWorld.y<-0.8)discard; // mer ortho rejetée tôt : fini les plaques de tuiles
- if(shallow>0.03){float dep=clamp(-vWorld.y/3.4,0.0,1.0);
-  vec3 turq=mix(vec3(.10,.55,.58),vec3(.02,.28,.48),dep);
-  c=mix(c,turq,shallow*0.82);
-  float foamBand=smoothstep(1.15,0.25,abs(vWorld.y+0.35));
+ if(shallow>0.03){float dep=clamp(-vWorld.y/5.5,0.0,1.0);
+  vec3 turq=mix(vec3(.16,.66,.62),vec3(.02,.30,.50),dep);
+  c=mix(c,turq,shallow*0.88);
+  float foamBand=max(smoothstep(0.85,0.18,abs(vWorld.y+0.30)),
+                     0.55*smoothstep(0.70,0.15,abs(vWorld.y+1.55))); // écume 2 isobathes
   float foamN=0.5+0.5*sin(vWorld.x*0.55+sin(vWorld.z*0.43)*2.2-uTime*1.7)
                      *sin(vWorld.z*0.61+sin(vWorld.x*0.37)*2.0+uTime*1.3);
   c=mix(c,vec3(.96,.98,.99),foamBand*smoothstep(.62,.92,foamN)*shallow*0.75);} // écume rivage animée, basse fréquence
@@ -390,9 +393,9 @@ vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
  c=mix(c,vec3(.93,.95,.98),smoothstep(1850.0,2450.0,vWorld.y)*smoothstep(.55,.25,slope)*.8); // neige Alpes seulement
  // micro-détail procédural de près : casse le flou des tuiles sans texture en plus
  float det=(hash(floor(vWorld.xz*.30))-.5)*.045+(hash(floor(vWorld.xz*.08))-.5)*.035;
- c*=1.0+det*(1.0-smoothstep(250.0,1300.0,vDist))*(1.0-seaMask); // doux et proche seulement : pas de pointillé
+ c*=1.0+det*(1.0-smoothstep(400.0,2400.0,vDist))*(1.0-seaMask); // détail moyenne distance, fondu avant moiré // doux et proche seulement : pas de pointillé
  luma=dot(c,vec3(.299,.587,.114));c=mix(vec3(luma),c,1.20);c=mix(c,c*c*1.35,.26); // contraste/saturation ortho
- float farDesat=smoothstep(900.0,2600.0,vDist)*0.30*(1.0-smoothstep(.30,.65,slope))*(1.0-seaMask);
+ float farDesat=smoothstep(1400.0,3200.0,vDist)*0.18*(1.0-smoothstep(.30,.65,slope))*(1.0-seaMask);
  c=mix(c,vec3(dot(c,vec3(.299,.587,.114))),farDesat); // fond de ville adouci, relief épargné
 c*=(.42+.22*max(n.y,0.0)+.50*dif)*uDay;
 c=mix(c,c*vec3(1.14,.88,.66),uWarm*.55);
@@ -419,8 +422,8 @@ if(vDat.z<0.5&&vSpc>0.25){float fr=pow(1.0-max(dot(n,v),0.0),3.0);
 // aData=(u local m, vNorm 0..1, type+seed) ; type 1 enduit 5 pierre 6 brique 4 annexe/commercial 2 toit tuile 3 toit plat 0 autre
 // coordonnées LOCALES : fini les fenêtres diagonales (x+z monde) et la casse fp16 loin de l'origine
 float type=floor(vDat.z+0.001);float seed=fract(vDat.z);
-float fadeWin=1.0-smoothstep(850.0,1700.0,vDist);
-if((type>0.5&&type<1.5)||(type>4.5&&type<6.5)){
+float fadeWin=1.0-smoothstep(700.0,1200.0,vDist);
+if(vDist<1200.0&&((type>0.5&&type<1.5)||(type>4.5&&type<6.5))){ // P5 façade >1200 m : couleur simple, zéro fenêtre
  float floors=max(1.0,floor((vSpc-0.02)/0.004+0.5)); // étages encodés dans aSpc (0.02+0.004/étage)
  float fy=min(vDat.y,0.999)*floors;float fl=floor(fy);float wy=fract(fy);
  float uu=vDat.x+0.55;float colI=floor(uu/2.7);float wx=fract(uu/2.7);
@@ -441,18 +444,18 @@ if((type>0.5&&type<1.5)||(type>4.5&&type<6.5)){
  if(h1>0.22)c=mix(c,shutCol*clamp(uDay,0.2,1.0)*(0.55+0.45*dif),shut*fadeWin*0.90); // volets
  float balc=step(0.24,wx)*step(wx,0.78)*step(0.19,wy)*step(wy,0.27);
  if(h1>0.55)c*=1.0-balc*fadeWin*0.26; // ombre de balcon
-}else if(type>3.5&&type<4.5){
+}else if(vDist<1200.0&&type>3.5&&type<4.5){ // P5 annexe >1200 m : couleur simple
  float jr=fract(vDat.y*4.0);
  c*=1.0-smoothstep(0.0,0.05,jr)*smoothstep(0.10,0.05,jr)*0.08*fadeWin;
  c*=mix(0.80,1.0,smoothstep(0.0,0.12,vDat.y));
-}else if(type>1.5&&type<2.5){ // toit tuile : aData=(lx,lz locaux)
- float fadeRoof=1.0-smoothstep(650.0,1400.0,vDist);
+}else if(vDist<600.0&&type>1.5&&type<2.5){ // P5 hash toit proche seulement (<600 m)
+ float fadeRoof=1.0-smoothstep(400.0,600.0,vDist);
  float row=0.5+0.5*sin(vDat.x*17.95); // rangées canal pas 0,35 m
  float cell=hash21(vec2(floor(vDat.x/0.35)+seed*91.0,floor(vDat.y/0.45)));
  c*=1.0+((row-0.5)*0.17+(cell-0.5)*0.15)*fadeRoof;
-}else if(type>2.5&&type<3.5){ // toit plat : gravier local
+}else if(vDist<600.0&&type>2.5&&type<3.5){ // P5 hash toit plat proche seulement (<600 m)
  float g1=hash21(floor(vec2(vDat.x,vDat.y)*2.0)+seed*31.0);
- c*=1.0+(g1-0.5)*0.10*(1.0-smoothstep(500.0,1200.0,vDist));
+ c*=1.0+(g1-0.5)*0.10*(1.0-smoothstep(400.0,600.0,vDist));
 }
 c=mix(c,c*vec3(1.14,.88,.66),uWarm*.5);
 c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=clamp(c*1.22,0.0,1.0);
@@ -474,7 +477,7 @@ vec3 c=mix(uFog,mid,smoothstep(0.0,.16,h));c=mix(c,zen,smoothstep(.14,.62,h));
 float cir=sin(h*46.0+sin(atan(d.z,d.x)*3.0)*1.6)*sin(atan(d.z,d.x)*7.0+h*9.0);
 c+=vec3(1.0)*smoothstep(.72,.98,cir)*smoothstep(.16,.38,h)*smoothstep(.80,.48,h)*.030*clamp(uDay,0.0,1.0);
 c=mix(c,uFog,pow(1.0-clamp(h,0.0,1.0),6.0)*.55); // brume d'horizon
-{vec2 cp=d.xz/(abs(d.y)+0.28); // plafond couvert marbré, pas un dégradé plat
+if(uCloud>0.35){vec2 cp=d.xz/(abs(d.y)+0.28); // P5 deck ciel seulement si nuageux (couvert >35 %)
  float n1=sin(cp.x*2.1+sin(cp.y*1.7)*2.0)*sin(cp.y*2.6+sin(cp.x*1.3)*2.0);
  float n2=sin(cp.x*5.3+1.7)*sin(cp.y*4.7+0.6);
  float mott=0.5+0.32*n1+0.18*n2;
@@ -502,11 +505,11 @@ g+=vec2(sin(p.x*.122720+uTime*2.1),cos(p.y*.098176-uTime*1.7))*.008*(0.4+0.6*nea
 vec3 nrm=normalize(vec3(g.x*fade,1.0,g.y*fade));
 vec3 v=normalize(-vRel);
 float fres=0.04+0.96*pow(1.0-max(dot(nrm,v),0.0),3.0); // transition douce, pas de bord dur
-vec3 deep=mix(vec3(.020,.17,.35),vec3(.030,.23,.43),.5+.5*w1);
+vec3 deep=mix(vec3(.024,.185,.365),vec3(.030,.22,.42),.5+.22*w1); // variation contenue : zéro bande plaque
 vec3 skyRef=mix(uFog,vec3(.24,.46,.74)*clamp(uDay,0.0,1.0),.62);
 vec3 c=mix(deep,skyRef,clamp(fres*.85,0.0,.45))*mix(.35,1.0,clamp(uDay,0.0,1.0));
 float crest=smoothstep(.55,.95,0.5+0.5*sin(p.x*.031+uTime*1.15)*sin(p.y*.027-uTime*.95));
-c+=vec3(.05,.09,.10)*crest*nearFade*clamp(uDay,0.0,1.0); // crêtes de houle basse altitude, basse fréquence
+c+=vec3(.028,.05,.055)*crest*nearFade*clamp(uDay,0.0,1.0); // crêtes de houle basse altitude, basse fréquence
 c=mix(c,c*vec3(1.25,.82,.55),uWarm*.55);
 vec3 hv=normalize(v+uSun);
 float sp=max(dot(nrm,hv),0.0);float sp2=sp*sp;float sp8=sp2*sp2*sp2*sp2;
@@ -594,6 +597,16 @@ function tileLatLon(z,x,y){const n=2**z;return[Math.atan(Math.sinh(Math.PI*(1-2*
 
 const tiles=new Map();       // clé "z/x/y" -> tuile
 const loadQueue=[]; let loading=0, tilesReady=0, tilesWanted=0;
+const churn={tilesRequested:0,tilesEvicted:0,tilesRebuilt:0,citySwaps:0}; // P6 compteurs churn debug
+const KEEP_R={11:34000,12:17000,14:5200,15:2500,16:1450,17:900};
+/* P4 sémaphore global : ≤7 requêtes en vol toutes sources (tuiles, BD TOPO, MVT, minimap, Google),
+   slot tenu jusqu'à lecture complète du corps, file prioritaire (tuiles 0, BD TOPO 1, MVT/Google 2, minimap 3) */
+const FETCH_MAX=7;let fetchInFlight=0;const fetchWaiters=[];
+function fetchSlot(prio){return new Promise(res=>{
+ if(fetchInFlight<FETCH_MAX){fetchInFlight++;res();}else fetchWaiters.push({prio,res});});}
+function fetchRelease(){fetchInFlight--;fetchWaiters.sort((a,b)=>a.prio-b.prio);
+ while(fetchInFlight<FETCH_MAX&&fetchWaiters.length){const w=fetchWaiters.shift();fetchInFlight++;w.res();}}
+async function withFetchSlot(prio,fn){await fetchSlot(prio);try{return await fn();}finally{fetchRelease();}}
 const SEG=32;
 function flattenH(x,z,h){ // plateau aéroport + piste
  const dx=x-RWY_X,dz=z-RWY_Z,hd=RWY.hdg*D2R;
@@ -607,11 +620,11 @@ function flattenH(x,z,h){ // plateau aéroport + piste
 function requestTile(z,x,y){
  const k=z+"/"+x+"/"+y; if(tiles.has(k))return;
  const [tlat,tlon]=tileLatLon(z,x+0.5,y+0.5),[cx,cz]=ll2xz(tlat,tlon);
- const t={k,z,x,y,lat:tlat,lon:tlon,cx,cz,state:"queue",tex:null,heights:null,
+ const t={k,z,x,y,lat:tlat,lon:tlon,cx,cz,state:"queue",tex:null,heights:null,retryAt:0,
   bufPos:null,bufNor:null,bufUv:null,bufIdx:null,count:0,fade:0};
- tiles.set(k,t);loadQueue.push(t);
+ tiles.set(k,t);loadQueue.push(t);churn.tilesRequested++;
 }
-const MAX_LOAD=6; // réseau + décodage : 6 en vol max sur tablette
+const MAX_LOAD=5; // P4 réseau + décodage : 5 tuiles en vol max
 function tileScore(t){ // priorité recalculée à chaque pompage : devant et dessous d'abord
  const hd=P.hdg*D2R,hx=Math.sin(hd),hz=-Math.cos(hd);
  const px=P.x+hx*Math.min(P.spd,70)*6,pz=P.z+hz*Math.min(P.spd,70)*6; // point prédit ~6 s
@@ -625,46 +638,52 @@ function pumpQueue(){
  while(loading<MAX_LOAD&&loadQueue.length){const t=loadQueue.shift();if(t.state!=="queue")continue;loading++;loadTile(t);}
 }
 const buildQueue=[]; // géométrie + upload GPU : budgétés par frame, jamais en rafale
+const orthoGreenQueue=[]; // semis différé : 1/frame max, jamais en rafale sur le budget ville
 function processBuildQueue(budgetMs){
  const t0=performance.now();let done=0;
+ if(orthoGreenQueue.length&&budgetMs>1.2){const q=orthoGreenQueue.shift();sampleOrthoGreen(q.t,q.img);if(q.img&&q.img.close)q.img.close();}
  if(buildQueue.length>1)buildQueue.sort((a,b)=>tileScore(a.t)-tileScore(b.t)); // construire devant d'abord
- while(buildQueue.length&&done<6&&performance.now()-t0<budgetMs){ // jusqu'à 6 tuiles/frame dans le budget : sol prêt vite
+ while(buildQueue.length&&done<2&&performance.now()-t0<budgetMs){ // P3 max 2 uploads tuiles/frame
   const job=buildQueue.shift();if(job.t.state!=="building")continue;
+  if(!wantSet.has(job.t.k)&&Math.hypot(job.t.cx-P.x,job.t.cz-P.z)>(KEEP_R[job.t.z]||3000)){ // P4 hors keepR et non voulue : jamais construite
+   if(job.img&&job.img.close)job.img.close();tiles.delete(job.t.k);churn.tilesEvicted++;continue;}
   try{buildTileGeometry(job.t,job.elevImg);
    if(job.img)job.t.tex=makeTex(job.img);
-   job.t.state="ready";job.t.fade=0;if(wantSet.has(job.t.k))tilesReady++;drawListDirty=true;
-  }catch(e){job.t.state="error";}
-  if(job.img)sampleOrthoGreen(job.t,job.img); // semis vert borné, tuile déjà là
-  if(job.img&&job.img.close)job.img.close();
+   job.t.state="ready";job.t.fade=0;churn.tilesRebuilt++;if(wantSet.has(job.t.k))tilesReady++;drawListDirty=true;
+  }catch(e){job.t.state="error";job.t.retryAt=performance.now()+10000;} // P6 backoff erreur 10 s
+  if(job.img&&job.t.z>=16&&orthoGreenQueue.length<24)orthoGreenQueue.push({t:job.t,img:job.img}); // différé 1/frame
+  else if(job.img&&job.img.close)job.img.close();
   done++;}
  if(done)updateLoadbar();
 }
 const tileStats={elevOk:0,imgOk:0,elevFail:0,imgFail:0,bytes:0,retries:0,byZoom:{}};
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
-async function loadImage(url){ // fetch : statut connu, backoff 429/5xx, fallback 403/404
+async function loadImage(url,prio){ // fetch sous sémaphore global, statut connu, backoff 429/5xx hors slot
  for(let attempt=0;attempt<3;attempt++){
   try{
-   const r=await fetch(url,{mode:"cors"});
-   if(r.status===403||r.status===404)throw Object.assign(new Error("HTTP "+r.status),{noRetry:true});
-   if(r.status===429||r.status>=500){tileStats.retries++;await sleepMs(700*(attempt+1));continue;}
-   if(!r.ok)throw new Error("HTTP "+r.status);
-   const blob=await r.blob();tileStats.bytes+=blob.size;
-   try{return await createImageBitmap(blob,{premultiplyAlpha:"none",colorSpaceConversion:"none"});}
-   catch(e){return await createImageBitmap(blob);}
-  }catch(e){if(e.noRetry||attempt===2)throw e;tileStats.retries++;await sleepMs(500*(attempt+1));}
+   return await withFetchSlot(prio||0,async()=>{
+    const r=await fetch(url,{mode:"cors"});
+    if(r.status===403||r.status===404)throw Object.assign(new Error("HTTP "+r.status),{noRetry:true});
+    if(r.status===429||r.status>=500)throw Object.assign(new Error("HTTP "+r.status),{retryWait:700*(attempt+1)});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const blob=await r.blob();tileStats.bytes+=blob.size;
+    try{return await createImageBitmap(blob,{premultiplyAlpha:"none",colorSpaceConversion:"none"});}
+    catch(e){return await createImageBitmap(blob);}});
+  }catch(e){if(e.noRetry||attempt===2)throw e;tileStats.retries++;await sleepMs(e.retryWait||500*(attempt+1));}
  }
  throw new Error("échec tuile");
 }
-async function loadImageTry(urls,rejectWhite,whiteThr){let err=null;
- for(const u of urls){try{const img=await loadImage(u);
+async function loadImageTry(urls,rejectWhite,whiteThr,prio){let err=null;
+ for(const u of urls){try{const img=await loadImage(u,prio);
    if(rejectWhite&&urls.length>1&&isMostlyWhite(img,whiteThr)){err=new Error("tuile blanche (hors couverture)");continue;}
    return img;}catch(e){err=e;}}throw err;}
 function isMostlyWhite(img,thr){ // IGN : mer hors couverture = tuile blanche -> fallback Esri
  try{const c=document.createElement("canvas");c.width=c.height=8;
   const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,8,8);
-  const d=g.getImageData(0,0,8,8).data;let white=0;
-  for(let i=0;i<d.length;i+=4)if(d[i]>242&&d[i+1]>242&&d[i+2]>242)white++;
-  return white>64*(thr===undefined?0.18:thr);}catch(e){return false;}}
+  const d=g.getImageData(0,0,8,8).data;let white=0,black=0;
+  for(let i=0;i<d.length;i+=4){if(d[i]>242&&d[i+1]>242&&d[i+2]>242)white++;
+   if(d[i]<8&&d[i+1]<8&&d[i+2]<8)black++;}
+  return white>64*(thr===undefined?0.18:thr)||black>16;}catch(e){return false;}} // blanc OU noir no-data rejetés
 const elevCache=new Map();
 function loadElev(z,x,y){const k=z+"/"+x+"/"+y;
  if(elevCache.has(k))return elevCache.get(k);
@@ -682,7 +701,7 @@ async function loadTile(t){
   t.state="building"; // construction différée dans le budget frame
   buildQueue.push({t,elevImg:elevImg.status==="fulfilled"?elevImg.value:null,
    img:img.status==="fulfilled"?img.value:null});
- }catch(e){t.state="error";}
+ }catch(e){t.state="error";t.retryAt=performance.now()+10000;} // P6 backoff erreur 10 s
  loading--;pumpQueue();
 }
 const elevPxCache=new Map(); // pixels terrarium décodés une fois par tuile z14, partagés z15/z16
@@ -697,7 +716,7 @@ function elevPixels(t,elevImg){
  elevPxCache.set(k,v);return v;
 }
 function buildTileGeometry(t,elevImg){
- const seg=t.z>=17?10:t.z===16?12:t.z===15?12:t.z===14?24:t.z===12?16:16;t.seg=seg;
+ const seg={17:8,16:10,15:10,14:16,12:12,11:8}[t.z]||12;t.seg=seg; // P2 SEG réduits
  const n=seg+1,pos=new Float32Array(n*n*3),nor=new Float32Array(n*n*3),uv=new Float32Array(n*n*2);
  const heights=new Float32Array(n*n);
  const ep=elevPixels(t,elevImg);
@@ -734,41 +753,49 @@ function buildTileGeometry(t,elevImg){
  t.bufIdx=makeBuf(idx,gl.ELEMENT_ARRAY_BUFFER);t.count=idx.length;t.verts=n*n;
 }
 let tileCenterKey="", drawListDirty=true, wantSet=new Set();
+let altBandState=0,z17On=true; // P6/P2 hystérésis : altBand 1000/1300 m, z17 AGL 550/650 m (autour de 600)
 function updateTiles(cx,cz,force){
  const [lat,lon]=xz2ll(cx,cz);
  const hd=P.hdg*D2R,hx=Math.sin(hd),hz=-Math.cos(hd);
- const lead=mode==="flight"?Math.min(P.spd,70)*7:0; // préchargement devant l'avion
- const [plat,plon]=xz2ll(cx+hx*lead,cz+hz*lead);
- const altBand=P.y>1150?1:0;
- const c17=tileOf(plat,plon,17),c16=tileOf(plat,plon,16),c15=tileOf(plat,plon,15),c14=tileOf(lat,lon,14),c12=tileOf(lat,lon,12),c11=tileOf(lat,lon,11);
- const key=c17+"/"+c16+"/"+c15+"/"+c14+"/"+c12+"/"+c11+"/"+quality+"/"+altBand;
- if(key===tileCenterKey&&!force)return;tileCenterKey=key;
+ if(altBandState===0&&P.y>1300)altBandState=1;else if(altBandState===1&&P.y<1000)altBandState=0;
+ const agl=P.y-Math.max(groundHeight(cx,cz),0);
+ if(z17On&&agl>650)z17On=false;else if(!z17On&&agl<550)z17On=true;
+ const altBand=altBandState;
+ const c17=tileOf(lat,lon,17),c16=tileOf(lat,lon,16),c15=tileOf(lat,lon,15),c14=tileOf(lat,lon,14),c12=tileOf(lat,lon,12),c11=tileOf(lat,lon,11);
+ const key=c16+"/"+c15+"/"+c14+"/"+c12+"/"+c11+"/"+quality+"/"+altBand+"/"+(z17On?1:0); // P6 clé sans c17 : moins de churn
+ let retryDue=false;const nowMs=performance.now();
+ for(const [k,t] of tiles)if(t.state==="error"&&nowMs>=(t.retryAt||0)){tiles.delete(k);churn.tilesEvicted++;retryDue=true;} // P6 backoff 10 s écoulé : re-demande possible
+ if(key===tileCenterKey&&!force&&!retryDue)return;tileCenterKey=key;
  const want=new Set();
- const ring=(z,c,R,hole)=>{for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
+ const add=(z,x,y)=>{want.add(z+"/"+x+"/"+y);requestTile(z,x,y);};
+ const ring=(z,c,R,hole,skipCorners)=>{for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
    if(hole&&Math.abs(dx)<=hole&&Math.abs(dy)<=hole)continue;
-   want.add(z+"/"+(c[0]+dx)+"/"+(c[1]+dy));requestTile(z,c[0]+dx,c[1]+dy);}};
- ring(14,c14,quality>=2?1:2,0);                    // sol + physique d'abord
- if(!altBand){if(quality<3)ring(17,c17,1,0); // qualité minimale : z16 devant suffit, on protège les FPS                    // netteté max sous/devant (IGN z17 prouvé servi, ~19 Ko/tuile)
-  ring(16,c16,quality>=2?1:2,0);
+   if(skipCorners&&Math.abs(dx)===R&&Math.abs(dy)===R)continue;
+   add(z,c[0]+dx,c[1]+dy);}};
+ /* P2 comptes théoriques : réduite/pleine basse altitude 9(z14)+5(z17 croix)+12(z16+devant)+16(z15 troué)+9(z12)+9(z11)=60 ;
+    minimale 9+12+12(z15 troué coins coupés)+9(z12)=42, sans z17 ni z11 ; altBand haute : 43 réduite / 30 minimale */
+ ring(14,c14,1,0);                                 // z14 3x3=9 sol + physique d'abord
+ if(!altBand){
+  if(quality<3&&z17On)for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])add(17,c17[0]+dx,c17[1]+dy); // z17 croix 5, qualité<3 et AGL bornée
+  ring(16,c16,1,0);                                // z16 3x3
   const sx=Math.abs(hx)>Math.abs(hz)?Math.sign(hx):0,sy=Math.abs(hz)>=Math.abs(hx)?-Math.sign(hz):0;
-  for(let o=-1;o<=1;o++)want.add("16/"+(c16[0]+sx*2+(sy?o:0))+"/"+(c16[1]+sy*2+(sx?o:0))),
-   requestTile(16,c16[0]+sx*2+(sy?o:0),c16[1]+sy*2+(sx?o:0));} // rangée z16 devant
- ring(15,c15,2,quality>=3?1:0);                    // terre en face : anneau plein en qualité réduite
- ring(12,c12,quality>=2?1:2,0);                    // horizon proche
- ring(11,c11,1,0);                                 // horizon lointain : plus de bordure du monde avant la brume
+  for(let o=-1;o<=1;o++)add(16,c16[0]+sx*2+(sy?o:0),c16[1]+sy*2+(sx?o:0));} // + rangée z16 devant = 12
+ ring(15,c15,2,1,quality>=3);                      // z15 troué hole=1 toujours (16, ou 12 coins coupés en minimale)
+ ring(12,c12,1,0);                                 // z12 3x3=9 horizon proche
+ if(quality<3)ring(11,c11,1,0);                    // z11 3x3=9 horizon lointain (absent en minimale)
  for(let i=loadQueue.length-1;i>=0;i--){const t=loadQueue[i];
-  if(!want.has(t.k)){loadQueue.splice(i,1);tiles.delete(t.k);}}
+  if(!want.has(t.k)&&Math.hypot(t.cx-cx,t.cz-cz)>(KEEP_R[t.z]||3000)*1.35){
+   loadQueue.splice(i,1);tiles.delete(t.k);churn.tilesEvicted++;}} // hystérésis : pas de purge/recharge en virage
  for(let i=buildQueue.length-1;i>=0;i--){const t=buildQueue[i].t;
-  if(!want.has(t.k)&&t.state==="building"){buildQueue.splice(i,1);tiles.delete(t.k);}}
+  if(!want.has(t.k)&&t.state==="building"&&Math.hypot(t.cx-cx,t.cz-cz)>(KEEP_R[t.z]||3000)*1.35){
+   buildQueue.splice(i,1);tiles.delete(t.k);churn.tilesEvicted++;}}
  if(typeof updateCredits==="function")updateCredits(lat,lon);
  tilesWanted=want.size;wantSet=want;
- for(const [k,t] of tiles)if(t.state==="error")tiles.delete(k);
- const keepR={11:34000,12:17000,14:5200,15:2500,16:1450,17:900};
  for(const [k,t] of tiles){if(!want.has(k)&&t.state==="ready"){
-   if(Math.hypot(t.cx-cx,t.cz-cz)<(keepR[t.z]||3000))continue; // hystérésis anti-churn
+   if(Math.hypot(t.cx-cx,t.cz-cz)<(KEEP_R[t.z]||3000))continue; // hystérésis anti-churn
    if(t.bufPos){gl.deleteBuffer(t.bufPos);gl.deleteBuffer(t.bufNor);gl.deleteBuffer(t.bufUv);gl.deleteBuffer(t.bufIdx);}
-   if(t.tex)gl.deleteTexture(t.tex);tiles.delete(k);drawListDirty=true;}}
- tilesReady=[...want].filter(k=>{const t=tiles.get(k);return t&&t.state==="ready";}).length; // jamais 64/46
+   if(t.tex)gl.deleteTexture(t.tex);tiles.delete(k);churn.tilesEvicted++;drawListDirty=true;}}
+ tilesReady=[...want].filter(k=>{const t=tiles.get(k);return t&&t.state==="ready";}).length;
  pumpQueue();updateLoadbar();
 }
 function updateLoadbar(){const f=tilesWanted?clamp(tilesReady/tilesWanted,0,1):0;
@@ -880,7 +907,8 @@ const cloudTex=(()=>{const c=document.createElement("canvas");c.width=512;c.heig
  blob(34,126,34,26,60,"225,233,242",0.34);   // corps
  blob(20,100,24,16,40,"255,255,255",0.36);   // sommets doux
  return makeTex(c);})();
-const CLOUD_MAX=150;let cloudBuf=null,cloudCenter=[1e9,1e9];
+const CLOUD_MAX=IS_TOUCH?80:150; // P3 nuages réduits tactile
+let cloudBuf=null,cloudCenter=[1e9,1e9];
 function buildClouds(cx,cz){
  const items=[];let seed=12345;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
  for(let cl=0;cl<42&&items.length<CLOUD_MAX;cl++){ // grappes : les nuages se recouvrent, pas de dalles isolées
@@ -1138,7 +1166,7 @@ const airportGeo=(()=>{const g=new GeoBuilder();const hd=RWY.hdg*D2R;
  return g.build();})();
 
 
-/* ---------- Ville réelle v20 : BD TOPO IGN (France) + repli OpenFreeMap, végétation 3 sources ----------
+/* ---------- Ville réelle v22 : BD TOPO IGN (France) + repli OpenFreeMap, végétation 3 sources ----------
    BD TOPO WFS data.geopf.fr sans clé, CORS *, Licence Ouverte 2.0. Tuiles 1 km, PROPERTYNAME
    minimal + matériaux/nature/usage, max 2 requêtes en vol, dédup par centroïde dans la cellule,
    préparation + extrusion + végétation en tranches ~4 ms/frame (jamais synchrone), LOD anneaux
@@ -1198,6 +1226,7 @@ function wallColor(code,seed){const c=String(code||"")[0];
 /* --- cellules BD TOPO 1 km --- */
 const bdCells=new Map();let bdInFlight=0;const bdQueue=[];
 let cityDirty=true,cityCenter=[1e9,1e9],cityRetryAt=0,cityJob=null,cityGroundRetries=0;
+let cityArriveAt=0,city300Ms=-1,cityLastCx=1e9,cityLastCz=1e9;
 let vegDirty=true,vegCenter=[1e9,1e9],vegRetryAt=0,vegJob=null,vegLastBuildAt=0,cityLastBuildAt=0;
 function bdtopoUrl(type,cell,props){
  const cs=[[cell.x0,cell.z0],[cell.x0+1000,cell.z0],[cell.x0,cell.z0+1000],[cell.x0+1000,cell.z0+1000]]
@@ -1212,19 +1241,38 @@ async function fetchBdCell(cell,kind){
  try{
   const type=kind==="bat"?"BDTOPO_V3:batiment":"BDTOPO_V3:zone_de_vegetation";
   const props=kind==="bat"?"geometrie,hauteur,materiaux_de_la_toiture,materiaux_des_murs,nature,usage_1,nombre_d_etages":"geometrie,nature";
-  const r=await fetch(bdtopoUrl(type,cell,props),{mode:"cors"});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const txt=await r.text();cityStats.bdtopoKo+=Math.round(txt.length/1024);
+  const ac=new AbortController();cell[kind+"Abort"]=ac;
+  const txt=await withFetchSlot(1,async()=>{ // P4 BD TOPO sous sémaphore global, priorité 1
+   const to=setTimeout(()=>ac.abort(),7000);
+   try{const r=await fetch(bdtopoUrl(type,cell,props),{mode:"cors",signal:ac.signal});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return await r.text();}finally{clearTimeout(to);}});
+  cityStats.bdtopoKo+=Math.round(txt.length/1024);
   const feats=JSON.parse(txt).features;
   if(!Array.isArray(feats))throw new Error("WFS sans features");
   cell[kind+"Raw"]=feats;cell[kind+"Idx"]=0;cell[kind+"State"]="prep";
   cell[kind+"Out"]=[];
- }catch(e){cell[kind+"State"]="fail";cell[kind+"RetryAt"]=performance.now()+20000;cityFetchFails++;}
+ }catch(e){if(e&&e.name==="AbortError")cell[kind+"State"]="none";
+  else{cell[kind+"State"]="fail";cell[kind+"RetryAt"]=performance.now()+20000;cityFetchFails++;}}
  bdInFlight--;pumpBdQueue();
 }
-function pumpBdQueue(){bdQueue.sort((a,b)=>a.prio-b.prio);
- while(bdInFlight<3&&bdQueue.length){const j=bdQueue.shift();
-  if(j.cell[j.kind+"State"]==="queued")fetchBdCell(j.cell,j.kind);}}
+let bdVegInFlight=0;
+function bdPrioNow(cell,kind){const dx=cell.x0+500-P.x,dz=cell.z0+500-P.z,dist=Math.hypot(dx,dz);
+ const hd=P.hdg*D2R,ahead=dist>1?(dx*Math.sin(hd)-dz*Math.cos(hd))/dist:0;
+ return{prio:dist-ahead*1100+(kind==="veg"?700:0),dist,ahead};}
+function pumpBdQueue(){
+ for(let i=bdQueue.length-1;i>=0;i--){const j=bdQueue[i];
+  if(j.cell[j.kind+"State"]!=="queued"){bdQueue.splice(i,1);continue;}
+  const r=bdPrioNow(j.cell,j.kind);j.prio=r.prio;
+  if(r.dist>2700||(r.ahead<-0.25&&r.dist>1300)){j.cell[j.kind+"State"]="none";bdQueue.splice(i,1);}}
+ bdQueue.sort((a,b)=>a.prio-b.prio);
+ while(bdInFlight<2&&bdQueue.length){ // P4 BD TOPO max 2 concurrent
+  const idx=bdQueue.findIndex(j=>j.kind==="bat"||bdVegInFlight<1);
+  if(idx<0)break;
+  const j=bdQueue.splice(idx,1)[0];
+  if(j.cell[j.kind+"State"]==="queued"){
+   if(j.kind==="veg"){bdVegInFlight++;fetchBdCell(j.cell,j.kind).finally(()=>bdVegInFlight--);}
+   else fetchBdCell(j.cell,j.kind);}}}
 function ensureBdCells(cx0,cz0){
  const now=performance.now();
  const hd0=P.hdg*D2R,lead=mode==="flight"?Math.min(P.spd,70)*10:0; // préfetch ~10 s devant
@@ -1295,7 +1343,7 @@ function extrudeBuilding(g,b,dist){
   const along=dx*Math.sin(hd)-dz*Math.cos(hd),across=dx*Math.cos(hd)+dz*Math.sin(hd);
   if(Math.abs(along)<950&&Math.abs(across)<260)return 0;} // exclusion piste orientée, pas rectangle géant
  if(b.area<40&&dist>=900)return 0; // petites annexes lointaines : sommets gaspillés
- const far=dist>=900,veryFar=dist>=1700; // LOD v20 : simplifié dès 900 m, très simplifié dès 1,7 km
+ const far=dist>=900,veryFar=dist>=1700; // LOD v22 : simplifié dès 900 m, très simplifié dès 1,7 km
  let pts=simplifyRing([...b.pts,b.pts[0]],far?(veryFar?3.5:2.2):0.5).slice(0,-1);
  if(pts.length<3)pts=b.pts;
  const maxPts=veryFar?7:far?12:40;
@@ -1324,7 +1372,7 @@ function extrudeBuilding(g,b,dist){
  const flat=rc==="4"||/Commercial|Industriel/.test(b.usage||"")||b.area>=650||b.h>=22;
  const typeRoof=(flat&&rc==="4")?3:2; // tuile/ardoise/zinc : rangées ; béton : gravier
  const datRoof=q=>[q[0]-b.mx,q[1]-b.mz,typeRoof+b.seed];
- if(!flat&&dist<550){ // croupe méditerranéenne (proche seulement, LOD v20) : anneau inset relevé + faîtage plat
+ if(!flat&&dist<550){ // croupe méditerranéenne (proche seulement, LOD v22) : anneau inset relevé + faîtage plat
   const inset=pts.map(q=>[lerp(q[0],b.mx,0.48),lerp(q[1],b.mz,0.48)]);
   const y2=y1+Math.min(3.0,1.1+b.h*0.14);
   for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];
@@ -1372,35 +1420,46 @@ function startCityJob(cx,cz){
     if(d<2600&&!seen.has(k)){list.push([d,b]);seen.add(k);}}}
  }else for(const b of fallbackCandidates){
   const d=Math.hypot(b.mx-cx,b.mz-cz);if(d<2600)list.push([d,b]);}
- list.sort((a,b)=>a[0]-b[0]);
- cityJob={cx,cz,list,idx:0,phase:0,g:new GeoBuilder(),placed:0,placedNear:0,placedFar:0,skipped:0,
-  cap:quality>=3?1500:quality>=2?2100:2700, // LOD lointain bon marché : plus de bâtiments, même budget sommets
-  vertsCap:quality>=3?38000:quality>=2?56000:70000};
+ {const hd=P.hdg*D2R;list.sort((a,b)=>{
+   const sa=a[0]-450*((a[1].mx-cx)*Math.sin(hd)-(a[1].mz-cz)*Math.cos(hd))/Math.max(a[0],1);
+   const sb=b[0]-450*((b[1].mx-cx)*Math.sin(hd)-(b[1].mz-cz)*Math.cos(hd))/Math.max(b[0],1);
+   return sa-sb;});}
+ cityJob={cx,cz,list,idx:0,phase:0,g:new GeoBuilder(),placed:0,placedNear:0,placedFar:0,skipped:0,startedAt:performance.now(),swappedPartial:false,
+  attempted:new Uint8Array(list.length), // P3 phase 3 : jamais re-extruder un bâtiment déjà tenté (duplication corrigée)
+  cap:quality>=3?650:quality>=2?900:2200, // P3 caps ville réduits : 900 réduite / 650 minimale
+  vertsCap:quality>=3?20000:quality>=2?28000:56000}; // P3 28k réduite / 20k minimale
  cityCenter=[cx,cz];
 }
+function swapCityPartial(job){churn.citySwaps++;disposeGeo(osmGeo);osmGeo=job.g.build();osmCount=job.placed;cityVerts=osmGeo.verts;
+ cityStats.placedNear=job.placedNear;cityStats.placedFar=job.placedFar;
+ if(job.placed>=300&&city300Ms<0&&cityArriveAt)city300Ms=Math.round(performance.now()-cityArriveAt);}
 function processCityJob(end){
  const job=cityJob;if(!job)return;
+ if(performance.now()-job.startedAt>1500){
+  const dx=job.cx-P.x,dz=job.cz-P.z,dist=Math.hypot(dx,dz),hd=P.hdg*D2R;
+  const ahead=dist>1?(dx*Math.sin(hd)-dz*Math.cos(hd))/dist:0;
+  if(dist>1100||(ahead<-0.35&&dist>650)){cityJob=null;cityDirty=true;cityRetryAt=0;cityStats.jobsAbandoned=(cityStats.jobsAbandoned||0)+1;return;}}
  // quotas par anneau : proche détaillé 55 % des sommets, fond simplifié ensuite, reliquat proche
  const phaseVerts=[job.vertsCap*0.48,job.vertsCap*0.80,job.vertsCap*0.985,job.vertsCap];
  const inPhase=d=>job.phase===0?d<900:job.phase===1?(d>=900&&d<1600):job.phase===2?d>=1600:true;
  while(job.phase<4){
   while(job.idx<job.list.length&&job.placed<job.cap&&job.g.verts()<phaseVerts[job.phase]){
-   const [d,b]=job.list[job.idx++];
+   const li=job.idx++;if(job.attempted[li])continue; // P3 anti-duplication phase 3
+   const [d,b]=job.list[li];
    if(!inPhase(d))continue;
+   job.attempted[li]=1;
    const r=extrudeBuilding(job.g,b,d);
-   if(r>0){job.placed++;if(d<900)job.placedNear++;else job.placedFar++;}
+   if(r>0){job.placed++;if(d<900)job.placedNear++;else job.placedFar++;
+    if(!job.swappedPartial&&job.placed>=300){job.swappedPartial=true;swapCityPartial(job);}} // P3 un seul swap partiel, puis final
    else if(r<0)job.skipped++;
    if((job.idx&7)===0&&performance.now()>end)return;
   }
-  job.phase++;job.idx=0;
-  if(job.placed>25&&job.phase<4){ // swap partiel : anneau proche visible sans attendre le fond
-   disposeGeo(osmGeo);osmGeo=job.g.build();osmCount=job.placed;cityVerts=osmGeo.verts;
-   cityStats.placedNear=job.placedNear;cityStats.placedFar=job.placedFar;}
+  job.phase++;job.idx=0; // P3 aucun swap par phase : partiel unique + final seulement
   if(performance.now()>end&&job.phase<4)return;
  }
  // terminé
  cityStats.skippedGround=job.skipped;cityStats.placedNear=job.placedNear;cityStats.placedFar=job.placedFar;cityStats.candidates=job.list.length;
- if(job.placed>25){
+ if(job.placed>25){churn.citySwaps++; // swap final ville
   disposeGeo(osmGeo);osmGeo=job.g.build();osmCount=job.placed;cityVerts=osmGeo.verts;
   osmCenter=[job.cx,job.cz];vegDirty=true;cityLastBuildAt=performance.now();
  }
@@ -1500,8 +1559,8 @@ async function parseMvt(buf,z,tx,ty,wantBuildings,wantLandcover,batOut,lcOut){
 }
 async function ensureOsmTemplate(){
  if(!osmTemplate){
-  const r=await fetch("https://tiles.openfreemap.org/planet",{mode:"cors"});
-  const j=await r.json();osmTemplate=j.tiles[0];}
+  const j=await withFetchSlot(2,async()=>{const r=await fetch("https://tiles.openfreemap.org/planet",{mode:"cors"});return await r.json();});
+  osmTemplate=j.tiles[0];}
 }
 async function ensureLandcover(lat,lon){
  const [tx,ty]=tileOf(lat,lon,14),key=tx+"/"+ty;
@@ -1509,8 +1568,9 @@ async function ensureLandcover(lat,lon){
  try{
   await ensureOsmTemplate();
   const url=osmTemplate.replace("{z}","14").replace("{x}",tx).replace("{y}",ty);
-  const r=await fetch(url,{mode:"cors"});
-  if(r.ok){const buf=await r.arrayBuffer();cityStats.mvtKo+=Math.round(buf.byteLength/1024);
+  const buf=await withFetchSlot(2,async()=>{const r=await fetch(url,{mode:"cors"});
+   return r.ok?await r.arrayBuffer():null;}); // P4 MVT sous sémaphore global
+  if(buf){cityStats.mvtKo+=Math.round(buf.byteLength/1024);
    const t0=performance.now(),out=[];
    await parseMvt(new Uint8Array(buf),14,tx,ty,false,true,[],out);
    cityStats.lcParseMs=Math.round(performance.now()-t0);
@@ -1523,16 +1583,18 @@ async function fetchFallbackCity(cx,cz){
  try{
   await ensureOsmTemplate();
   const [lat,lon]=xz2ll(cx,cz),[tx,ty]=tileOf(lat,lon,14);
-  const bat=[],lc=[];
-  const jobs=[];
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push((async(dx,dy)=>{
+  const bat=[],lc=[],jobs=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)jobs.push([dx,dy]);
+  const worker=async()=>{while(jobs.length){const [dx,dy]=jobs.shift();
    const url=osmTemplate.replace("{z}","14").replace("{x}",tx+dx).replace("{y}",ty+dy);
-   try{const r=await fetch(url,{mode:"cors"});
-    if(r.ok){const buf=await r.arrayBuffer();cityStats.mvtKo+=Math.round(buf.byteLength/1024);
+   try{const buf=await withFetchSlot(2,async()=>{const r=await fetch(url,{mode:"cors"});
+     return r.ok?await r.arrayBuffer():null;}); // P4 MVT sous sémaphore global
+    if(buf){cityStats.mvtKo+=Math.round(buf.byteLength/1024);
      await parseMvt(new Uint8Array(buf),14,tx+dx,ty+dy,true,true,bat,lc);}}
-   catch(e){}})(dx,dy));
-  await Promise.all(jobs); // 9 tuiles en parallèle : Monaco dense vite
-  if(bat.length>25){fallbackCandidates=bat;lcPolys=lc;cityDirty=true;vegDirty=true;}
+   catch(e){}}};
+  await Promise.all([worker(),worker(),worker()]); // P4 9 tuiles MVT, 3 workers max (plus 9 en parallèle)
+  if(bat.length>25){fallbackCandidates=bat;lcPolys=lc;cityDirty=true;vegDirty=true;
+   osmRetryAt=performance.now()+60000;}
   else osmRetryAt=performance.now()+15000;
  }catch(e){osmRetryAt=performance.now()+15000;}
  osmBusy=false;
@@ -1661,8 +1723,8 @@ function* buildVegGen(cx,cz){
   seen.add(gk);s.gh=gh;kept.push(s);
  }
  // arbres éco proches (36 sommets) + billboards croisés lointains (8 sommets)
- const nearCap=quality>=3?450:quality>=2?650:850; // anneau proche éco, le reste en billboards
- const farCap=quality>=3?2300:quality>=2?3200:4300; // billboards 8 sommets : fond végétal dense
+ const nearCap=quality>=3?250:quality>=2?350:850; // P3 végé réduite : near 350 (minimale 250)
+ const farCap=quality>=3?1100:quality>=2?1600:4300; // P3 végé réduite : far 1600 (minimale 1100)
  const g=new GeoBuilder();let near=0,partialSent=false;
  const fpos=[],fuv=[],fidx=[];let far=0;
  for(let i=0;i<kept.length;i++){
@@ -1703,6 +1765,8 @@ function* buildVegGen(cx,cz){
 }
 function processVegJob(end){
  if(!vegJob)return;
+ if(vegJob.startedAt&&performance.now()-vegJob.startedAt>2000&&
+    Math.hypot(vegJob.cx-P.x,vegJob.cz-P.z)>1200){vegJob=null;vegDirty=true;vegRetryAt=0;return;}
  while(performance.now()<end){
   const r=vegJob.gen.next();
   if(!r.done&&r.value&&r.value.partial){ // végétation proche visible tôt, fond ensuite
@@ -1739,9 +1803,10 @@ function processCityJobs(budgetMs){
   .sort((a,b)=>Math.hypot(a.x0+500-P.x,a.z0+500-P.z)-Math.hypot(b.x0+500-P.x,b.z0+500-P.z));
  const prepPending=prepBat.length+prepVeg.length>0;
  let tp=performance.now();
- for(const cell of prepBat){if(performance.now()>t0+budgetMs*0.35)break;prepBdCell(cell,"bat",t0+budgetMs*0.35);}
+ const prepShare=osmCount<300&&prepBat.length?0.70:0.35;
+ for(const cell of prepBat){if(performance.now()>t0+budgetMs*prepShare)break;prepBdCell(cell,"bat",t0+budgetMs*prepShare);}
  cityStats.prepMsMax=Math.max(cityStats.prepMsMax*0.995,performance.now()-tp);tp=performance.now();
- if(cityJob)processCityJob((vegJob||prepPending)?t0+budgetMs*0.75:end);
+ if(cityJob)processCityJob((vegJob||prepPending)&&osmCount>=300?t0+budgetMs*0.75:end);
  cityStats.cityMsMax=Math.max(cityStats.cityMsMax*0.995,performance.now()-tp);tp=performance.now();
  if(vegJob&&performance.now()<end)processVegJob(prepPending?t0+budgetMs*0.92:end);
  cityStats.vegMsMax=Math.max(cityStats.vegMsMax*0.995,performance.now()-tp);tp=performance.now();
@@ -1749,10 +1814,16 @@ function processCityJobs(budgetMs){
  cityStats.prepMsMax=Math.max(cityStats.prepMsMax*0.995,performance.now()-tp);
  cityStats.buildMsMax=Math.max(cityStats.buildMsMax*0.995,performance.now()-t0);
 }
+let lastEnsureAt=0,lastEnsureHdg=0;
 function updateCity(cx,cz,now){
+ if(Math.hypot(cx-cityLastCx,cz-cityLastCz)>1500){cityArriveAt=now;city300Ms=-1;}
+ cityLastCx=cx;cityLastCz=cz;
+ const [lat0,lon0]=xz2ll(cx,cz);
+ if(inFrance(lat0,lon0)&&(now-lastEnsureAt>2000||Math.abs(((P.hdg-lastEnsureHdg+540)%360)-180)>25)){
+  lastEnsureAt=now;lastEnsureHdg=P.hdg;ensureBdCells(cx,cz);}
  if(tilesReady<=tilesWanted*0.30)return;
  const [lat,lon]=xz2ll(cx,cz);
- const movedCity=Math.hypot(cx-cityCenter[0],cz-cityCenter[1])>500;
+ const movedCity=Math.hypot(cx-cityCenter[0],cz-cityCenter[1])>1000; // P3 rebuild ville à 1000 m
  const movedVeg=Math.hypot(cx-vegCenter[0],cz-vegCenter[1])>600;
  if(inFrance(lat,lon)){
   citySource="BD TOPO IGN";
@@ -1778,16 +1849,16 @@ function updateCity(cx,cz,now){
   [...bdCells.values()].some(c=>c.vegState==="ready");
  if((vegDirty||movedVeg)&&!vegJob&&now>vegRetryAt&&anyVeg&&
   (movedVeg||vegCount+vegFarCount<500||now-vegLastBuildAt>12000)){
-  vegJob={gen:buildVegGen(cx,cz),cx,cz};vegDirty=false;}
+  vegJob={gen:buildVegGen(cx,cz),cx,cz,startedAt:performance.now()};vegDirty=false;}
 }
 
 /* ---------- Bâtiments procéduraux de repli (si aucune donnée réelle) ---------- */
-let decorGeo=null,decorCenter=[1e9,1e9],decorTries=0,decorRetryAt=0,decorProc=true;
+let decorGeo=null,decorCenter=[1e9,1e9],decorTries=0,decorRetryAt=0,decorProc=true,decorJob=null;
 const TOWNS=[
  [43.551,6.995,2600,1],[43.545,7.017,2200,1],[43.575,7.075,1800,.7],[43.590,7.120,2400,1],
  [43.605,7.160,2000,.8],[43.700,7.265,3400,1.2],[43.730,7.330,2200,.9],[43.738,7.424,1500,1.1],
  [43.530,6.930,1700,.7],[43.580,6.970,1500,.6],[43.660,7.140,2000,.7],[43.770,7.500,1600,.7]];
-function buildDecor(cx,cz){
+function* buildDecorGen(cx,cz){ // P3 générateur : jamais synchrone dans la frame
  const g=new GeoBuilder();let seed=987654;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
  const walls=[[0.94,0.90,0.82],[0.96,0.93,0.86],[0.90,0.84,0.74],[0.97,0.95,0.90],[0.88,0.80,0.70]];
  const roofs=[[0.72,0.36,0.22],[0.78,0.42,0.26],[0.62,0.32,0.20],[0.45,0.48,0.52]];
@@ -1795,8 +1866,8 @@ function buildDecor(cx,cz){
  decorProc=osmCount<80;
  for(const [lat,lon,rad,dens] of decorProc?TOWNS:[]){
   const [tx,tz]=ll2xz(lat,lon);if(Math.hypot(tx-cx,tz-cz)>15000)continue;
-  const count=Math.round(260*dens*(quality>=2?0.45:quality===1?0.7:1));
-  for(let i=0;i<count;i++){
+  const count=Math.round(260*dens*(quality>=2?(IS_TOUCH?0.25:0.45):quality===1?0.7:1));
+  for(let i=0;i<count;i++){if((i&31)===0)yield;
    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*rad;
    const x=tx+Math.cos(a)*r,z=tz+Math.sin(a)*r*0.8;
    const h=groundHeight(x,z);if(h<3||h>150)continue;
@@ -1810,6 +1881,7 @@ function buildDecor(cx,cz){
  decorGeo=placed>40?g.build():null;if(decorGeo)decorGeo.verts=g.verts();decorCenter=[cx,cz];
  return placed;
 }
+function buildDecor(cx,cz){const gen=buildDecorGen(cx,cz);let r;do{r=gen.next();}while(!r.done);return r.value;}
 
 /* ---------- Physique arcade-réaliste ---------- */
 function resetFlight(s){
@@ -1817,7 +1889,7 @@ function resetFlight(s){
  P.x=x;P.z=z;P.y=s.alt;P.hdg=s.hdg;P.pitch=0;P.roll=0;P.spd=s.spd;P.thr=s.thr;
  P.vs=0;P.ground=!!s.ground;P.crashed=false;flightTime=0;
  camSmooth=null;orbitReset(true);updateTiles(P.x,P.z,true);buildClouds(P.x,P.z);
- decorTries=0;decorCenter=[1e9,1e9];cityDirty=true;vegDirty=true;cityCenter=[1e9,1e9];vegCenter=[1e9,1e9];cityRetryAt=0;vegRetryAt=0;
+ decorTries=0;decorCenter=[1e9,1e9];decorJob=null;cityDirty=true;vegDirty=true;cityCenter=[1e9,1e9];vegCenter=[1e9,1e9];cityRetryAt=0;vegRetryAt=0;
  showMsg(s.ground?"Plein gaz, puis tire le manche à 55 nœuds ✈":"Bon vol sur la Côte d'Azur ✈",4200);
  updateMap(true);
 }
@@ -1909,21 +1981,28 @@ function setEngine(thr){if(!AC||!engGain)return;
    Pas d'iframe rechargée : tuiles IGN/Esri en cache borné, marqueur fluide,
    orientation au cap ou nord en haut. Google Maps = bouton d'ouverture. */
 const mapCache=new Map();let headingUp=true,mapDrawAt=0,mapDraws=0,lastMiniAttr="",miniMissing=0;
-function mapTile(z,x,y){
+let miniAncestorInFlight=0,miniLoadPending=0; // P4 ancêtres minimap z-1 max 2, tuiles minimap en attente max 4 (pas de file périmée)
+function mapTile(z,x,y,ancestor){
  const k=z+"/"+x+"/"+y;
- if(mapCache.has(k))return mapCache.get(k);
+ if(mapCache.has(k)){const v=mapCache.get(k);
+  if(!v&&!ancestor&&z>11)mapTile(z-1,x>>1,y>>1,true); // ancêtre retenté au redraw si le cap était plein
+  return v;}
+ if(ancestor&&miniAncestorInFlight>=2)return null; // P4 cap ancêtres, sans polluer le cache
+ if(!ancestor&&miniLoadPending>=4)return null; // retenté au prochain redraw, zéro accumulation dans le sémaphore
  if(mapCache.size>140){for(const [kk,v] of mapCache){if(mapCache.size<=140)break;if(v)mapCache.delete(kk);}}
  mapCache.set(k,null);
- loadImageTry(imageryCandidates(z,x,y),true,0.04).then(img=>mapCache.set(k,img)) // minimap : blanc IGN rejeté strict
-  .catch(()=>mapCache.set(k,false));
- if(z>11)mapTile(z-1,x>>1,y>>1); // ancêtres préchargés : jamais de carré vide
+ if(ancestor)miniAncestorInFlight++;else miniLoadPending++;
+ loadImageTry(imageryCandidates(z,x,y),true,0.08,3).then(img=>mapCache.set(k,img)) // minimap priorité 3, blanc IGN rejeté strict
+  .catch(()=>mapCache.set(k,false))
+  .finally(()=>{if(ancestor)miniAncestorInFlight--;else miniLoadPending--;});
+ if(!ancestor&&z>11)mapTile(z-1,x>>1,y>>1,true); // P4 seul l'ancêtre z-1 est préchargé, pas de chaîne z-2
  return null;
 }
 function drawMap(cv,lat,lon,z,hdg,marker){
  const g=cv.getContext("2d"),W=cv.width,H=cv.height,n=2**z;
  const px=(lon+180)/360*n*256, py=(1-Math.asinh(Math.tan(lat*D2R))/Math.PI)/2*n*256;
  g.fillStyle="#2e6ea6";g.fillRect(0,0,W,H); // fond mer, jamais noir/blanc
- g.save();try{g.filter="brightness(1.65) contrast(.94) saturate(1.15)";}catch(e){} // mer ortho sombre éclaircie, jamais noire
+ g.save(); // P4 aucun ctx.filter minimap (coût GPU par redraw)
  g.translate(W/2,H/2);if(headingUp&&marker)g.rotate(-hdg*D2R);
  const scale=Math.max(W,H)/620;g.scale(scale,scale);
  const tx0=Math.floor((px-430)/256),tx1=Math.floor((px+430)/256);
@@ -1938,8 +2017,8 @@ function drawMap(cv,lat,lon,z,hdg,marker){
    if(par)g.drawImage(par,(tx&1)*128,(ty&1)*128,128,128,dx,dy,257,257);
    else if(gp)g.drawImage(gp,(tx&3)*64,(ty&3)*64,64,64,dx,dy,257,257);
    else{g.fillStyle="#2e6ea6";g.fillRect(dx,dy,257,257);}}} // fond mer en dernier recours
- g.restore();try{g.filter="none";}catch(e){}
- g.fillStyle="rgba(46,110,166,.22)";g.fillRect(0,0,W,H); // voile bleu : mer minimap jamais noire
+ g.restore();
+ g.fillStyle="rgba(46,110,166,.15)";g.fillRect(0,0,W,H); // voile bleu : mer minimap jamais noire
  if(marker){ // marqueur avion
   g.save();g.translate(W/2,H/2);if(!headingUp)g.rotate(hdg*D2R);
   g.fillStyle="#ffb703";g.strokeStyle="#0b2239";g.lineWidth=3;
@@ -2093,18 +2172,19 @@ $("gActivate").onclick=async()=>{
  if(!$("gConfirm").checked){$("gStatus").textContent="Coche la case de confirmation : les tuiles Google sont facturées sur ton compte.";return;}
  $("gStatus").textContent="Création de la session Google Map Tiles…";
  try{
-  const r=await fetch("https://tile.googleapis.com/v1/createSession?key="+encodeURIComponent(key),
+  const j=await withFetchSlot(2,async()=>{const r=await fetch("https://tile.googleapis.com/v1/createSession?key="+encodeURIComponent(key),
    {method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({mapType:"satellite",language:"fr-FR",region:"FR"})});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const j=await r.json();if(!j.session)throw new Error("session absente");
+   if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();});
+  if(!j.session)throw new Error("session absente");
   G.key=key;G.session=j.session;G.active=true;G.requests=0;
   localStorage.setItem("ff13_gkey",key);
   const [lat,lon]=xz2ll(P.x,P.z);
-  try{const v=await fetch("https://tile.googleapis.com/v1/viewport?session="+encodeURIComponent(G.session)+
+  try{const vj=await withFetchSlot(2,async()=>{const v=await fetch("https://tile.googleapis.com/v1/viewport?session="+encodeURIComponent(G.session)+
     "&key="+encodeURIComponent(key)+"&zoom=13&north="+(lat+0.2)+"&south="+(lat-0.2)+
     "&east="+(lon+0.3)+"&west="+(lon-0.3));
-   if(v.ok){const vj=await v.json();G.copyright=vj.copyright||"";}}catch(e){}
+    return v.ok?await v.json():null;});
+   if(vj)G.copyright=vj.copyright||"";}catch(e){}
   reloadImagery();updateGStatus();
   showMsg("Imagerie Google activée (facturée par Google)",3600);
  }catch(e){G.active=false;G.session=null;
@@ -2226,16 +2306,14 @@ $("bZoomOut").onclick=()=>zoomBy(1/1.3);
 addEventListener("wheel",e=>{if(mode!=="flight")return;e.preventDefault();
  zoomBy(Math.exp(-e.deltaY*0.0013));},{passive:false});
 addEventListener("gesturestart",e=>e.preventDefault()); // Safari : pas de zoom page
-/* Orbite v16 : glisser sur le canvas (zone libre : manche, gaz, boutons,
+/* Orbite : glisser sur le canvas (zone libre : manche, gaz, boutons,
    minimap et panneau sont des éléments DOM au-dessus, leurs touches
-   n'arrivent jamais ici). Azimut libre 360° autour de l'avion, élévation
-   bornée -4°..78° (jamais sous le sol, jamais de flip), lissage +
-   inertie légère, retour doux derrière après 2,5 s sans toucher.
-   Double-tap décentré = recentrer + zoom par défaut ; double-tap
-   derrière = bascule zoom proche/large (v15). Cockpit/aile : pas
-   d'orbite, pinch zoom du regard conservé. Aucune allocation par frame :
-   quelques scalaires, mis à jour dans cameraFor. */
-const ORB_EL_MIN=-4,ORB_EL_MAX=78,ORB_RETURN_MS=2500;
+   n'arrivent jamais ici). Azimut libre 360°, élévation bornée -4°..78°,
+   drag 1:1 gain 0,26°/px, inertie capée 60°/s, retour derrière après
+   4 s sans toucher ou manuel seulement, jamais pendant un drag.
+   Pinch : deadzone 3 %, orbite verrouillée à deux doigts. Double-tap
+   strict (300 ms, 40 px) seulement si dévié, sans reset du zoom. */
+const ORB_EL_MIN=-4,ORB_EL_MAX=78,ORB_RETURN_MS=4000; // P7 retour après 4 s
 let orbAz=0,orbAzT=0,orbEl=null,orbElT=null;      // degrés, 0 = derrière
 let orbVelAz=0,orbVelEl=0,orbLastTouchAt=0,orbDragging=false,orbReturning=false;
 const orbDefaultEl=()=>Math.atan2(2.0+camDistTarget*0.17,camDistTarget)*R2D;
@@ -2252,11 +2330,11 @@ $("bRecenter").onclick=()=>{camDistTarget=15.5;orbitReset(true);camSmooth=null;}
 function orbDrag(dx,dy,dtMs){ // doigt/souris : droite = caméra vers le flanc droit, haut = au-dessus
  if(camMode!==0||mode!=="flight")return;
  if(orbElT===null){orbElT=orbDefaultEl();orbEl=orbElT;}
- const dAz=dx*0.34,dEl=-dy*0.26;
+ const dAz=dx*0.26,dEl=-dy*0.26; // P7 gain 0,26°/px
  orbAzT+=dAz;orbElT=clamp(orbElT+dEl,ORB_EL_MIN,ORB_EL_MAX);
  if(dtMs>0){const k=0.45; // vitesse pour l'inertie, bornée
-  orbVelAz=clamp(orbVelAz*(1-k)+(dAz/dtMs*1000)*k,-120,120);
-  orbVelEl=clamp(orbVelEl*(1-k)+(dEl/dtMs*1000)*k,-110,110);}
+  orbVelAz=clamp(orbVelAz*(1-k)+(dAz/dtMs*1000)*k,-60,60); // P7 inertie cap 60°/s
+  orbVelEl=clamp(orbVelEl*(1-k)+(dEl/dtMs*1000)*k,-60,60);}
  orbReturning=false;orbLastTouchAt=performance.now();orbSyncBtn();}
 function orbUpdate(dt){ // appelé par cameraFor (poursuite uniquement)
  if(orbElT===null){orbElT=orbDefaultEl();orbEl=orbElT;}
@@ -2272,8 +2350,8 @@ function orbUpdate(dt){ // appelé par cameraFor (poursuite uniquement)
    orbAzT=lerp(orbAzT,goal,k);orbElT=lerp(orbElT,orbDefaultEl(),k);
    if(Math.abs(orbNorm(orbAzT))<0.4&&Math.abs(orbElT-orbDefaultEl())<0.4){
     orbAzT=goal;orbElT=orbDefaultEl();orbReturning=false;orbSyncBtn();}}}
- const k=1-Math.exp(-dt*11); // lissage du geste, sans retard mou
- orbAz=lerp(orbAz,orbAzT,k);orbEl=lerp(orbEl,orbElT,k);
+ if(orbDragging){orbAz=orbAzT;orbEl=orbElT;} // P7 drag 1:1, aucun lissage pendant le doigt
+ else{const k=1-Math.exp(-dt*11);orbAz=lerp(orbAz,orbAzT,k);orbEl=lerp(orbEl,orbElT,k);}
  if(orbBtnShown)orbSyncBtn();}
 const pinchPtrs=new Map();let pinchDist0=0,pinchTarget0=15.5,lastTapAt=0,lastTapX=0,lastTapY=0;
 let orbMidX=0,orbMidY=0,orbMoveAt=0,orbLastTouchEnd=-1e9;
@@ -2289,9 +2367,8 @@ canvas.addEventListener("pointerdown",e=>{
   orbMidX=(v[0][0]+v[1][0])/2;orbMidY=(v[0][1]+v[1][1])/2;}
  else if(pinchPtrs.size===1){orbMidX=e.clientX;orbMidY=e.clientY;
   if(mode==="flight"){const now=e.timeStamp;
-   if(now-lastTapAt<340&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<60){
-    if(orbDeviated()){camDistTarget=15.5;orbitReset(true);camSmooth=null;} // recentrer + zoom défaut
-    else camDistTarget=camDistTarget>20?15.5:30; // double-tap v15 : proche/large
+   if(now-lastTapAt<300&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<40){ // P7 double-tap strict 300 ms / 40 px
+    if(orbDeviated()){orbitReset(true);camSmooth=null;} // seulement si dévié, sans reset du zoom
     lastTapAt=0;}
    else{lastTapAt=now;lastTapX=e.clientX;lastTapY=e.clientY;}}}
  orbDragging=pinchPtrs.size>0;orbLastTouchAt=performance.now();});
@@ -2303,10 +2380,11 @@ canvas.addEventListener("pointermove",e=>{
  const dtMs=Math.max(1,e.timeStamp-orbMoveAt);orbMoveAt=e.timeStamp; // horodatage événement : vrai même si frame lente
  if(pinchPtrs.size===2){const v=[...pinchPtrs.values()];
   const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1,ratio=d/pinchDist0;
-  if(camMode===1)fovTarget=clamp(pinchTarget0/ratio,38,68);
-  else camDistTarget=clamp(pinchTarget0/ratio,8,46);
-  const mx=(v[0][0]+v[1][0])/2,my=(v[0][1]+v[1][1])/2; // orbite au milieu des 2 doigts
-  orbDrag(mx-orbMidX,my-orbMidY,dtMs);orbMidX=mx;orbMidY=my;}
+  const eff=ratio>=1.03?ratio/1.03:ratio<=0.97?ratio/0.97:1; // P7 deadzone pinch 3 % (0,97-1,03 ignoré, continu aux bornes)
+  if(camMode===1)fovTarget=clamp(pinchTarget0/eff,38,68);
+  else camDistTarget=clamp(pinchTarget0/eff,8,46);
+  orbVelAz=0;orbVelEl=0;orbReturning=false;orbLastTouchAt=performance.now(); // P7 orbite verrouillée pendant le pinch
+  orbMidX=(v[0][0]+v[1][0])/2;orbMidY=(v[0][1]+v[1][1])/2;}
  else if(pinchPtrs.size===1){orbDrag(e.clientX-orbMidX,e.clientY-orbMidY,dtMs);
   orbMidX=e.clientX;orbMidY=e.clientY;}});
 const pinchEnd=e=>{if(!pinchPtrs.delete(e.pointerId))return;
@@ -2321,7 +2399,7 @@ canvas.addEventListener("pointerup",pinchEnd);
 canvas.addEventListener("pointercancel",pinchEnd);
 
 /* ---------- Rendu ---------- */
-let camSmooth=null;
+let camSmooth=null,camPrevP=null;
 function cameraFor(dt){
  if(mode==="menu"){
   const [cx,cz]=ll2xz(43.532,6.985);
@@ -2346,7 +2424,7 @@ function cameraFor(dt){
  }
  // poursuite zoomable + orbite v16 : azimut/élévation autour de l'avion,
  // azimut 0 + élévation par défaut = poursuite v15 exacte
- camDist=lerp(camDist,camDistTarget,1-Math.exp(-dt*7));
+ camDist=lerp(camDist,camDistTarget,1-Math.exp(-dt*(pinchPtrs.size===2?14:7))); // P7 zoom pinch réactif, pas de traîne
  orbUpdate(dt);
  const dist=camDist,az=orbAz*D2R,el=orbEl*D2R;
  const rx=Math.cos(hd),rz=Math.sin(hd);
@@ -2361,9 +2439,14 @@ function cameraFor(dt){
  const target=[P.x+ox+px,
   P.y+rad*Math.sin(el)-Math.sin(P.pitch)*dist*0.45*chase,
   P.z+oz+pz];
- if(!camSmooth)camSmooth=target.slice();
- const k=1-Math.exp(-dt*(orbDragging||orbReturning?16:5.2)); // suit le doigt sans retard
- for(let i=0;i<3;i++)camSmooth[i]=lerp(camSmooth[i],target[i],k);
+ if(!camSmooth){camSmooth=target.slice();camPrevP=[P.x,P.y,P.z];}
+ // feedforward : la caméra translate avec l'avion, seul l'écart angulaire est lissé
+ // -> distance caméra-avion stable, plus de zoom qui respire en accélération/virage
+ for(let i=0;i<3;i++)camSmooth[i]+=[P.x,P.y,P.z][i]-camPrevP[i];
+ camPrevP=[P.x,P.y,P.z];
+ if(orbDragging)camSmooth=target.slice(); // P7 caméra 1:1 pendant le drag/pinch, zéro retard de lissage
+ else{const k=1-Math.exp(-dt*(orbReturning?18:7));
+  for(let i=0;i<3;i++)camSmooth[i]=lerp(camSmooth[i],target[i],k);}
  const gh=groundHeight(camSmooth[0],camSmooth[2])+2.0;
  if(camSmooth[1]<gh)camSmooth[1]=gh; // jamais sous le sol
  const upTilt=P.roll*0.30*chase; // horizon qui penche derrière, droit en orbite
@@ -2380,8 +2463,7 @@ function render(now,dt){
  drawCalls=0;
  const cam=cameraFor(dt);CAM_EYE=cam.eye;
  const asp=canvas.width/canvas.height;
- const fovGoal=camMode===1&&mode==="flight"?fovTarget:
-   58+(mode==="flight"?clamp((P.spd-55)/45,0,1)*6:0);
+ const fovGoal=camMode===1&&mode==="flight"?fovTarget:58; // FOV fixe : aucun zoom sans action utilisateur
  fovDeg=lerp(fovDeg,fovGoal,1-Math.exp(-dt*5));
  const proj=mPersp(fovDeg*D2R,asp,0.4,60000);
  const view=mLook(cam.eye,cam.at,cam.up);
@@ -2528,33 +2610,42 @@ function loop(now){
   updateTiles(P.x,P.z);updateMap(false);setEngine(P.thr);
  }
  if(mode==="menu")propAngle+=dt*72;
- // décor + nuages suivent l'avion
- if(Math.hypot(P.x-decorCenter[0],P.z-decorCenter[1])>6500&&now>decorRetryAt&&tilesReady>tilesWanted*0.35){
-  if(buildDecor(P.x,P.z)>40)decorCenter=[P.x,P.z];
-  else decorRetryAt=now+4000;}
- if(Math.hypot(P.x-cloudCenter[0],P.z-cloudCenter[1])>9000)buildClouds(P.x,P.z);
+ /* P3 budget build TOTAL partagé : tuiles + ville + végétation + nuages + décor
+    ≤5 ms/frame tactile (26 ms desktop), additionnés sur la même échéance */
+ const _bt0=performance.now(),buildBudgetMs=IS_TOUCH?5:26,buildDeadline=_bt0+buildBudgetMs;
+ if(decorJob&&Math.hypot(P.x-decorJob.cx,P.z-decorJob.cz)>9000)decorJob=null; // décor périmé abandonné
+ if(!decorJob&&Math.hypot(P.x-decorCenter[0],P.z-decorCenter[1])>6500&&now>decorRetryAt&&tilesReady>tilesWanted*0.35)
+  decorJob={gen:buildDecorGen(P.x,P.z),cx:P.x,cz:P.z};
+ if(Math.hypot(P.x-cloudCenter[0],P.z-cloudCenter[1])>9000)buildClouds(P.x,P.z); // nuages comptés dans le budget
  updateCity(P.x,P.z,now); // BD TOPO / repli / végétation, déclencheurs bornés
- const _t1=performance.now();
- processBuildQueue(Math.min(18,Math.max(quality>=2?2.5:4,frameEmaMs*0.25))); // budget proportionnel au frame, sol d'abord
- processCityJobs(Math.min(14,Math.max(quality>=3?3.4:4.2,frameEmaMs*0.10))); // 3,4 ms à 60 fps, 10 % du frame si ça rame : la ville arrive quand même
+ const _t1=_bt0; // PERF.build = budget build total réel (nuages+ville+tuiles+végé+décor)
+ const cityPending=!!cityJob||!!vegJob||[...bdCells.values()].some(c=>c.batState==="prep"||c.vegState==="prep");
+ let buildLeft=buildDeadline-performance.now();
+ if(buildLeft>0.4){
+  processBuildQueue(cityPending?buildLeft*0.45:buildLeft); // sol d'abord, part réservée ville/végé
+  buildLeft=buildDeadline-performance.now();
+  if(buildLeft>0.4)processCityJobs(buildLeft); // ville + végétation : le reste du budget, jamais plus
+  buildLeft=buildDeadline-performance.now();
+  if(decorJob&&!cityPending&&buildLeft>0.4)while(performance.now()<buildDeadline){ // décor seulement sur le reliquat
+   const r=decorJob.gen.next();
+   if(r.done){if(r.value>40)decorCenter=[decorJob.cx,decorJob.cz];else decorRetryAt=now+4000;decorJob=null;break;}}}
  const _t2=performance.now();
  render(now,dt);
  const _t3=performance.now(),_k=0.08;
  PERF.upd=lerp(PERF.upd,_t1-_t0,_k);PERF.build=lerp(PERF.build,_t2-_t1,_k);
  PERF.draw=lerp(PERF.draw,_t3-_t2,_k);PERF.buildMax=Math.max(PERF.buildMax*0.995,_t2-_t1);
  if(mode==="flight")updateHUD(now);
- // qualité adaptative : baisse vite dès que ça rame, remonte seulement après stabilité prouvée
+ // P1 adaptatif DPR seul (qualité tactile fixe) : baisse EMA>33 ms, remontée EMA<16 ms stable 12 s, plafond tactile 0,85
  if(dtRaw>0&&dtRaw<2)frameEmaMs=lerp(frameEmaMs,dtRaw*1000,1-Math.exp(-dtRaw*2.2));
- if(now-adaptAt>700&&frameCount>20){adaptAt=now;
-  if(frameEmaMs>75&&dprIdx>0){dprIdx=Math.max(0,dprIdx-2);applyQuality();stableSince=0;}
-  else if(frameEmaMs>40&&dprIdx>0){dprIdx--;applyQuality();stableSince=0;} // cible ~30 fps, pas 60 : netteté gardée
-  else if(frameEmaMs<21&&dprIdx<DPR_LEVELS.length-1){
+ if(now-adaptAt>2500&&frameCount>20){adaptAt=now;
+  if(frameEmaMs>33&&dprIdx>0){dprIdx--;applyQuality();stableSince=0;}
+  else if(frameEmaMs<16&&dprIdx<DPR_LEVELS.length-1){
    if(!stableSince)stableSince=now;
-   else if(now-stableSince>6000){dprIdx++;applyQuality();stableSince=0;}}
-  else stableSince=0;}
+   else if(now-stableSince>12000){dprIdx++;applyQuality();stableSince=0;}}
+  else if(frameEmaMs>=16)stableSince=0;}
  if(now-perfAt>600){perfAt=now;
   const tVerts=[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0);
-  const txt="v20 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
+  const txt="v22 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
    " · "+canvas.width+"×"+canvas.height;
   $("perf").textContent=txt+" · upd "+Math.round(PERF.upd)+" build "+Math.round(PERF.build)+" draw "+Math.round(PERF.draw)+" ms";
   $("pPerf").textContent=txt+" · GPU "+GPU_NAME+" · upd/build/draw "+Math.round(PERF.upd)+"/"+Math.round(PERF.build)+"/"+Math.round(PERF.draw)+" ms (build max "+Math.round(PERF.buildMax)+") · DPR "+DPR+" · qualité "+(quality>=3?"minimale":quality>=2?"réduite":"pleine")+
@@ -2569,7 +2660,7 @@ requestAnimationFrame(loop);
 
 /* ---------- Hook de test (?test=1) ---------- */
 if(new URLSearchParams(location.search).has("test")){
- window.__FF20__=window.__FF18__=window.__FF17__=window.__FF16__=window.__FF15__=window.__FF14__=window.__FF13__={
+ window.__FF22__=window.__FF21__=window.__FF20__=window.__FF18__=window.__FF17__=window.__FF16__=window.__FF15__=window.__FF14__=window.__FF13__={
   state:()=>({mode,paused,camMode,x:P.x,y:P.y,z:P.z,hdg:P.hdg,pitch:P.pitch,roll:P.roll,
    spd:P.spd,thr:P.thr,vs:P.vs,ground:P.ground,crashed:P.crashed,
    fps:fpsEMA,drawCalls,tilesReady,tilesWanted,quality,dpr:DPR,aniso:ANISO_MAX,
@@ -2586,7 +2677,8 @@ if(new URLSearchParams(location.search).has("test")){
    perfMs:{upd:Math.round(PERF.upd*10)/10,build:Math.round(PERF.build*10)/10,draw:Math.round(PERF.draw*10)/10,buildMax:Math.round(PERF.buildMax)},
    cloudW:W.cloud,cloudBase:W.base,cloudCenter,terrainVerts:[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0),decorVerts:decorGeo?decorGeo.verts||0:0,
    citySource,cityBuildings:osmCount,cityNear:cityStats.placedNear||0,cityFar:cityStats.placedFar||0,cityVerts,vegTrees:vegCount,vegFar:vegFarCount,
-   cityStats:{...cityStats},vegStats:{...vegStats},bdCells:bdCells.size,
+   cityStats:{...cityStats,city300Ms},vegStats:{...vegStats},bdCells:bdCells.size,
+   churn:{...churn},fetchInFlight,fetchWaiters:fetchWaiters.length,altBand:altBandState,z17On,cloudMax:CLOUD_MAX,
    lcPolys:lcPolys.length,orthoTiles:orthoGreen.size}),
   start:id=>{const s=STARTS.find(s=>s.id===id)||STARTS[1];selStart=s;buildStarts();startFlight();},
   setControls:(pitch,roll,thr,yaw)=>{input.pitch=pitch;input.roll=roll;input.yaw=yaw||0;kb.pitch=pitch;kb.roll=roll;kb.yaw=yaw||0;if(thr!==undefined)P.thr=thr;},
