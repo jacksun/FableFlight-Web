@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FableFlight v16 — Côte d'Azur</title>
-<meta name="description" content="FableFlight v16 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
+<title>FableFlight v18 — Côte d'Azur</title>
+<meta name="description" content="FableFlight v18 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
 <style>
 :root{--panel:rgba(10,26,44,.80);--panel2:rgba(12,32,54,.92);--line:rgba(255,255,255,.16);--accent:#ffb703;--accent2:#2ec4b6;--txt:#f4f9ff;--mut:#b9d2e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -123,13 +123,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 
 <div id="menu">
   <div id="menuLeft">
-    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v16</div></div>
+    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v18</div></div>
     <p class="sub">Terrain réel de la Côte d'Azur, décollage de Cannes Mandelieu, carte satellite synchronisée. Un appui et tu voles.</p>
     <div id="starts"></div>
     <button id="go">✈&nbsp; Voler</button>
     <div id="loadbar"><div id="loadfill"></div></div>
     <div class="menuFoot">
-      Carte temps réel : même imagerie que le sol · Bouton Google Maps inclus · Sol 3D gratuit : orthophotos IGN (France), swisstopo, USGS, Esri World Imagery selon la zone · Relief : Mapterhorn / AWS Terrain Tiles · Bâtiments, routes et eau © OpenStreetMap contributors, OpenFreeMap<br>
+      Carte temps réel : même imagerie que le sol · Bouton Google Maps inclus · Sol 3D gratuit : orthophotos IGN (France), swisstopo, USGS, Esri World Imagery selon la zone · Relief : Mapterhorn / AWS Terrain Tiles · Bâtiments et végétation © IGN, BD TOPO (Licence Ouverte 2.0) · Routes et eau © OpenStreetMap contributors, OpenFreeMap<br>
       <a href="classic.html?v=12">Moteur original v12 (WebGPU)</a> · par Sejuo-Kajio
     </div>
   </div>
@@ -149,8 +149,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <div id="gAlt" class="gauge card"><div class="v" id="alt">0</div><div class="u">PIEDS</div><div class="s" id="vario">0 ft/min</div></div>
   <canvas id="horizon" width="220" height="220" style="width:78px;height:78px"></canvas>
   <div id="msg" class="hidden"></div>
-  <div id="perf" class="card">v16</div>
-  <div id="credits">Carte : Google Maps · Imagerie sol : IGN · Relief : Mapterhorn / AWS · © OpenStreetMap contributors, OpenFreeMap</div>
+  <div id="perf" class="card">v18</div>
+  <div id="credits">Carte : Google Maps · Imagerie sol : IGN · Relief : Mapterhorn / AWS · Bâtiments/végétation © IGN BD TOPO (Licence Ouverte 2.0) · © OpenStreetMap, OpenFreeMap</div>
 </div>
 
 <div id="touch" class="hidden">
@@ -242,7 +242,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <p><b>Carte :</b> minimap temps réel sur la même imagerie que le sol (IGN/Esri) ; bouton « Ouvrir dans Google Maps » pour la vue Google satellite, sans clé ni facturation.</p>
   <p><b>Imagerie du sol 3D (gratuite, selon la zone) :</b> France — orthophotos © IGN, Géoplateforme (Licence Ouverte Etalab) ; Suisse — swisstopo SWISSIMAGE ; États-Unis — USGS Imagery (domaine public) ; reste du monde — Esri World Imagery (Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community).</p>
   <p><b>Relief :</b> Mapterhorn (terrarium) en principal, AWS Terrain Tiles / Tilezen-Mapzen en secours (EU-DEM Copernicus, SRTM/GMTED USGS, ETOPO1 NOAA selon la zone).</p>
-  <p><b>Bâtiments 3D :</b> © OpenStreetMap contributors, tuiles vectorielles OpenFreeMap (ODbL), hauteurs OpenMapTiles. Routes et eau (mode classique) : idem. Aéroports : OurAirports. Lumières nocturnes : NASA Black Marble.</p>
+  <p><b>Bâtiments 3D :</b> en France © IGN, BD TOPO (Licence Ouverte 2.0, hauteurs et matériaux réels) ; hors France © OpenStreetMap contributors, tuiles vectorielles OpenFreeMap (ODbL). Végétation : BD TOPO + OpenStreetMap + semis sur orthophoto IGN. Routes et eau (mode classique) : idem. Aéroports : OurAirports. Lumières nocturnes : NASA Black Marble.</p>
   <p><b>Imagerie Google optionnelle :</b> uniquement avec ta propre clé Google Maps Platform, facturée par Google, attribution du viewport affichée. Aucune clé n'est fournie ni stockée dans le jeu.</p>
   <p><b>Moteur classique v12 :</b> portage WebAssembly non officiel de FableFlight (FableFlightTeam/FableFlight, MIT © Rolandjg et contributeurs). Voir SOURCE.md dans le dépôt.</p>
   <p>Aucun multijoueur, aucune télémétrie, aucune position envoyée : le jeu ne contacte que les fournisseurs de tuiles ci-dessus et Google Maps pour la carte.</p>
@@ -269,7 +269,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 <script>
 "use strict";
 /* =====================================================================
-   FableFlight v16 — mode rapide, caméra orbitale au doigt, zoom, streaming budgété WebGL, qualité visuelle
+   FableFlight v18 — BD TOPO IGN, végétation réelle, nuages doux, mode rapide, caméra orbitale au doigt, zoom, streaming budgété WebGL, qualité visuelle
    Défaut gratuit (comme l'original) : imagerie Esri World Imagery,
    élévation Mapzen / AWS Terrain Tiles (terrarium).
    Carte : Google Maps officiel intégré (embed satellite, sans clé).
@@ -308,12 +308,13 @@ function updateSun(){
  const el=Math.sin(t*Math.PI)*52*D2R-4*D2R;
  SUN=[Math.sin(az)*Math.cos(el),Math.max(Math.sin(el),-0.12),-Math.cos(az)*Math.cos(el)];
  const l=Math.hypot(...SUN);SUN=SUN.map(v=>v/l);
- DAY=clamp(0.22+Math.sin(t*Math.PI)*0.95,0.18,1.05);
+ DAY=clamp(0.22+Math.sin(t*Math.PI)*0.95,0.18,1.05)*(1-W.cloud/100*0.30); // couvert = lumière voilée
  WARM=clamp(1-Math.sin(t*Math.PI)*1.6,0,1);
  const hz=1/W.haze;
  FOG.near=9500*hz; FOG.far=34000*hz; // terre en face lisible, horizon quand même fondu
  const dayFog=[0.78,0.88,0.95],warmFog=[0.98,0.80,0.62],nightFog=[0.10,0.16,0.28];
  for(let i=0;i<3;i++){let c=lerp(dayFog[i],warmFog[i],WARM*0.75);c=lerp(nightFog[i],c,clamp(DAY,0,1));FOG.color[i]=c;}
+ {const g=[0.60,0.66,0.74],k=W.cloud/100*0.55*clamp(DAY,0,1);for(let i=0;i<3;i++)FOG.color[i]=lerp(FOG.color[i],g[i],k);} // brume grise sous couvert
 }
 updateSun();
 
@@ -327,7 +328,7 @@ canvas.addEventListener("webglcontextrestored",()=>{location.reload();});
 if(!gl){document.body.innerHTML="<div style='padding:40px;font-size:20px'>WebGL non disponible sur ce navigateur.</div>";throw new Error("no webgl");}
 gl.getExtension("OES_element_index_uint");
 const ANISO_EXT=gl.getExtension("EXT_texture_filter_anisotropic");
-const ANISO_MAX=ANISO_EXT?Math.min(TOUCH_EARLY?4:8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
+const ANISO_MAX=ANISO_EXT?Math.min(8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
 const GPU_NAME=(()=>{try{const d=gl.getExtension("WEBGL_debug_renderer_info");
  return d?String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)):"renderer inconnu";}catch(e){return "renderer inconnu";}})();
 const PERF={upd:0,build:0,draw:0,buildMax:0}; // ms EMA, instrumenté pour le signal 2 FPS
@@ -363,102 +364,158 @@ const VS_TEX=`attribute vec3 aPos;attribute vec3 aNor;attribute vec2 aUv;
 uniform mat4 uMVP;uniform mat4 uModel;varying vec2 vUv;varying vec3 vNor;varying float vDist;varying vec3 vWorld;
 void main(){vUv=aUv;vNor=mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNor;
 vWorld=(uModel*vec4(aPos,1.0)).xyz;
-vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}`;
+vec4 mv=uMVP*vec4(aPos,1.0);vDist=mv.w;gl_Position=mv;}`;
 const progTerrain=program(VS_TEX,
 `precision mediump float;uniform sampler2D uTex;uniform vec3 uSun;uniform vec3 uFog;uniform vec2 uFogR;uniform float uDay;uniform float uWarm;uniform float uWhiteFix;uniform float uAlpha;
 varying vec2 vUv;varying vec3 vNor;varying float vDist;varying vec3 vWorld;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-void main(){vec4 tx=texture2D(uTex,vUv);if(tx.a<0.05)discard;vec3 c=tx.rgb;
+void main(){vec4 tx=texture2D(uTex,vUv,-0.6);if(tx.a<0.05)discard;vec3 c=tx.rgb;
  if(uWhiteFix>0.5&&c.r>0.93&&c.g>0.93&&c.b>0.93)c=vec3(.03,.24,.42);
 float luma=dot(c,vec3(.299,.587,.114));
  // mer des orthophotos (bleu très sombre) unifiée avec le plan de mer : fini les plaques
  float seaMask=smoothstep(.02,.10,c.b-c.r)*smoothstep(.34,.16,luma);
- if(seaMask>0.32&&vWorld.y<3.0)discard; // mer ortho : le plan de mer unifié remplit, fini les plaques à arêtes droites
- c=mix(c,vec3(.018,.20,.38),seaMask*.92);
+ if(seaMask>0.25&&vWorld.y<3.0)discard; // mer ortho rejetée : plan de mer unifié seul
 vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
  // roche sur pentes raides, neige en altitude (techniques PBR simplifiées, coût faible)
  float slope=1.0-max(n.y,0.0);
  c=mix(c,vec3(.42,.38,.34),smoothstep(.38,.72,slope)*.55);
- c=mix(c,vec3(.93,.95,.98),smoothstep(950.0,1650.0,vWorld.y)*smoothstep(.55,.25,slope)*.8);
+ c=mix(c,vec3(.93,.95,.98),smoothstep(1850.0,2450.0,vWorld.y)*smoothstep(.55,.25,slope)*.8); // neige Alpes seulement
  // micro-détail procédural de près : casse le flou des tuiles sans texture en plus
  float det=(hash(floor(vWorld.xz*.30))-.5)*.045+(hash(floor(vWorld.xz*.08))-.5)*.035;
  c*=1.0+det*(1.0-smoothstep(250.0,1300.0,vDist))*(1.0-seaMask); // doux et proche seulement : pas de pointillé
- luma=dot(c,vec3(.299,.587,.114));c=mix(vec3(luma),c,1.16);
-c*=(.50+.30*max(n.y,0.0)+.62*dif)*uDay;
+ luma=dot(c,vec3(.299,.587,.114));c=mix(vec3(luma),c,1.28);c=mix(c,c*c*1.35,.35); // contraste/saturation ortho
+c*=(.42+.22*max(n.y,0.0)+.50*dif)*uDay;
 c=mix(c,c*vec3(1.14,.88,.66),uWarm*.55);
-c=pow(max(c,vec3(0.0)),vec3(.96))*1.04; // étalonnage doux (pas de passe plein écran)
-float f=smoothstep(uFogR.x,uFogR.y,vDist);c=mix(c,uFog,f);
+c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=clamp(c*1.02,0.0,1.0); // ACES, exposition neutre anti-blanc
+float f=1.0-exp(-vDist*0.000045);c=mix(c,uFog,clamp(f,0.0,1.0)); // perspective aérienne exponentielle
 gl_FragColor=vec4(c,uAlpha);}`);
 const progColor=program(
-`attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute float aSpc;
-uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vCol;varying vec3 vNor;varying float vDist;varying vec3 vWorld;varying float vSpc;
-void main(){vCol=aCol;vSpc=aSpc;vNor=mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNor;
+`attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute float aSpc;attribute vec3 aData;
+uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vCol;varying vec3 vNor;varying float vDist;varying vec3 vWorld;varying float vSpc;varying vec3 vDat;
+void main(){vCol=aCol;vSpc=aSpc;vDat=aData;vNor=mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNor;
 vec4 w=uModel*vec4(aPos,1.0);vWorld=w.xyz;
-vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}`,
+vec4 mv=uMVP*vec4(aPos,1.0);vDist=mv.w;gl_Position=mv;}`,
 `precision mediump float;uniform vec3 uSun;uniform vec3 uFog;uniform vec2 uFogR;uniform float uAlpha;uniform float uDay;uniform float uWarm;uniform vec3 uCam;
-varying vec3 vCol;varying vec3 vNor;varying float vDist;varying vec3 vWorld;varying float vSpc;
+varying vec3 vCol;varying vec3 vNor;varying float vDist;varying vec3 vWorld;varying float vSpc;varying vec3 vDat;
+float hash21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
-vec3 c=vCol*(.56+.24*max(n.y,0.0)+.48*dif)*uDay; // façades lisibles, pas de blocs gris
+vec3 c=vCol*(.60+.32*max(n.y,0.0)+.55*dif)*uDay;
 vec3 v=normalize(uCam-vWorld);vec3 h=normalize(v+uSun);
 c+=vec3(1.0,.97,.90)*pow(max(dot(n,h),0.0),52.0)*vSpc*clamp(uDay,0.0,1.0);
-if(vSpc<0.135&&abs(n.y)<0.5){ // façades : grille de fenêtres procédurale
- float wy=fract(vWorld.y/3.1),wx=fract((vWorld.x+vWorld.z)/2.7);
- float win=step(.25,wy)*step(wy,.78)*step(.22,wx)*step(wx,.80);
- c*=1.0-win*.34;}
+if(vDat.z<0.5&&vSpc>0.25){float fr=pow(1.0-max(dot(n,v),0.0),3.0);
+ c+=mix(vec3(.35,.50,.72),vec3(.95,.62,.38),uWarm)*fr*vSpc*0.38*clamp(uDay,0.0,1.0);} // reflet ciel avion
+// aData=(u local m, vNorm 0..1, type+seed) ; type 1 enduit 5 pierre 6 brique 4 annexe/commercial 2 toit tuile 3 toit plat 0 autre
+// coordonnées LOCALES : fini les fenêtres diagonales (x+z monde) et la casse fp16 loin de l'origine
+float type=floor(vDat.z+0.001);float seed=fract(vDat.z);
+float fadeWin=1.0-smoothstep(850.0,1700.0,vDist);
+if((type>0.5&&type<1.5)||(type>4.5&&type<6.5)){
+ float floors=max(1.0,floor((vSpc-0.02)/0.004+0.5)); // étages encodés dans aSpc (0.02+0.004/étage)
+ float fy=min(vDat.y,0.999)*floors;float fl=floor(fy);float wy=fract(fy);
+ float uu=vDat.x+0.55;float colI=floor(uu/2.7);float wx=fract(uu/2.7);
+ c*=mix(0.76,1.0,smoothstep(0.0,0.14,vDat.y)); // AO bas de façade
+ if(fl<0.5)c*=0.93; // bandeau rez-de-chaussée
+ c=mix(c,c*1.10+vec3(0.03),smoothstep(0.965,1.0,vDat.y)); // corniche claire
+ if(type>4.5&&type<5.5){float jr=fract(vDat.y*floors*3.0); // joints de pierre
+  c*=1.0-smoothstep(0.0,0.07,jr)*smoothstep(0.14,0.07,jr)*0.10*fadeWin;}
+ float h1=hash21(vec2(seed*97.0+colI*3.1,fl*7.7));
+ float frame=step(0.26,wx)*step(wx,0.76)*step(0.24,wy)*step(wy,0.84);
+ c=mix(c,c*1.12+vec3(0.02),frame*fadeWin*0.65); // encadrement clair
+ float win=step(0.30,wx)*step(wx,0.72)*step(0.28,wy)*step(wy,0.80);
+ vec3 glass=mix(vec3(0.10,0.16,0.24),vec3(0.36,0.49,0.61),h1)*clamp(uDay,0.15,1.0);
+ c=mix(c,glass,win*fadeWin*0.92);
+ float shut=(step(0.10,wx)*step(wx,0.28)+step(0.74,wx)*step(wx,0.92))*step(0.28,wy)*step(wy,0.80);
+ float hs=hash21(vec2(seed*57.0,3.7));
+ vec3 shutCol=mix(mix(vec3(0.42,0.52,0.60),vec3(0.38,0.52,0.42),step(0.33,hs)),vec3(0.72,0.64,0.50),step(0.66,hs));
+ if(h1>0.22)c=mix(c,shutCol*clamp(uDay,0.2,1.0)*(0.55+0.45*dif),shut*fadeWin*0.90); // volets
+ float balc=step(0.24,wx)*step(wx,0.78)*step(0.19,wy)*step(wy,0.27);
+ if(h1>0.55)c*=1.0-balc*fadeWin*0.26; // ombre de balcon
+}else if(type>3.5&&type<4.5){
+ float jr=fract(vDat.y*4.0);
+ c*=1.0-smoothstep(0.0,0.05,jr)*smoothstep(0.10,0.05,jr)*0.08*fadeWin;
+ c*=mix(0.80,1.0,smoothstep(0.0,0.12,vDat.y));
+}else if(type>1.5&&type<2.5){ // toit tuile : aData=(lx,lz locaux)
+ float fadeRoof=1.0-smoothstep(650.0,1400.0,vDist);
+ float row=0.5+0.5*sin(vDat.x*17.95); // rangées canal pas 0,35 m
+ float cell=hash21(vec2(floor(vDat.x/0.35)+seed*91.0,floor(vDat.y/0.45)));
+ c*=1.0+((row-0.5)*0.17+(cell-0.5)*0.15)*fadeRoof;
+}else if(type>2.5&&type<3.5){ // toit plat : gravier local
+ float g1=hash21(floor(vec2(vDat.x,vDat.y)*2.0)+seed*31.0);
+ c*=1.0+(g1-0.5)*0.10*(1.0-smoothstep(500.0,1200.0,vDist));
+}
 c=mix(c,c*vec3(1.14,.88,.66),uWarm*.5);
-float f=smoothstep(uFogR.x,uFogR.y,vDist);c=mix(c,uFog,f);
+c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=clamp(c*1.22,0.0,1.0);
+float f=1.0-exp(-vDist*0.000045);c=mix(c,uFog,clamp(f,0.0,1.0));
 gl_FragColor=vec4(c,uAlpha);}`);
 const progSky=program(
 `attribute vec2 aPos;varying vec2 vClip;
 void main(){vClip=aPos;gl_Position=vec4(aPos,0.99999,1.0);}`,
-`precision mediump float;uniform vec3 uSun;uniform float uDay;uniform float uWarm;uniform vec3 uFog;
+`precision mediump float;uniform vec3 uSun;uniform float uDay;uniform float uWarm;uniform vec3 uFog;uniform float uCloud;
 uniform vec3 uRight;uniform vec3 uUp;uniform vec3 uFwd;uniform vec2 uTan;
 varying vec2 vClip;
 void main(){vec3 d=normalize(uFwd+uRight*vClip.x*uTan.x+uUp*vClip.y*uTan.y);
 float h=clamp(d.y,-.08,1.0);
-vec3 zen=mix(vec3(.02,.05,.16),vec3(.15,.41,.78),uDay);
-vec3 mid=mix(vec3(.05,.09,.22),vec3(.44,.67,.92),uDay);
+vec3 zen=mix(vec3(.015,.04,.13),vec3(.10,.34,.74),uDay);
+zen=mix(zen,vec3(.34,.42,.54)*max(uDay,.18),uCloud*.80); // ciel couvert gris-bleu
+vec3 mid=mix(vec3(.04,.07,.18),vec3(.36,.60,.90),uDay);
+mid=mix(mid,vec3(.52,.59,.68)*max(uDay,.20),uCloud*.75);
 vec3 c=mix(uFog,mid,smoothstep(0.0,.16,h));c=mix(c,zen,smoothstep(.14,.62,h));
 float cir=sin(h*46.0+sin(atan(d.z,d.x)*3.0)*1.6)*sin(atan(d.z,d.x)*7.0+h*9.0);
 c+=vec3(1.0)*smoothstep(.72,.98,cir)*smoothstep(.16,.38,h)*smoothstep(.80,.48,h)*.030*clamp(uDay,0.0,1.0);
 c=mix(c,uFog,pow(1.0-clamp(h,0.0,1.0),6.0)*.55); // brume d'horizon
+{vec2 cp=d.xz/(abs(d.y)+0.28); // plafond couvert marbré, pas un dégradé plat
+ float n1=sin(cp.x*2.1+sin(cp.y*1.7)*2.0)*sin(cp.y*2.6+sin(cp.x*1.3)*2.0);
+ float n2=sin(cp.x*5.3+1.7)*sin(cp.y*4.7+0.6);
+ float mott=0.5+0.32*n1+0.18*n2;
+ vec3 deck=mix(vec3(.40,.46,.56),vec3(.66,.70,.76),mott)*max(uDay,.16);
+ c=mix(c,deck,uCloud*smoothstep(0.02,0.30,h)*0.72);}
 float s=max(dot(d,uSun),0.0);
 float sd=s*s;float s4=sd*sd;float s16=s4*s4*s4*s4;
-c+=mix(vec3(1.0,.86,.55),vec3(1.0,.55,.25),uWarm)*(s16*s16*s16*1.5+s16*(.10+.18*uWarm))*clamp(uDay+.25,0.0,1.2);
+float sunAmt=max(dot(normalize(vec3(d.x,0.0,d.z)),normalize(vec3(uSun.x,0.0,uSun.z))),0.0);
+c+=mix(vec3(1.0,.72,.42),vec3(1.0,.42,.18),uWarm)*pow(sunAmt,3.0)*pow(1.0-clamp(h,0.0,1.0),3.0)*(.10+.30*uWarm)*clamp(uDay+.3,0.0,1.2); // halo horizon côté soleil
+c+=mix(vec3(1.0,.88,.60),vec3(1.0,.52,.22),uWarm)*(s16*s16*s16*2.2+s16*(.14+.30*uWarm))*clamp(uDay+.25,0.0,1.2); // disque + couronne
 gl_FragColor=vec4(c,1.0);}`);
 const progSea=program(
 `attribute vec3 aPos;uniform mat4 uMVP;uniform vec3 uOrigin;varying vec3 vWorld;varying vec2 vWave;varying float vDist;
-void main(){vWorld=aPos+uOrigin;vWave=mod(vWorld.xz,1024.0);vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}`,
+void main(){vWorld=aPos+uOrigin;vWave=mod(vWorld.xz,1024.0);vec4 mv=uMVP*vec4(aPos,1.0);vDist=mv.w;gl_Position=mv;}`,
 `precision mediump float;uniform float uTime;uniform vec3 uFog;uniform vec2 uFogR;uniform vec3 uCam;uniform float uDay;uniform float uWarm;uniform vec3 uSun;
 varying vec3 vWorld;varying vec2 vWave;varying float vDist;
-void main(){vec2 p=vWave; // modulo 1024, fréquences multiples de 2pi/1024 : précis en mediump, sans couture
-// Mer unifiée v16 : dégradé doux + reflet soleil, aucun motif périodique
-// fin (le sin haute fréquence aliasait en pointillé blanc à rasant).
-float w=sin(p.x*.006136+uTime*.35)*sin(p.y*.006136-uTime*.3);
-vec3 c=mix(vec3(.014,.175,.35),vec3(.026,.235,.43),.5+.18*w)*uDay;
-c=mix(c,c*vec3(1.2,.85,.6),uWarm*.5);
-vec3 v=normalize(uCam-vWorld);float fres=pow(1.0-max(v.y,0.0),2.0);
-c=mix(c,uFog,fres*.13); // ciel réfléchi à rasant, sans délaver
-vec3 nrm=normalize(vec3(sin(p.x*.018408+uTime*.7)*.045+sin(p.y*.024544-uTime*.5)*.03,1.0,
- cos(p.y*.012272-uTime*.6)*.045));
+void main(){vec2 p=vWave;
+float fade=1.0-smoothstep(600.0,9000.0,vDist); // détail vagues seulement de près : zéro moiré horizon
+float w1=sin(p.x*.006136+uTime*.35)*sin(p.y*.006136-uTime*.3);
+vec2 g=vec2(0.0);
+g+=vec2(sin(p.x*.024544+uTime*.9),cos(p.y*.018408-uTime*.7))*.055;
+g+=vec2(sin((p.x+p.y)*.049088-uTime*1.3),sin((p.y-p.x)*.036816+uTime*1.1))*.032;
+g+=vec2(sin(p.x*.122720+uTime*2.1),cos(p.y*.098176-uTime*1.7))*.016;
+vec3 nrm=normalize(vec3(g.x*fade,1.0,g.y*fade));
+vec3 v=normalize(uCam-vWorld);
+float fres=0.02+0.98*pow(1.0-max(dot(nrm,v),0.0),5.0);
+vec3 deep=mix(vec3(.008,.10,.24),vec3(.012,.16,.34),.5+.5*w1);
+vec3 skyRef=mix(uFog,vec3(.20,.42,.72)*clamp(uDay,0.0,1.0),.5);
+vec3 c=mix(deep,skyRef,clamp(fres*.85,0.0,.45))*mix(.35,1.0,clamp(uDay,0.0,1.0));
+c=mix(c,c*vec3(1.25,.82,.55),uWarm*.55);
 vec3 hv=normalize(v+uSun);
 float sp=max(dot(nrm,hv),0.0);float sp2=sp*sp;float sp8=sp2*sp2*sp2*sp2;
 float sp64=sp8*sp8*sp8*sp8*sp8*sp8*sp8*sp8;
-c+=mix(vec3(1.0,.92,.72),vec3(1.0,.62,.34),uWarm)*sp64*sp8*.38*clamp(uDay,0.0,1.0);
-float f=smoothstep(uFogR.x,uFogR.y,vDist);c=mix(c,uFog,f);
-gl_FragColor=vec4(c,1.0);}`); // opaque : aucune plaque de tuile par transparence
+c+=mix(vec3(1.0,.93,.74),vec3(1.0,.58,.28),uWarm)*(sp64*sp8*.85+sp8*.05)*clamp(uDay,0.0,1.0); // glitter soleil
+float f=1.0-exp(-vDist*0.000045);c=mix(c,uFog,clamp(f,0.0,1.0));
+c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=clamp(c*1.22,0.0,1.0);
+gl_FragColor=vec4(c,1.0);}`); // opaque, vagues filtrées par distance
 const progCloud=program(
 `attribute vec3 aPos;attribute vec2 aCorner;attribute float aScale;
-uniform mat4 uVP;uniform vec3 uRight;uniform vec3 uUp;varying vec2 vUv;varying float vDist;
-void main(){vUv=aCorner*.5+.5;vec3 w=aPos+(uRight*aCorner.x+uUp*aCorner.y)*aScale;
-vec4 mv=uVP*vec4(w,1.0);vDist=-mv.z;gl_Position=mv;}`,
+uniform mat4 uVP;uniform vec3 uRight;uniform vec3 uUp;varying vec2 vUv;varying float vDist;varying float vFlip;
+void main(){vUv=aCorner*.5+.5;vFlip=step(aScale,0.0);
+vec3 w=aPos+(uRight*aCorner.x*1.55+uUp*aCorner.y*0.88)*abs(aScale); // billboard large et plat ~3:1, jamais dalle
+vec4 mv=uVP*vec4(w,1.0);vDist=mv.w;gl_Position=mv;}`,
 `precision mediump float;uniform sampler2D uTex;uniform vec3 uFog;uniform vec2 uFogR;uniform float uDay;uniform float uWarm;uniform float uAlpha;
-varying vec2 vUv;varying float vDist;
-void main(){vec4 t=texture2D(uTex,vUv);float f=smoothstep(uFogR.x,uFogR.y,vDist);
-vec3 c=mix(vec3(1.0),vec3(1.0,.78,.62),uWarm*.7)*clamp(uDay+.15,0.0,1.1);
-float edge=smoothstep(0.0,.22,vUv.x)*smoothstep(1.0,.78,vUv.x)*smoothstep(0.0,.30,vUv.y)*smoothstep(1.0,.70,vUv.y);
- float nearFade=smoothstep(250.0,1400.0,vDist);
- gl_FragColor=vec4(mix(c,uFog,f),t.a*uAlpha*edge*(1.0-f*.65)*nearFade);}`);
+varying vec2 vUv;varying float vDist;varying float vFlip;
+void main(){vec2 uv=vec2(mix(vUv.x,1.0-vUv.x,vFlip),vUv.y);
+vec4 t=texture2D(uTex,uv);float f=smoothstep(uFogR.x,uFogR.y,vDist);
+vec3 base=mix(vec3(.38,.44,.56),vec3(.78,.64,.54),uWarm*.7);
+vec3 top=mix(vec3(.93,.95,.98),vec3(1.0,.82,.66),uWarm*.7);
+vec3 c=mix(base,top,1.0-uv.y)*clamp(uDay+.18,0.0,1.02)*(0.80+0.28*t.r); // base ombrée, sommet clair, jamais blanc brûlé
+float edge=smoothstep(0.0,.42,vUv.x)*smoothstep(1.0,.58,vUv.x)*smoothstep(0.0,.45,vUv.y)*smoothstep(1.0,.55,vUv.y);
+float nearFade=smoothstep(600.0,2400.0,vDist);
+gl_FragColor=vec4(mix(c,uFog,f*.85),t.a*uAlpha*edge*(1.0-f*.55)*nearFade);}`);
 
 /* ---------- Matrices ---------- */
 function mI(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
@@ -556,12 +613,13 @@ const buildQueue=[]; // géométrie + upload GPU : budgétés par frame, jamais 
 function processBuildQueue(budgetMs){
  const t0=performance.now();let done=0;
  if(buildQueue.length>1)buildQueue.sort((a,b)=>tileScore(a.t)-tileScore(b.t)); // construire devant d'abord
- while(buildQueue.length&&done<4&&performance.now()-t0<budgetMs){
+ while(buildQueue.length&&done<2&&performance.now()-t0<budgetMs){
   const job=buildQueue.shift();if(job.t.state!=="building")continue;
   try{buildTileGeometry(job.t,job.elevImg);
    if(job.img)job.t.tex=makeTex(job.img);
    job.t.state="ready";job.t.fade=0;if(wantSet.has(job.t.k))tilesReady++;drawListDirty=true;
   }catch(e){job.t.state="error";}
+  if(job.img)sampleOrthoGreen(job.t,job.img); // semis vert borné, tuile déjà là
   if(job.img&&job.img.close)job.img.close();
   done++;}
  if(done)updateLoadbar();
@@ -719,27 +777,46 @@ function reloadImagery(){ // bascule Esri <-> Google : re-télécharge les textu
 }
 
 /* ---------- Géométrie colorée fusionnée (avion, bâtiments…) ---------- */
-function GeoBuilder(){this.pos=[];this.nor=[];this.col=[];this.spc=[];this.idx=[];}
-GeoBuilder.prototype.quad=function(a,b,c,d,col,spc){
- const base=this.pos.length/3;
+function GeoBuilder(){this.cap=4096;this.n=0;this.ni=0;
+ this.pos=new Float32Array(this.cap*3);this.nor=new Float32Array(this.cap*3);
+ this.col=new Float32Array(this.cap*3);this.spc=new Float32Array(this.cap);
+ this.dat=new Float32Array(this.cap*3);this.idx=new Uint32Array(this.cap*2);}
+GeoBuilder.prototype.grow=function(need){if(this.n+need<=this.cap)return;
+ let cap=this.cap;while(this.n+need>cap)cap*=2;
+ const cp=(a,k)=>{const b=new (a.constructor)(cap*k);b.set(a);return b;};
+ this.pos=cp(this.pos,3);this.nor=cp(this.nor,3);this.col=cp(this.col,3);
+ this.spc=cp(this.spc,1);this.dat=cp(this.dat,3);
+ const idx=new Uint32Array(cap*2);idx.set(this.idx);this.idx=idx;this.cap=cap;};
+GeoBuilder.prototype.vert=function(p,nx,ny,nz,col,spc,dat,i){
+ const o=this.n*3;this.pos[o]=p[0];this.pos[o+1]=p[1];this.pos[o+2]=p[2];
+ this.nor[o]=nx;this.nor[o+1]=ny;this.nor[o+2]=nz;
+ this.col[o]=col[0];this.col[o+1]=col[1];this.col[o+2]=col[2];
+ this.spc[this.n]=spc;
+ const d=!dat?[0,0,0]:(Array.isArray(dat[0])?dat[i]:dat);
+ this.dat[o]=d[0];this.dat[o+1]=d[1];this.dat[o+2]=d[2];this.n++;};
+GeoBuilder.prototype.verts=function(){return this.n;};
+GeoBuilder.prototype.quad=function(a,b,c,d,col,spc,dat){
+ this.grow(4);const base=this.n;
  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
- for(const p of[a,b,c,d]){this.pos.push(p[0],p[1],p[2]);this.nor.push(nx,ny,nz);this.col.push(col[0],col[1],col[2]);this.spc.push(spc===undefined?0.18:spc);}
- this.idx.push(base,base+1,base+2,base,base+2,base+3);};
-GeoBuilder.prototype.quadN=function(a,b,c,d,na,nb,nc,nd,col,spc){ // normales lissées par sommet
- const base=this.pos.length/3,pts=[a,b,c,d],nors=[na,nb,nc,nd];
- for(let i=0;i<4;i++){this.pos.push(pts[i][0],pts[i][1],pts[i][2]);
-  const l=Math.hypot(nors[i][0],nors[i][1],nors[i][2])||1;
-  this.nor.push(nors[i][0]/l,nors[i][1]/l,nors[i][2]/l);
-  this.col.push(col[0],col[1],col[2]);this.spc.push(spc===undefined?0.3:spc);}
- this.idx.push(base,base+1,base+2,base,base+2,base+3);};
-GeoBuilder.prototype.box=function(cx,cy,cz,sx,sy,sz,col,ry){
+ const sp=spc===undefined?0.18:spc;
+ this.vert(a,nx,ny,nz,col,sp,dat,0);this.vert(b,nx,ny,nz,col,sp,dat,1);
+ this.vert(c,nx,ny,nz,col,sp,dat,2);this.vert(d,nx,ny,nz,col,sp,dat,3);
+ this.idx[this.ni++]=base;this.idx[this.ni++]=base+1;this.idx[this.ni++]=base+2;
+ this.idx[this.ni++]=base;this.idx[this.ni++]=base+2;this.idx[this.ni++]=base+3;};
+GeoBuilder.prototype.quadN=function(a,b,c,d,na,nb,nc,nd,col,spc,dat){
+ this.grow(4);const base=this.n,pts=[a,b,c,d],nors=[na,nb,nc,nd],sp=spc===undefined?0.3:spc;
+ for(let i=0;i<4;i++){const l=Math.hypot(nors[i][0],nors[i][1],nors[i][2])||1;
+  this.vert(pts[i],nors[i][0]/l,nors[i][1]/l,nors[i][2]/l,col,sp,dat,i);}
+ this.idx[this.ni++]=base;this.idx[this.ni++]=base+1;this.idx[this.ni++]=base+2;
+ this.idx[this.ni++]=base;this.idx[this.ni++]=base+2;this.idx[this.ni++]=base+3;};
+GeoBuilder.prototype.box=function(cx,cy,cz,sx,sy,sz,col,ry,dat){
  const x=sx/2,y=sy/2,z=sz/2,c=Math.cos(ry||0),s=Math.sin(ry||0);
  const P=(px,py,pz)=>[cx+px*c+pz*s,cy+py,cz-px*s+pz*c];
  const v=[P(-x,-y,-z),P(x,-y,-z),P(x,y,-z),P(-x,y,-z),P(-x,-y,z),P(x,-y,z),P(x,y,z),P(-x,y,z)];
- this.quad(v[3],v[2],v[6],v[7],col);this.quad(v[1],v[0],v[4],v[5],col);
- this.quad(v[2],v[1],v[5],v[6],col);this.quad(v[0],v[3],v[7],v[4],col);
- this.quad(v[7],v[6],v[5],v[4],col);this.quad(v[0],v[1],v[2],v[3],col);};
+ this.quad(v[3],v[2],v[6],v[7],col,undefined,dat);this.quad(v[1],v[0],v[4],v[5],col,undefined,dat);
+ this.quad(v[2],v[1],v[5],v[6],col,undefined,dat);this.quad(v[0],v[3],v[7],v[4],col,undefined,dat);
+ this.quad(v[7],v[6],v[5],v[4],col,undefined,dat);this.quad(v[0],v[1],v[2],v[3],col,undefined,dat);};
 GeoBuilder.prototype.cyl=function(a,b,r,col,seg){
  seg=seg||8;const ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2],l=Math.hypot(ax,ay,az)||1;
  const ux=ax/l,uy=ay/l,uz=az/l;let px=0,py=1,pz=0;if(Math.abs(uy)>0.9){px=1;py=0;}
@@ -755,14 +832,17 @@ GeoBuilder.prototype.cone=function(cx,cy,cz,r,h,col,seg){
   this.quad([cx+Math.cos(t0)*r,cy,cz+Math.sin(t0)*r],[cx+Math.cos(t1)*r,cy,cz+Math.sin(t1)*r],
             [cx,cy+h,cz],[cx,cy+h,cz],col);}};
 GeoBuilder.prototype.build=function(){
- return{pos:makeBuf(new Float32Array(this.pos)),nor:makeBuf(new Float32Array(this.nor)),
-  col:makeBuf(new Float32Array(this.col)),spc:makeBuf(new Float32Array(this.spc)),
-  idx:makeBuf(new Uint32Array(this.idx),gl.ELEMENT_ARRAY_BUFFER),
-  count:this.idx.length,verts:this.pos.length/3};};
+ return{pos:makeBuf(this.pos.subarray(0,this.n*3)),nor:makeBuf(this.nor.subarray(0,this.n*3)),
+  col:makeBuf(this.col.subarray(0,this.n*3)),spc:makeBuf(this.spc.subarray(0,this.n)),
+  dat:makeBuf(this.dat.subarray(0,this.n*3)),
+  idx:makeBuf(this.idx.subarray(0,this.ni),gl.ELEMENT_ARRAY_BUFFER),
+  count:this.ni,verts:this.n};};
+function disposeGeo(g){if(!g)return;for(const k of["pos","nor","col","spc","dat","idx"])if(g[k])gl.deleteBuffer(g[k]);}
 function drawGeo(vp,model,geo,alpha){
  gl.useProgram(progColor.p);setCommon(progColor,vp,model);
  gl.uniform1f(progColor.u.uAlpha,alpha===undefined?1:alpha);
  bindAttr(progColor,"aPos",geo.pos,3);bindAttr(progColor,"aNor",geo.nor,3);bindAttr(progColor,"aCol",geo.col,3);bindAttr(progColor,"aSpc",geo.spc,1);
+ if(geo.dat)bindAttr(progColor,"aData",geo.dat,3);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,geo.idx);
  gl.drawElements(gl.TRIANGLES,geo.count,gl.UNSIGNED_INT,0);drawCalls++;}
 
@@ -773,27 +853,33 @@ const seaGeo=(()=>{const S=70000,pos=new Float32Array([-S,0,-S,S,0,-S,S,0,S,-S,0
  return{pos:makeBuf(pos),idx:makeBuf(idx,gl.ELEMENT_ARRAY_BUFFER),count:6};})();
 const cloudTex=(()=>{const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d");
  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
- const puff=(x,y,r,rgb,a)=>{const gr=g.createRadialGradient(x,y-r*0.25,0,x,y,r);
-  gr.addColorStop(0,"rgba("+rgb+","+a+")");gr.addColorStop(0.55,"rgba("+rgb+","+(a*0.45)+")");gr.addColorStop(1,"rgba("+rgb+",0)");
+ const puff=(x,y,r,rgb,a)=>{const gr=g.createRadialGradient(x,y-r*0.22,0,x,y,r);
+  gr.addColorStop(0,"rgba("+rgb+","+a+")");gr.addColorStop(0.45,"rgba("+rgb+","+(a*0.55)+")");
+  gr.addColorStop(0.75,"rgba("+rgb+","+(a*0.18)+")");gr.addColorStop(1,"rgba("+rgb+",0)");
   g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
- for(let i=0;i<46;i++){const x=70+rnd()*372,y=118+rnd()*52,r=34+rnd()*66;puff(x,y+16,r,"148,168,196",0.09);} // base ombrée
- for(let i=0;i<52;i++){const x=70+rnd()*372,y=92+rnd()*58,r=28+rnd()*58;puff(x,y,r,"255,255,255",0.11);}   // sommets doux
- for(let i=0;i<22;i++){const x=110+rnd()*292,y=74+rnd()*36,r=18+rnd()*34;puff(x,y,r,"255,255,255",0.12);}
- g.globalCompositeOperation="destination-in";
- const mg=g.createRadialGradient(256,128,30,256,128,250);
- mg.addColorStop(0,"rgba(0,0,0,1)");mg.addColorStop(0.62,"rgba(0,0,0,.85)");mg.addColorStop(1,"rgba(0,0,0,0)");
- g.fillStyle=mg;g.save();g.translate(256,128);g.scale(1,0.52);g.translate(-256,-128);
- g.fillRect(0,-120,512,496);g.restore();
+ // bouffées elliptiques entièrement dans le canvas : aucun bord droit clippé (cause du boxy v17)
+ const blob=(n,yc,ys,rMin,rMax,rgb,a)=>{for(let i=0;i<n;i++){
+  const x=256+(rnd()+rnd()-1)*165,y=yc+(rnd()+rnd()-1)*ys,r=rMin+rnd()*(rMax-rMin);
+  puff(clamp(x,r*0.9,512-r*0.9),clamp(y,r*0.55,256-r*0.55),r,rgb,a);}};
+ blob(26,150,30,34,72,"92,112,148",0.30);   // base ombrée
+ blob(34,126,34,26,60,"225,233,242",0.34);   // corps
+ blob(20,100,24,16,40,"255,255,255",0.36);   // sommets doux
  return makeTex(c);})();
-const CLOUD_MAX=90;let cloudBuf=null,cloudCenter=[1e9,1e9];
+const CLOUD_MAX=150;let cloudBuf=null,cloudCenter=[1e9,1e9];
 function buildClouds(cx,cz){
+ const items=[];let seed=12345;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ for(let cl=0;cl<42&&items.length<CLOUD_MAX;cl++){ // grappes : les nuages se recouvrent, pas de dalles isolées
+  const ang=rnd()*Math.PI*2,rad=2600+Math.sqrt(rnd())*11800;
+  const gx=cx+Math.cos(ang)*rad,gz=cz+Math.sin(ang)*rad,gy=W.base+40+rnd()*760;
+  const n=3+((rnd()*3)|0);
+  for(let k=0;k<n&&items.length<CLOUD_MAX;k++)
+   items.push({x:gx+(rnd()-0.5)*1500,z:gz+(rnd()-0.5)*1500,y:gy+(rnd()-0.5)*190,
+    s:(320+rnd()*380)*(rnd()<0.5?-1:1)});} // échelle signée = miroir texture
+ items.sort((a,b)=>Math.hypot(b.x-cx,b.z-cz)-Math.hypot(a.x-cx,a.z-cz)); // loin d'abord (alpha)
  const pos=new Float32Array(CLOUD_MAX*4*3),cor=new Float32Array(CLOUD_MAX*4*2),scl=new Float32Array(CLOUD_MAX*4);
- let seed=12345;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
- for(let i=0;i<CLOUD_MAX;i++){
-  const x=cx+(rnd()-0.5)*34000,z=cz+(rnd()-0.5)*34000,y=W.base+(i%3)*260+rnd()*520,s=380+rnd()*720;
-  const corners=[[-1,-0.34],[1,-0.34],[1,0.34],[-1,0.34]];
-  for(let k=0;k<4;k++){const o=(i*4+k)*3;pos[o]=x;pos[o+1]=y;pos[o+2]=z;
-   cor[(i*4+k)*2]=corners[k][0];cor[(i*4+k)*2+1]=corners[k][1];scl[i*4+k]=s;}}
+ items.forEach((it,i)=>{const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+  for(let k=0;k<4;k++){const o=(i*4+k)*3;pos[o]=it.x;pos[o+1]=it.y;pos[o+2]=it.z;
+   cor[(i*4+k)*2]=corners[k][0];cor[(i*4+k)*2+1]=corners[k][1];scl[i*4+k]=it.s;}});
  const idx=new Uint16Array(CLOUD_MAX*6);
  for(let i=0;i<CLOUD_MAX;i++){const b=i*4;idx.set([b,b+1,b+2,b,b+2,b+3],i*6);}
  if(cloudBuf){gl.deleteBuffer(cloudBuf.pos);gl.deleteBuffer(cloudBuf.cor);gl.deleteBuffer(cloudBuf.scl);gl.deleteBuffer(cloudBuf.idx);}
@@ -1034,9 +1120,250 @@ const airportGeo=(()=>{const g=new GeoBuilder();const hd=RWY.hdg*D2R;
  return g.build();})();
 
 
-/* ---------- Bâtiments 3D réels OpenStreetMap via OpenFreeMap (MVT léger, plafonné) ---------- */
+/* ---------- Ville réelle v18 : BD TOPO IGN (France) + repli OpenFreeMap, végétation 3 sources ----------
+   BD TOPO WFS data.geopf.fr sans clé, CORS *, Licence Ouverte 2.0. Tuiles 1 km, PROPERTYNAME
+   minimal + matériaux/nature/usage, max 2 requêtes en vol, dédup par centroïde dans la cellule,
+   préparation + extrusion + végétation en tranches ~4 ms/frame (jamais synchrone), LOD anneaux
+   (<900 m tol 0,5 m / 900-2 200 m tol 1,5 m / au-delà rien), caps bâtiments ET sommets.
+   Végétation : BD TOPO zone_de_vegetation + landcover OSM MVT (1 tuile z14) + semis vert
+   orthophoto IGN borné (ExG, exclusions bâtiments/eau/pente/piste). Arbres éco 36 sommets
+   proches + billboards croisés alpha-test lointains : 2 draw calls. */
 let osmGeo=null,osmCenter=[1e9,1e9],osmCount=0,osmBusy=false,osmTemplate=null,osmRetryAt=0;
-function pbFields(buf){ // lecteur protobuf minimal
+let citySource="aucune",cityVerts=0,cityFetchFails=0,fallbackCandidates=[];
+const cityStats={bdtopoReq:0,bdtopoKo:0,vegReq:0,mvtKo:0,cellsReady:0,buildSlices:0,buildMsMax:0,prepMsMax:0,cityMsMax:0,vegMsMax:0,skippedGround:0,lcParseMs:0};
+const vegStats={bdtopoSpots:0,lcSpots:0,orthoSpots:0,orthoTiles:0,orthoMsMax:0,orthoMsAvg:0,orthoCalls:0,excluded:0};
+const inFrance=(lat,lon)=>lat>41.0&&lat<51.3&&lon>-5.6&&lon<10.0;
+const hashFrac=(x,z)=>{const h=Math.sin(x*12.9898+z*78.233)*43758.5453;return h-Math.floor(h);};
+GeoBuilder.prototype.tri=function(a,b,c,col,spc,dat){this.grow(3);const base=this.n;
+ const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+ let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+ const sp=spc===undefined?0.12:spc;
+ this.vert(a,nx,ny,nz,col,sp,dat,0);this.vert(b,nx,ny,nz,col,sp,dat,1);this.vert(c,nx,ny,nz,col,sp,dat,2);
+ this.idx[this.ni++]=base;this.idx[this.ni++]=base+1;this.idx[this.ni++]=base+2;};
+function ringArea2(pts){let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1];}return a/2;}
+function simplifyRing(pts,tol){ // Douglas-Peucker anneau fermé (prototype data-villes)
+ if(pts.length<6||tol<=0)return pts;
+ const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;
+ const stack=[[0,pts.length-1]];
+ while(stack.length){const [a,b]=stack.pop();const ax=pts[a][0],az=pts[a][1];
+  const dx=pts[b][0]-ax,dz=pts[b][1]-az,L=Math.hypot(dx,dz)||1;let dmax=0,imax=-1;
+  for(let i=a+1;i<b;i++){const d=Math.abs((pts[i][0]-ax)*dz-(pts[i][1]-az)*dx)/L;
+   if(d>dmax){dmax=d;imax=i;}}
+  if(dmax>tol&&imax>0){keep[imax]=1;stack.push([a,imax],[imax,b]);}}
+ const out=[];for(let i=0;i<pts.length;i++)if(keep[i])out.push(pts[i]);
+ return out;}
+function triangulate(pts){ // ear clipping (toits concaves L/U corrects)
+ const n=pts.length;if(n<3)return[];
+ let idx=[...Array(n).keys()];if(ringArea2(pts)<0)idx.reverse();
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const inTri=(p,a,b,c)=>cross(a,b,p)>=0&&cross(b,c,p)>=0&&cross(c,a,p)>=0;
+ const tris=[];let guard=n*n*2;
+ while(idx.length>3&&guard-->0){let cut=false;
+  for(let i=0;i<idx.length;i++){const a=pts[idx[(i+idx.length-1)%idx.length]],b=pts[idx[i]],c=pts[idx[(i+1)%idx.length]];
+   if(cross(a,b,c)<=0)continue;
+   let ok=true;for(const j of idx){const p=pts[j];if(p!==a&&p!==b&&p!==c&&inTri(p,a,b,c)){ok=false;break;}}
+   if(ok){tris.push([idx[(i+idx.length-1)%idx.length],idx[i],idx[(i+1)%idx.length]]);idx.splice(i,1);cut=true;break;}}
+  if(!cut)break;}
+ if(idx.length===3)tris.push(idx);
+ return tris;}
+function roofColor(code,seed){const c=String(code||"")[0];
+ if(c==="2")return[0.36,0.38,0.42];if(c==="3")return[0.55,0.58,0.60];
+ if(c==="4")return[0.62,0.60,0.55];if(c==="9")return[0.50,0.46,0.42];
+ const t=[[0.66,0.36,0.24],[0.72,0.42,0.27],[0.60,0.33,0.22],[0.70,0.47,0.32],[0.64,0.40,0.30]];
+ return t[Math.abs(seed)%t.length];} // tuile par défaut Côte d'Azur
+function wallColor(code,seed){const c=String(code||"")[0];
+ if(c==="1"||c==="2")return[0.85,0.78,0.66];if(c==="4")return[0.78,0.55,0.42];
+ if(c==="6")return[0.62,0.48,0.34];
+ const w=[[0.94,0.89,0.78],[0.96,0.92,0.83],[0.92,0.84,0.71],[0.97,0.94,0.88],[0.90,0.81,0.68],[0.95,0.87,0.74],[0.93,0.85,0.76]];
+ return w[Math.abs(seed)%w.length];}
+
+/* --- cellules BD TOPO 1 km --- */
+const bdCells=new Map();let bdInFlight=0;const bdQueue=[];
+let cityDirty=true,cityCenter=[1e9,1e9],cityRetryAt=0,cityJob=null,cityGroundRetries=0;
+let vegDirty=true,vegCenter=[1e9,1e9],vegRetryAt=0,vegJob=null,vegLastBuildAt=0,cityLastBuildAt=0;
+function bdtopoUrl(type,cell,props){
+ const cs=[[cell.x0,cell.z0],[cell.x0+1000,cell.z0],[cell.x0,cell.z0+1000],[cell.x0+1000,cell.z0+1000]]
+  .map(([x,z])=>xz2ll(x,z));
+ const lats=cs.map(c=>c[0]),lons=cs.map(c=>c[1]);
+ const bb=[Math.min(...lons),Math.min(...lats),Math.max(...lons),Math.max(...lats)]
+  .map(v=>v.toFixed(6)).join(",")+",CRS:84";
+ return "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&TYPENAMES="+type+
+  "&SRSNAME=CRS:84&BBOX="+bb+"&OUTPUTFORMAT=application/json&PROPERTYNAME="+props;}
+async function fetchBdCell(cell,kind){
+ bdInFlight++;if(kind==="bat")cityStats.bdtopoReq++;else cityStats.vegReq++;
+ try{
+  const type=kind==="bat"?"BDTOPO_V3:batiment":"BDTOPO_V3:zone_de_vegetation";
+  const props=kind==="bat"?"geometrie,hauteur,materiaux_de_la_toiture,materiaux_des_murs,nature,usage_1,nombre_d_etages":"geometrie,nature";
+  const r=await fetch(bdtopoUrl(type,cell,props),{mode:"cors"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const txt=await r.text();cityStats.bdtopoKo+=Math.round(txt.length/1024);
+  const feats=JSON.parse(txt).features;
+  if(!Array.isArray(feats))throw new Error("WFS sans features");
+  cell[kind+"Raw"]=feats;cell[kind+"Idx"]=0;cell[kind+"State"]="prep";
+  cell[kind+"Out"]=[];
+ }catch(e){cell[kind+"State"]="fail";cell[kind+"RetryAt"]=performance.now()+20000;cityFetchFails++;}
+ bdInFlight--;pumpBdQueue();
+}
+function pumpBdQueue(){bdQueue.sort((a,b)=>a.prio-b.prio);
+ while(bdInFlight<2&&bdQueue.length){const j=bdQueue.shift();
+  if(j.cell[j.kind+"State"]==="queued")fetchBdCell(j.cell,j.kind);}}
+function ensureBdCells(cx,cz){
+ const now=performance.now(),ccx=Math.floor(cx/1000),ccz=Math.floor(cz/1000);
+ for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
+  const gx=ccx+dx,gz=ccz+dz,key=gx+","+gz;
+  const dist=Math.hypot(gx*1000+500-cx,gz*1000+500-cz);
+  if(dist>1650)continue;
+  let cell=bdCells.get(key);
+  if(!cell){cell={key,x0:gx*1000,z0:gz*1000,batState:"none",vegState:"none",batOut:[],vegOut:[]};
+   bdCells.set(key,cell);}
+  cell.lastNear=now;
+  const hd=P.hdg*D2R,ahead=((gx*1000+500-cx)*Math.sin(hd)-(gz*1000+500-cz)*Math.cos(hd))/Math.max(dist,1);
+  for(const kind of["bat","veg"]){
+   const st=cell[kind+"State"];
+   if(st==="none"||(st==="fail"&&now>(cell[kind+"RetryAt"]||0))){
+    cell[kind+"State"]="queued";
+    bdQueue.push({cell,kind,prio:dist-ahead*650+(kind==="veg"?900:0)});}}} // devant d'abord, bâtiments avant végétation
+ if(bdCells.size>18){ // LRU : oublier les cellules lointaines
+  const sorted=[...bdCells.values()].sort((a,b)=>(a.lastNear||0)-(b.lastNear||0));
+  for(const c of sorted){if(bdCells.size<=18)break;
+   if(Math.hypot(c.x0+500-cx,c.z0+500-cz)>3200)bdCells.delete(c.key);}}
+ pumpBdQueue();
+}
+function prepBdCell(cell,kind,end){ // conversion GeoJSON -> candidats, en tranches
+ const raw=cell[kind+"Raw"]||[];let i=cell[kind+"Idx"]||0;
+ while(i<raw.length){
+  const f=raw[i++],p=f.properties||{},g=f.geometry;
+  if(g){
+   const polys=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];
+   for(const poly of polys){const outer=poly[0];if(!outer||outer.length<4)continue;
+    let ring=outer.slice(0,-1);
+    if(ring.length>700){const st=Math.ceil(ring.length/700);ring=ring.filter((_,k)=>k%st===0);}
+    let pts=ring.map(c=>ll2xz(c[1],c[0]));
+    pts=pts.filter((q,k)=>k===0||Math.hypot(q[0]-pts[k-1][0],q[1]-pts[k-1][1])>0.4);
+    if(pts.length<3)continue;
+    let mx=0,mz=0;for(const q of pts){mx+=q[0];mz+=q[1];}mx/=pts.length;mz/=pts.length;
+    if(kind==="bat"){
+     if(mx<cell.x0||mx>=cell.x0+1000||mz<cell.z0||mz>=cell.z0+1000)continue; // dédup centroïde
+     const area=Math.abs(ringArea2(pts));if(area<25||area>8000)continue;
+     const h=clamp(Number(p.hauteur)||7,2.5,60);
+     cell.batOut.push({pts,mx,mz,area,h,roofCode:p.materiaux_de_la_toiture,wallCode:p.materiaux_des_murs,
+      usage:p.usage_1||"",nature:p.nature||"",
+      floors:clamp(Math.round(Number(p.nombre_d_etages)||h/3),1,20),seed:hashFrac(mx,mz)});
+    }else{
+     if(pts.length>110)pts=simplifyRing([...pts,pts[0]],10).slice(0,-1);
+     if(pts.length<3)continue;
+     let minx=1e18,maxx=-1e18,minz=1e18,maxz=-1e18;
+     for(const q of pts){minx=Math.min(minx,q[0]);maxx=Math.max(maxx,q[0]);minz=Math.min(minz,q[1]);maxz=Math.max(maxz,q[1]);}
+     cell.vegOut.push({ring:pts,nature:p.nature||"",minx,maxx,minz,maxz,src:"bdtopo"});
+    }}}
+  if((i&7)===0&&performance.now()>end)break;
+ }
+ cell[kind+"Idx"]=i;
+ if(i>=raw.length){cell[kind+"Raw"]=null;cell[kind+"State"]="ready";
+  if(kind==="bat"){cityStats.cellsReady++;cityDirty=true;}else vegDirty=true;
+  return true;}
+ return false;
+}
+
+/* --- extrusion bâtiment (aData façades/toits) --- */
+function extrudeBuilding(g,b,dist){
+ const gh=groundHeight(b.mx,b.mz);
+ if(gh<1.6||gh>420)return -1;
+ if(Math.abs(b.mx-RWY_X)<650&&Math.abs(b.mz-RWY_Z)<950)return 0;
+ let pts=simplifyRing([...b.pts,b.pts[0]],dist<900?0.5:1.5).slice(0,-1);
+ if(pts.length<3)pts=b.pts;
+ if(pts.length>40)pts=simplifyRing([...pts,pts[0]],4).slice(0,-1);
+ if(pts.length<3)return 0;
+ const seedI=Math.round(b.seed*997),wall=wallColor(b.wallCode,seedI),roof=roofColor(b.roofCode,seedI>>2);
+ const noWin=/Annexe|Commercial|Industriel|Agricole|Sportif/.test(b.usage||"");
+ const wc=String(b.wallCode||"")[0];
+ const typeWall=noWin?4:(wc==="1"||wc==="2")?5:wc==="4"?6:1;
+ const spcWall=0.02+0.004*clamp(b.floors||Math.round(b.h/3),1,20);
+ let ghMin=gh;
+ for(let i=0;i<pts.length;i+=Math.max(1,pts.length>>3))
+  ghMin=Math.min(ghMin,groundHeight(pts[i][0],pts[i][1]));
+ const y0=ghMin-1.5,y1=gh+b.h;
+ for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];
+  const len=Math.hypot(c[0]-a[0],c[1]-a[1]);if(len<0.6)continue;
+  const tw=typeWall+b.seed;
+  g.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],wall,spcWall,
+   [[0,0,tw],[len,0,tw],[len,1,tw],[0,1,tw]]);}
+ const rc=String(b.roofCode||"")[0];
+ const flat=rc==="4"||/Commercial|Industriel/.test(b.usage||"")||b.area>=650||b.h>=22;
+ const typeRoof=(flat&&rc==="4")?3:2; // tuile/ardoise/zinc : rangées ; béton : gravier
+ const datRoof=q=>[q[0]-b.mx,q[1]-b.mz,typeRoof+b.seed];
+ if(!flat&&dist<1000){ // croupe méditerranéenne : anneau inset relevé + faîtage plat
+  const inset=pts.map(q=>[lerp(q[0],b.mx,0.48),lerp(q[1],b.mz,0.48)]);
+  const y2=y1+Math.min(3.0,1.1+b.h*0.14);
+  for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];
+   const a2=inset[i],c2=inset[(i+1)%pts.length];
+   g.quad([a[0],y1,a[1]],[c[0],y1,c[1]],[c2[0],y2,c2[1]],[a2[0],y2,a2[1]],roof,0.10,
+    [datRoof(a),datRoof(c),datRoof(c2),datRoof(a2)]);}
+  for(const t of triangulate(inset))
+   g.tri([inset[t[0]][0],y2,inset[t[0]][1]],[inset[t[1]][0],y2,inset[t[1]][1]],
+         [inset[t[2]][0],y2,inset[t[2]][1]],roof,0.10,
+         [datRoof(inset[t[0]]),datRoof(inset[t[1]]),datRoof(inset[t[2]])]);
+ }else{
+  for(const t of triangulate(pts))
+   g.tri([pts[t[0]][0],y1,pts[t[0]][1]],[pts[t[1]][0],y1,pts[t[1]][1]],
+         [pts[t[2]][0],y1,pts[t[2]][1]],roof,0.10,
+         [datRoof(pts[t[0]]),datRoof(pts[t[1]]),datRoof(pts[t[2]])]);
+  if(flat&&dist<900&&(rc==="4"||/Commercial|Industriel/.test(b.usage||"")||b.area>650)){
+   // parapet : bandeau vertical + rim inset
+   const rim=pts.map(q=>{const dx=b.mx-q[0],dz=b.mz-q[1],l=Math.hypot(dx,dz)||1;
+    return[q[0]+dx/l*0.35,q[1]+dz/l*0.35];});
+   for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];
+    const a2=rim[i],c2=rim[(i+1)%pts.length],tp=4+b.seed;
+    g.quad([a[0],y1,a[1]],[c[0],y1,c[1]],[c[0],y1+0.45,c[1]],[a[0],y1+0.45,a[1]],wall,0.06,
+     [[0,0,tp],[1,0,tp],[1,1,tp],[0,1,tp]]);
+    g.quad([a[0],y1+0.45,a[1]],[c[0],y1+0.45,c[1]],[c2[0],y1+0.45,c2[1]],[a2[0],y1+0.45,a2[1]],roof,0.10,
+     [datRoof(a),datRoof(c),datRoof(c2),datRoof(a2)]);}
+   if(b.area>500&&dist<900){ // boîtes techniques (clim/cheminées) déterministes
+    const n=1+((b.seed*7)|0)%2;
+    for(let k=0;k<n;k++){const ox=(hashFrac(b.mx+k*13,b.mz)-0.5)*Math.sqrt(b.area)*0.45;
+     const oz=(hashFrac(b.mx,b.mz+k*17)-0.5)*Math.sqrt(b.area)*0.45;
+     g.box(b.mx+ox,y1+0.7,b.mz+oz,3+b.seed*3,1.4,2.4+b.seed*2,[0.62,0.64,0.66],
+      hashFrac(b.mx+k,b.mz+k)*3.14,[0,0.5,4+b.seed]);}}
+  }
+ }
+ return 1;
+}
+function startCityJob(cx,cz){
+ const [lat,lon]=xz2ll(cx,cz),list=[];
+ if(inFrance(lat,lon)){
+  for(const cell of bdCells.values())if(cell.batState==="ready")
+   for(const b of cell.batOut){const d=Math.hypot(b.mx-cx,b.mz-cz);if(d<2300)list.push([d,b]);}
+ }else for(const b of fallbackCandidates){
+  const d=Math.hypot(b.mx-cx,b.mz-cz);if(d<2300)list.push([d,b]);}
+ list.sort((a,b)=>a[0]-b[0]);
+ cityJob={cx,cz,list,idx:0,g:new GeoBuilder(),placed:0,skipped:0,
+  cap:quality>=3?750:quality>=2?1200:1600,
+  vertsCap:quality>=3?38000:quality>=2?56000:70000};
+ cityCenter=[cx,cz];
+}
+function processCityJob(end){
+ const job=cityJob;if(!job)return;
+ while(job.idx<job.list.length&&job.placed<job.cap&&job.g.verts()<job.vertsCap){
+  const [d,b]=job.list[job.idx++];
+  const r=extrudeBuilding(job.g,b,d);
+  if(r>0)job.placed++;else if(r<0)job.skipped++;
+  if((job.idx&7)===0&&performance.now()>end)return;
+ }
+ // terminé
+ cityStats.skippedGround=job.skipped;
+ if(job.placed>25){
+  disposeGeo(osmGeo);osmGeo=job.g.build();osmCount=job.placed;cityVerts=osmGeo.verts;
+  osmCenter=[job.cx,job.cz];vegDirty=true;cityLastBuildAt=performance.now();
+ }
+ if(job.list.length>25&&job.skipped>Math.max(60,job.placed*0.6)&&cityGroundRetries<3){
+  cityGroundRetries++;cityDirty=true;cityRetryAt=performance.now()+6000; // sol pas prêt : réessayer
+ }
+ cityJob=null;cityRetryAt=Math.max(cityRetryAt,performance.now()+2200);
+ if(decorProc!==(osmCount<80))decorCenter=[1e9,1e9]; // bascule repli procédural
+}
+
+/* --- OpenFreeMap MVT : landcover (France, 1 tuile) + bâtiments repli (hors France, 3x3) --- */
+function pbFields(buf){
  const out=[];let i=0;
  const varint=()=>{let r=0n,sh=0n;while(i<buf.length){const b=buf[i++];r|=BigInt(b&127)<<sh;if(!(b&128))break;sh+=7n;}return r;};
  while(i<buf.length){const tag=Number(varint()),field=tag>>3,wt=tag&7;
@@ -1049,7 +1376,8 @@ function pbFields(buf){ // lecteur protobuf minimal
 }
 function pbPacked(buf){const out=[];let i=0;
  while(i<buf.length){let r=0n,sh=0n;while(i<buf.length){const b=buf[i++];r|=BigInt(b&127)<<sh;if(!(b&128))break;sh+=7n;}out.push(Number(r));}
- return out;}
+ return out;
+}
 function mvtValue(buf){for(const [f,v] of pbFields(buf)){
   if(f===1)return new TextDecoder().decode(v);
   if(f===2)return new DataView(v.buffer,v.byteOffset,4).getFloat32(0,true);
@@ -1057,7 +1385,25 @@ function mvtValue(buf){for(const [f,v] of pbFields(buf)){
   if(f===4||f===5)return Number(v);
   if(f===6){const n=Number(v);return (n>>1)^-(n&1);}
   if(f===7)return v!==0n;}return null;}
-function parseBuildings(buf,z,tx,ty,cx,cz,out){
+function mvtRings(geom){
+ const rings=[];let ring=null,gx=0,gy=0;
+ for(let i=0;i<geom.length;){
+  const cmd=geom[i]&7,count=geom[i]>>3;i++;
+  if(cmd===7){if(ring&&ring.length>3)rings.push(ring);ring=null;continue;}
+  for(let k=0;k<count;k++){
+   const dx=(geom[i]>>1)^-(geom[i]&1),dy=(geom[i+1]>>1)^-(geom[i+1]&1);i+=2;
+   gx+=dx;gy+=dy;
+   if(cmd===1){if(ring&&ring.length>3)rings.push(ring);ring=[[gx,gy]];}
+   else if(ring)ring.push([gx,gy]);}}
+ if(ring&&ring.length>3)rings.push(ring);
+ return rings;
+}
+const mvtPt=(px,py,z,tx,ty,extent)=>{const n=2**z;
+ const lon=((tx+px/extent)/n)*360-180;
+ const lat=Math.atan(Math.sinh(Math.PI*(1-2*(ty+py/extent)/n)))*R2D;
+ return ll2xz(lat,lon);};
+let lcPolys=[],lcKey="",lcBusy=false;
+async function parseMvt(buf,z,tx,ty,wantBuildings,wantLandcover,batOut,lcOut){
  for(const [lf,layerBuf] of pbFields(buf)){if(lf!==3)continue;
   let name="",extent=4096;const keys=[],values=[],features=[];
   for(const [f,v] of pbFields(layerBuf)){
@@ -1066,95 +1412,319 @@ function parseBuildings(buf,z,tx,ty,cx,cz,out){
    else if(f===3)keys.push(new TextDecoder().decode(v));
    else if(f===4)values.push(mvtValue(v));
    else if(f===5)extent=Number(v);}
-  if(name!=="building")continue;
-  const n=2**z;
+  const isBat=name==="building";
+  const isLc=name==="landcover"||name==="landuse"||name==="park";
+  if(!(isBat&&wantBuildings)&&!(isLc&&wantLandcover))continue;
   for(const fb of features){
    let tags=[],geom=[],type=0;
    for(const [f,v] of pbFields(fb)){
-    if(f===2)tags=pbPacked(v);else if(f===3)type=Number(v);else if(f===4)geom=pbPacked(v);} // MVT: id=1, tags=2, type=3, geometry=4
+    if(f===2)tags=pbPacked(v);else if(f===3)type=Number(v);else if(f===4)geom=pbPacked(v);}
    if(type!==3)continue;
    const props={};
    for(let i=0;i+1<tags.length;i+=2)props[keys[tags[i]]]=values[tags[i+1]];
-   if(props.hide_3d)continue;
-   // géométrie : multipolygones fusionnés par hauteur -> chaque anneau = un bâtiment
-   const rings=[];let ring=null,gx=0,gy=0;
-   for(let i=0;i<geom.length;){
-    const cmd=geom[i]&7,count=geom[i]>>3;i++;
-    if(cmd===7){if(ring&&ring.length>3)rings.push(ring);ring=null;continue;}
-    for(let k=0;k<count;k++){
-     const dx=(geom[i]>>1)^-(geom[i]&1),dy=(geom[i+1]>>1)^-(geom[i+1]&1);i+=2;
-     gx+=dx;gy+=dy;
-     if(cmd===1){if(ring&&ring.length>3)rings.push(ring);ring=[[gx,gy]];}
-     else if(ring)ring.push([gx,gy]);}}
-   if(ring&&ring.length>3)rings.push(ring);
-   const h=clamp(Number(props.render_height)||7,3.5,55); // hauteur réelle, plafond crédible
-   for(const r of rings){
-    if(r.length<4||r.length>42)continue;
-    const pts=r.map(([px,py])=>{
-     const lon=((tx+px/extent)/n)*360-180;
-     const lat=Math.atan(Math.sinh(Math.PI*(1-2*(ty+py/extent)/n)))*R2D;
-     return ll2xz(lat,lon);});
-    let mx=0,mz=0;for(const q of pts){mx+=q[0];mz+=q[1];}mx/=pts.length;mz/=pts.length;
-    const dist=Math.hypot(mx-cx,mz-cz);if(dist>3400)continue;
-    let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
-     area+=a[0]*b[1]-b[0]*a[1];}
-    const areaM2=Math.abs(area)/2;if(areaM2<28||areaM2>5200)continue; // pas de dalle-bloc géante
-    out.push({pts,mx,mz,dist,h:areaM2>1800?Math.min(h,18):h,colour:props.colour||null});
+   if(isBat){
+    if(props.hide_3d)continue;
+    const h=clamp(Number(props.render_height)||7,3.5,55);
+    for(const r of mvtRings(geom)){
+     if(r.length<4||r.length>42)continue;
+     const pts=r.map(([px,py])=>mvtPt(px,py,z,tx,ty,extent));
+     let mx=0,mz=0;for(const q of pts){mx+=q[0];mz+=q[1];}mx/=pts.length;mz/=pts.length;
+     const area=Math.abs(ringArea2(pts));if(area<28||area>5200)continue;
+     batOut.push({pts,mx,mz,area,h:area>1800?Math.min(h,18):h,roofCode:null,wallCode:null,
+      usage:"",nature:"",floors:clamp(Math.round(h/3),1,20),seed:hashFrac(mx,mz)});}
+   }else{
+    const cls=String(props.class||props.subclass||name);
+    if(!/wood|grass|park|forest|meadow|scrub|garden|cemetery|pitch/.test(cls))continue;
+    for(const r of mvtRings(geom)){
+     if(r.length<4||r.length>160)continue;
+     let pts=r.map(([px,py])=>mvtPt(px,py,z,tx,ty,extent));
+     if(pts.length>90)pts=simplifyRing([...pts,pts[0]],5).slice(0,-1);
+     if(pts.length<3)continue;
+     let minx=1e18,maxx=-1e18,minz=1e18,maxz=-1e18;
+     for(const q of pts){minx=Math.min(minx,q[0]);maxx=Math.max(maxx,q[0]);minz=Math.min(minz,q[1]);maxz=Math.max(maxz,q[1]);}
+     if((maxx-minx)*(maxz-minz)<400)continue;
+     lcOut.push({ring:pts,nature:cls,minx,maxx,minz,maxz,src:"osm"});}
    }
-  }}}
-async function updateOsmBuildings(cx,cz){
- if(osmBusy)return;osmBusy=true;
- const gen=[cx,cz];
+  }
+  await sleepMs(0); // couche par couche : jamais de long blocage parse
+ }
+}
+async function ensureOsmTemplate(){
+ if(!osmTemplate){
+  const r=await fetch("https://tiles.openfreemap.org/planet",{mode:"cors"});
+  const j=await r.json();osmTemplate=j.tiles[0];}
+}
+async function ensureLandcover(lat,lon){
+ const [tx,ty]=tileOf(lat,lon,14),key=tx+"/"+ty;
+ if(key===lcKey||lcBusy)return;lcBusy=true;
  try{
-  if(!osmTemplate){
-   const r=await fetch("https://tiles.openfreemap.org/planet",{mode:"cors"});
-   const j=await r.json();osmTemplate=j.tiles[0];}
+  await ensureOsmTemplate();
+  const url=osmTemplate.replace("{z}","14").replace("{x}",tx).replace("{y}",ty);
+  const r=await fetch(url,{mode:"cors"});
+  if(r.ok){const buf=await r.arrayBuffer();cityStats.mvtKo+=Math.round(buf.byteLength/1024);
+   const t0=performance.now(),out=[];
+   await parseMvt(new Uint8Array(buf),14,tx,ty,false,true,[],out);
+   cityStats.lcParseMs=Math.round(performance.now()-t0);
+   lcPolys=out;lcKey=key;vegDirty=true;}
+ }catch(e){/* landcover optionnel */}
+ lcBusy=false;
+}
+async function fetchFallbackCity(cx,cz){
+ if(osmBusy)return;osmBusy=true;
+ try{
+  await ensureOsmTemplate();
   const [lat,lon]=xz2ll(cx,cz),[tx,ty]=tileOf(lat,lon,14);
-  const cand=[];
-  const jobs=[];
+  const bat=[],lc=[];
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
    const url=osmTemplate.replace("{z}","14").replace("{x}",tx+dx).replace("{y}",ty+dy);
-   jobs.push(fetch(url,{mode:"cors"}).then(r=>r.ok?r.arrayBuffer():null)
-    .then(buf=>buf?{buf,x:tx+dx,y:ty+dy}:null).catch(()=>null));}
-  const bufs=await Promise.all(jobs);
-  for(const b of bufs){if(!b)continue;tileStats.bytes+=b.buf.byteLength;
-   parseBuildings(new Uint8Array(b.buf),14,b.x,b.y,cx,cz,cand);
-   await sleepMs(0);} // parse par tuile sans bloquer le rendu
-  cand.sort((a,b)=>a.dist-b.dist);
-  const cap=quality>=3?170:quality>=2?300:520,g=new GeoBuilder();
-  const walls=[[0.94,0.90,0.82],[0.96,0.92,0.84],[0.91,0.85,0.75],[0.97,0.94,0.88],[0.89,0.82,0.72],[0.93,0.87,0.78]];
-  const roofs=[[0.62,0.38,0.28],[0.68,0.44,0.32],[0.55,0.36,0.27],[0.48,0.50,0.54],[0.60,0.42,0.31]]; // tuiles sobres
-  let placed=0;
-  for(const b of cand){
-   if(placed>=cap)break;
-   if(placed&&placed%180===0)await sleepMs(0);
-   const gh=groundHeight(b.mx,b.mz);if(gh<1.6||gh>220)continue;
-   if(Math.abs(b.mx-RWY_X)<650&&Math.abs(b.mz-RWY_Z)<950)continue;
-   let wall=walls[Math.abs(Math.round(b.mx*7+b.mz*13))%walls.length];
-   if(b.colour&&/^#[0-9a-f]{6}$/i.test(b.colour)){
-    const c=parseInt(b.colour.slice(1),16);
-    wall=[((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255];}
-   const roof=roofs[Math.abs(Math.round(b.mx*3-b.mz*11))%roofs.length];
-   const pts=b.pts;let ghMin=gh; // ancrage : base au point le plus bas du contour, jamais flottant en pente
-   for(let i=0;i<pts.length;i+=Math.max(1,pts.length>>3))ghMin=Math.min(ghMin,groundHeight(pts[i][0],pts[i][1]));
-   const y0=ghMin-1.5,y1=gh+b.h;
-   for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];
-    if(Math.hypot(c[0]-a[0],c[1]-a[1])<0.6)continue;
-    g.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],wall,0.12);}
-   for(let i=1;i<pts.length-1;i++) // toit en éventail (polygones convexes surtout)
-    g.quad([pts[0][0],y1,pts[0][1]],[pts[i][0],y1,pts[i][1]],
-           [pts[i+1][0],y1,pts[i+1][1]],[pts[i+1][0],y1,pts[i+1][1]],roof,0.10);
-   placed++;}
-  if(osmGeo){gl.deleteBuffer(osmGeo.pos);gl.deleteBuffer(osmGeo.nor);gl.deleteBuffer(osmGeo.col);gl.deleteBuffer(osmGeo.spc);gl.deleteBuffer(osmGeo.idx);}
-  if(placed>25){osmGeo=g.build();osmCount=placed;osmCenter=gen;}
-  else{osmRetryAt=performance.now()+6000;} // sol pas prêt : réessayer, ne pas figer le vide
- }catch(e){/* repli procédural si OpenFreeMap indisponible */}
+   try{const r=await fetch(url,{mode:"cors"});
+    if(r.ok){const buf=await r.arrayBuffer();cityStats.mvtKo+=Math.round(buf.byteLength/1024);
+     await parseMvt(new Uint8Array(buf),14,tx+dx,ty+dy,true,true,bat,lc);}}
+   catch(e){}}
+  if(bat.length>25){fallbackCandidates=bat;lcPolys=lc;cityDirty=true;vegDirty=true;}
+  else osmRetryAt=performance.now()+15000;
+ }catch(e){osmRetryAt=performance.now()+15000;}
  osmBusy=false;
 }
 
-/* ---------- Arbres + bâtiments procéduraux de repli ---------- */
-let decorGeo=null,decorCenter=[1e9,1e9],decorTries=0,decorRetryAt=0;
-const TOWNS=[ // lat, lon, rayon m, densité
+/* --- semis vert orthophoto IGN (tuiles z16/z17 déjà téléchargées, borné) --- */
+const orthoGreen=new Map(); // clé tuile -> [[x,z],...]
+function sampleOrthoGreen(t,img){
+ if(t.z<16||!img)return;
+ const t0=performance.now();
+ try{
+  const S=32,c=document.createElement("canvas");c.width=c.height=S;
+  const g=c.getContext("2d",{willReadFrequently:true});
+  g.drawImage(img,0,0,S,S);
+  const d=g.getImageData(0,0,S,S).data,spots=[];
+  for(let j=1;j<16&&spots.length<150;j++)for(let i=1;i<16&&spots.length<150;i++){
+   const px=i*2+1,py=j*2+1,o=(py*S+px)*4;
+   const R=d[o],G=d[o+1],B=d[o+2],luma=0.299*R+0.587*G+0.114*B;
+   const exg=2*G-R-B;
+   // vert végétal franc ; exclus : piscines turquoise (B fort), toits clairs, ombres noires
+   if(exg<30||G<R+9||G<B+9||luma<28||luma>185)continue;
+   const u=(i+0.5)/16,v=(j+0.5)/16;
+   const lon=lerp(t.lonW,t.lonE,u);
+   const lat=Math.atan(Math.sinh(Math.PI*(1-2*(t.y+v)/2**t.z)))*R2D;
+   const [x,z]=ll2xz(lat,lon);
+   if(hashFrac(x,z)>0.55)continue; // éclaircissage déterministe par coordonnée monde
+   spots.push([x,z]);
+  }
+  if(spots.length){orthoGreen.set(t.k,spots);vegStats.orthoTiles=orthoGreen.size;
+   if(orthoGreen.size>42)orthoGreen.delete(orthoGreen.keys().next().value);
+   vegDirty=true;}
+ }catch(e){/* canvas tainté ou bitmap fermé : semis optionnel */}
+ const oms=performance.now()-t0;vegStats.orthoCalls++;
+ vegStats.orthoMsAvg=Math.round((vegStats.orthoMsAvg+(oms-vegStats.orthoMsAvg)/vegStats.orthoCalls)*10)/10;
+ vegStats.orthoMsMax=Math.max(vegStats.orthoMsMax,Math.round(oms*10)/10);
+}
+
+/* --- végétation : semis 3 sources -> arbres éco proches + billboards lointains --- */
+let vegGeo=null,vegFarGeo=null,vegCount=0,vegFarCount=0;
+const VEG_DENSITY={"Forêt fermée de conifères":260,"Forêt fermée de feuillus":220,"Forêt fermée mixte":240,
+ "Bois":180,"Forêt ouverte":90,"Lande ligneuse":60,"Haie":320,"Verger":120,"Vigne":0,"Plantation":200,
+ wood:200,forest:220,grass:26,park:90,meadow:30,scrub:70,garden:110,cemetery:80,pitch:0};
+const progTreeFar=program(
+`attribute vec3 aPos;attribute vec2 aUv;uniform mat4 uMVP;varying vec2 vUv;varying float vDist;
+void main(){vUv=aUv;vec4 mv=uMVP*vec4(aPos,1.0);vDist=mv.w;gl_Position=mv;}`,
+`precision mediump float;uniform sampler2D uTex;uniform vec3 uFog;uniform float uDay;uniform float uWarm;
+varying vec2 vUv;varying float vDist;
+void main(){vec4 t=texture2D(uTex,vUv);if(t.a<0.45)discard;
+vec3 c=t.rgb*clamp(uDay+.15,0.0,1.05);
+c=mix(c,c*vec3(1.14,.88,.66),uWarm*.5);
+c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=clamp(c*1.22,0.0,1.0);
+float f=1.0-exp(-vDist*0.000045);c=mix(c,uFog,clamp(f,0.0,1.0));
+gl_FragColor=vec4(c,1.0);}`);
+const treeFarTex=(()=>{const c=document.createElement("canvas");c.width=256;c.height=128;
+ const g=c.getContext("2d");let seed=31;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ const blob=(cx,cy,r,rgb)=>{for(let i=0;i<46;i++){const a=rnd()*6.28,rr=Math.sqrt(rnd())*r;
+  g.fillStyle=rgb;g.beginPath();
+  g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*0.72,4+rnd()*8,0,7);g.fill();}};
+ g.fillStyle="#4a3520";g.fillRect(60,74,7,54);g.fillRect(188,70,7,58); // troncs
+ blob(64,44,52,"#22482a");blob(64,34,38,"#2c5a30");      // pin parasol (gauche)
+ blob(192,52,44,"#2a5c2e");blob(192,40,32,"#356b36");    // feuillu boule (droite)
+ return makeTex(c);})();
+function pointInRing(x,z,ring){let inside=false;
+ for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][0],zi=ring[i][1],xj=ring[j][0],zj=ring[j][1];
+  if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))inside=!inside;}return inside;}
+function* buildVegGen(cx,cz){
+ const spots=[];vegStats.bdtopoSpots=0;vegStats.lcSpots=0;vegStats.orthoSpots=0;
+ const polys=[];
+ for(const cell of bdCells.values())if(cell.vegState==="ready")polys.push(...cell.vegOut);
+ polys.push(...lcPolys);
+ for(const poly of polys){
+  const dens=VEG_DENSITY[poly.nature]!==undefined?VEG_DENSITY[poly.nature]:80;
+  if(!dens)continue;
+  const minx=Math.max(poly.minx,cx-2600),maxx=Math.min(poly.maxx,cx+2600);
+  const minz=Math.max(poly.minz,cz-2600),maxz=Math.min(poly.maxz,cz+2600);
+  if(maxx<=minx||maxz<=minz)continue;
+  // pas borné : jamais de grille géante sur polygone non clippé (Esterel)
+  const step=Math.max(Math.sqrt(1e4/dens),Math.sqrt((maxx-minx)*(maxz-minz)/9000));
+  let iter=0;
+  for(let gx=minx;gx<maxx;gx+=step)for(let gz=minz;gz<maxz;gz+=step){
+   if((++iter&127)===0)yield;
+   const x=gx+hashFrac(gx,gz)*step,z=gz+hashFrac(gz,gx)*step;
+   if(Math.hypot(x-cx,z-cz)>2600)continue;
+   if(!pointInRing(x,z,poly.ring))continue;
+   spots.push({x,z,nature:poly.nature,src:poly.src});
+   if(poly.src==="bdtopo")vegStats.bdtopoSpots++;else vegStats.lcSpots++;
+  }
+  yield;
+ }
+ for(const arr of orthoGreen.values()){
+  for(const [x,z] of arr){
+   if(Math.hypot(x-cx,z-cz)>2600)continue;
+   spots.push({x,z,nature:"jardin",src:"ortho"});vegStats.orthoSpots++;}
+  yield;
+ }
+ // exclusions : emprises bâtiments (hash spatial), eau, pente, piste
+ const bHash=new Map();
+ const addB=b=>{const k=Math.floor(b.mx/24)+","+Math.floor(b.mz/24);
+  if(!bHash.has(k))bHash.set(k,[]);bHash.get(k).push(b);};
+ for(const cell of bdCells.values())if(cell.batState==="ready")
+  for(const b of cell.batOut)if(Math.hypot(b.mx-cx,b.mz-cz)<2700)addB(b);
+ for(const b of fallbackCandidates)if(Math.hypot(b.mx-cx,b.mz-cz)<2700)addB(b);
+ yield;
+ if(spots.length>12000){let w=0;for(let i=0;i<spots.length;i++)
+   if(hashFrac(spots[i].x,spots[i].z)<12000/spots.length)spots[w++]=spots[i];spots.length=w;yield;}
+ for(let i=0;i<spots.length;i++){spots[i].dist=Math.hypot(spots[i].x-cx,spots[i].z-cz);
+  if((i&1023)===0)yield;}
+ spots.sort((a,b)=>a.dist-b.dist);
+ yield;
+ const seen=new Set(),kept=[];vegStats.excluded=0;
+ for(let i=0;i<spots.length;i++){
+  if((i&255)===0)yield;
+  const s=spots[i],gk=Math.floor(s.x/6.5)+","+Math.floor(s.z/6.5);
+  if(seen.has(gk)){vegStats.excluded++;continue;}
+  let bad=Math.abs(s.x-RWY_X)<620&&Math.abs(s.z-RWY_Z)<920;
+  if(!bad)for(let dz=-1;dz<=1&&!bad;dz++)for(let dx=-1;dx<=1&&!bad;dx++){
+   const lst=bHash.get((Math.floor(s.x/24)+dx)+","+(Math.floor(s.z/24)+dz));
+   if(lst)for(const b of lst)
+    if(Math.hypot(s.x-b.mx,s.z-b.mz)<Math.sqrt(b.area)*0.62+3.5){bad=true;break;}}
+  if(bad){vegStats.excluded++;continue;}
+  const gh=groundHeight(s.x,s.z);
+  if(gh<1.2||gh>900){vegStats.excluded++;continue;}
+  const slope=Math.max(Math.abs(groundHeight(s.x+14,s.z)-gh),Math.abs(groundHeight(s.x,s.z+14)-gh));
+  if(slope>11){vegStats.excluded++;continue;} // pente forte : falaise/rocher
+  seen.add(gk);s.gh=gh;kept.push(s);
+ }
+ // arbres éco proches (36 sommets) + billboards croisés lointains (8 sommets)
+ const nearCap=quality>=3?550:quality>=2?750:950;
+ const farCap=quality>=3?1600:quality>=2?2400:3400;
+ const g=new GeoBuilder();let near=0;
+ const fpos=[],fuv=[],fidx=[];let far=0;
+ for(let i=0;i<kept.length;i++){
+  if((i&127)===0)yield;
+  const s=kept[i],hF=hashFrac(s.x*3,s.z*3);
+  const haie=s.nature==="Haie";
+  const pine=!haie&&(/conif|Bois|wood|forest/.test(s.nature)?hF>0.35:hF>0.72);
+  const H=haie?2.4:(pine?11:8.5)*(0.75+hF*0.55),R=haie?1.7:(pine?4.6:3.6)*(0.75+hF*0.5);
+  if(s.dist<850&&near<nearCap){
+   const trunk=[0.36,0.27,0.18],rt=0.22*(0.8+hF*0.4);
+   for(let k=0;k<3;k++){const a0=k/3*6.283+0.4,a1=(k+1)/3*6.283+0.4;
+    g.quad([s.x+Math.cos(a0)*rt,s.gh-0.3,s.z+Math.sin(a0)*rt],
+           [s.x+Math.cos(a1)*rt,s.gh-0.3,s.z+Math.sin(a1)*rt],
+           [s.x+Math.cos(a1)*rt*0.7,s.gh+H*0.55,s.z+Math.sin(a1)*rt*0.7],
+           [s.x+Math.cos(a0)*rt*0.7,s.gh+H*0.55,s.z+Math.sin(a0)*rt*0.7],trunk,0.05);}
+   const gv=0.30+hashFrac(s.z,s.x)*0.14;
+   const leaf=pine?[0.11,0.26+gv*0.28,0.13]:[0.16,0.34+gv*0.30,0.15];
+   const cy=s.gh+(pine?H*0.60:H*0.40),ch=pine?H*0.34:H*0.62,cr=pine?R:R*0.88;
+   for(let k=0;k<6;k++){const a0=k/6*6.283+hF*3,a1=(k+1)/6*6.283+hF*3;
+    g.quad([s.x+Math.cos(a0)*cr,cy,s.z+Math.sin(a0)*cr],
+           [s.x+Math.cos(a1)*cr,cy,s.z+Math.sin(a1)*cr],
+           [s.x,cy+ch,s.z],[s.x,cy+ch,s.z],leaf,0.05);}
+   near++;
+  }else if(s.dist>=700&&far<farCap){
+   const w=R*1.05,u0=pine?0.02:0.52,u1=pine?0.48:0.98;
+   for(const ang of[hF*3.14,hF*3.14+1.5708]){
+    const dx=Math.cos(ang)*w,dz=Math.sin(ang)*w,base=fpos.length/3;
+    fpos.push(s.x-dx,s.gh-0.2,s.z-dz, s.x+dx,s.gh-0.2,s.z+dz,
+              s.x+dx,s.gh+H,s.z+dz, s.x-dx,s.gh+H,s.z-dz);
+    fuv.push(u0,1,u1,1,u1,0,u0,0);
+    fidx.push(base,base+1,base+2,base,base+2,base+3);}
+   far++;
+  }
+  if(near>=nearCap&&far>=farCap)break;
+ }
+ return{g,near,fpos,fuv,fidx,far};
+}
+function processVegJob(end){
+ if(!vegJob)return;
+ while(performance.now()<end){
+  const r=vegJob.gen.next();
+  if(r.done){
+   const {g,near,fpos,fuv,fidx,far}=r.value;
+   disposeGeo(vegGeo);vegGeo=near>10?g.build():null;vegCount=near;
+   if(vegFarGeo){gl.deleteBuffer(vegFarGeo.pos);gl.deleteBuffer(vegFarGeo.uv);gl.deleteBuffer(vegFarGeo.idx);}
+   vegFarGeo=far>10?{pos:makeBuf(new Float32Array(fpos)),uv:makeBuf(new Float32Array(fuv)),
+    idx:makeBuf(new Uint32Array(fidx),gl.ELEMENT_ARRAY_BUFFER),count:fidx.length}:null;
+   vegFarCount=far;vegCenter=[vegJob.cx,vegJob.cz];vegJob=null;vegLastBuildAt=performance.now();
+   vegRetryAt=performance.now()+4000;
+   return;
+  }
+ }
+}
+function drawVegFar(vp){
+ if(!vegFarGeo)return;
+ gl.useProgram(progTreeFar.p);
+ gl.uniformMatrix4fv(progTreeFar.u.uMVP,false,vp);
+ gl.uniform3fv(progTreeFar.u.uFog,FOG.color);
+ gl.uniform1f(progTreeFar.u.uDay,DAY);gl.uniform1f(progTreeFar.u.uWarm,WARM);
+ gl.uniform1i(progTreeFar.u.uTex,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,treeFarTex);
+ bindAttr(progTreeFar,"aPos",vegFarGeo.pos,3);bindAttr(progTreeFar,"aUv",vegFarGeo.uv,2);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,vegFarGeo.idx);
+ gl.drawElements(gl.TRIANGLES,vegFarGeo.count,gl.UNSIGNED_INT,0);drawCalls++;
+}
+/* budget ville+végétation : tranches ~4 ms/frame partagées, jamais synchrone */
+function processCityJobs(budgetMs){
+ const t0=performance.now(),end=t0+budgetMs;cityStats.buildSlices++;
+ const prepBat=[...bdCells.values()].filter(c=>c.batState==="prep")
+  .sort((a,b)=>Math.hypot(a.x0+500-P.x,a.z0+500-P.z)-Math.hypot(b.x0+500-P.x,b.z0+500-P.z));
+ const prepVeg=[...bdCells.values()].filter(c=>c.vegState==="prep")
+  .sort((a,b)=>Math.hypot(a.x0+500-P.x,a.z0+500-P.z)-Math.hypot(b.x0+500-P.x,b.z0+500-P.z));
+ const prepPending=prepBat.length+prepVeg.length>0;
+ let tp=performance.now();
+ if(cityJob)processCityJob((vegJob||prepPending)?t0+budgetMs*0.55:end);
+ cityStats.cityMsMax=Math.max(cityStats.cityMsMax*0.995,performance.now()-tp);tp=performance.now();
+ if(vegJob&&performance.now()<end)processVegJob(prepPending?t0+budgetMs*0.80:end);
+ cityStats.vegMsMax=Math.max(cityStats.vegMsMax*0.995,performance.now()-tp);tp=performance.now();
+ for(const cell of prepBat){if(performance.now()>end)break;prepBdCell(cell,"bat",end);}
+ for(const cell of prepVeg){if(performance.now()>end)break;prepBdCell(cell,"veg",end);}
+ cityStats.prepMsMax=Math.max(cityStats.prepMsMax*0.995,performance.now()-tp);
+ cityStats.buildMsMax=Math.max(cityStats.buildMsMax*0.995,performance.now()-t0);
+}
+function updateCity(cx,cz,now){
+ if(tilesReady<=tilesWanted*0.30)return;
+ const [lat,lon]=xz2ll(cx,cz);
+ const movedCity=Math.hypot(cx-cityCenter[0],cz-cityCenter[1])>650;
+ const movedVeg=Math.hypot(cx-vegCenter[0],cz-vegCenter[1])>900;
+ if(inFrance(lat,lon)){
+  citySource="BD TOPO IGN";
+  if(movedCity||movedVeg||cityDirty||vegDirty)ensureBdCells(cx,cz);
+  if(movedCity||movedVeg)ensureLandcover(lat,lon);
+  const anyBat=[...bdCells.values()].some(c=>c.batState==="ready"&&
+   Math.hypot(c.x0+500-cx,c.z0+500-cz)<2400);
+  if((cityDirty||movedCity)&&!cityJob&&now>cityRetryAt&&anyBat&&
+   (movedCity||osmCount<300||now-cityLastBuildAt>12000)){
+   if(movedCity)cityGroundRetries=0;
+   startCityJob(cx,cz);cityDirty=false;}
+ }else{
+  citySource="OpenFreeMap (repli hors France)";
+  if(Math.hypot(cx-osmCenter[0],cz-osmCenter[1])>1600&&!osmBusy&&now>osmRetryAt)
+   fetchFallbackCity(cx,cz);
+  if((cityDirty||movedCity)&&!cityJob&&now>cityRetryAt&&fallbackCandidates.length){
+   startCityJob(cx,cz);cityDirty=false;}
+ }
+ const anyVeg=lcPolys.length>0||orthoGreen.size>0||
+  [...bdCells.values()].some(c=>c.vegState==="ready");
+ if((vegDirty||movedVeg)&&!vegJob&&now>vegRetryAt&&anyVeg&&
+  (movedVeg||vegCount+vegFarCount<80||now-vegLastBuildAt>20000)){
+  vegJob={gen:buildVegGen(cx,cz),cx,cz};vegDirty=false;}
+}
+
+/* ---------- Bâtiments procéduraux de repli (si aucune donnée réelle) ---------- */
+let decorGeo=null,decorCenter=[1e9,1e9],decorTries=0,decorRetryAt=0,decorProc=true;
+const TOWNS=[
  [43.551,6.995,2600,1],[43.545,7.017,2200,1],[43.575,7.075,1800,.7],[43.590,7.120,2400,1],
  [43.605,7.160,2000,.8],[43.700,7.265,3400,1.2],[43.730,7.330,2200,.9],[43.738,7.424,1500,1.1],
  [43.530,6.930,1700,.7],[43.580,6.970,1500,.6],[43.660,7.140,2000,.7],[43.770,7.500,1600,.7]];
@@ -1163,8 +1733,8 @@ function buildDecor(cx,cz){
  const walls=[[0.94,0.90,0.82],[0.96,0.93,0.86],[0.90,0.84,0.74],[0.97,0.95,0.90],[0.88,0.80,0.70]];
  const roofs=[[0.72,0.36,0.22],[0.78,0.42,0.26],[0.62,0.32,0.20],[0.45,0.48,0.52]];
  let placed=0;
- const procBuildings=osmCount<80;
- for(const [lat,lon,rad,dens] of procBuildings?TOWNS:[]){
+ decorProc=osmCount<80;
+ for(const [lat,lon,rad,dens] of decorProc?TOWNS:[]){
   const [tx,tz]=ll2xz(lat,lon);if(Math.hypot(tx-cx,tz-cz)>15000)continue;
   const count=Math.round(260*dens*(quality>=2?0.45:quality===1?0.7:1));
   for(let i=0;i<count;i++){
@@ -1173,22 +1743,13 @@ function buildDecor(cx,cz){
    const h=groundHeight(x,z);if(h<3||h>150)continue;
    if(groundHeight(x+90,z)<1||groundHeight(x-90,z)<1||groundHeight(x,z+90)<1||groundHeight(x,z-90)<1)continue;
    if(Math.abs(x-RWY_X)<700&&Math.abs(z-RWY_Z)<1000)continue;
-   const w=8+rnd()*11,d=8+rnd()*11,hh=6+rnd()*rnd()*13,ry=rnd()*Math.PI; // repli procédural à échelle humaine
+   const w=8+rnd()*11,d=8+rnd()*11,hh=6+rnd()*rnd()*13,ry=rnd()*Math.PI;
    g.box(x,h+hh/2-1,z,w,hh,d,walls[(rnd()*walls.length)|0],ry);
    g.box(x,h+hh-0.6,z,w+1.2,1.6,d+1.2,roofs[(rnd()*roofs.length)|0],ry);
    placed++;}}
- // pins parasols sur les collines
- let trees=0;let treeCap=quality>=3?140:quality>=2?240:520;
- for(let i=0;i<2600&&trees<treeCap;i++){
-  const x=cx+(rnd()-0.5)*17000,z=cz+(rnd()-0.5)*17000,h=groundHeight(x,z);
-  if(h<9||h>650)continue;
-  const s=7+rnd()*7;
-  g.cyl([x,h,z],[x,h+s*0.55,z],0.35,[0.35,0.25,0.16],5);
-  g.cone(x,h+s*0.5,z,s*0.62,s*0.75,[0.13+rnd()*0.08,0.34+rnd()*0.12,0.16],7);
-  trees++;}
- if(decorGeo){gl.deleteBuffer(decorGeo.pos);gl.deleteBuffer(decorGeo.nor);gl.deleteBuffer(decorGeo.col);gl.deleteBuffer(decorGeo.spc);gl.deleteBuffer(decorGeo.idx);}
- decorGeo=(placed+trees>40)?g.build():null;if(decorGeo)decorGeo.verts=g.pos.length/3;decorCenter=[cx,cz];
- return placed+trees;
+ disposeGeo(decorGeo);
+ decorGeo=placed>40?g.build():null;if(decorGeo)decorGeo.verts=g.verts();decorCenter=[cx,cz];
+ return placed;
 }
 
 /* ---------- Physique arcade-réaliste ---------- */
@@ -1197,7 +1758,7 @@ function resetFlight(s){
  P.x=x;P.z=z;P.y=s.alt;P.hdg=s.hdg;P.pitch=0;P.roll=0;P.spd=s.spd;P.thr=s.thr;
  P.vs=0;P.ground=!!s.ground;P.crashed=false;flightTime=0;
  camSmooth=null;orbitReset(true);updateTiles(P.x,P.z,true);buildClouds(P.x,P.z);
- decorTries=0;decorCenter=[1e9,1e9];
+ decorTries=0;decorCenter=[1e9,1e9];cityDirty=true;vegDirty=true;cityCenter=[1e9,1e9];vegCenter=[1e9,1e9];cityRetryAt=0;vegRetryAt=0;
  showMsg(s.ground?"Plein gaz, puis tire le manche à 55 nœuds ✈":"Bon vol sur la Côte d'Azur ✈",4200);
  updateMap(true);
 }
@@ -1445,7 +2006,7 @@ syncWeatherUI();
 /* ---------- Clé Google optionnelle (comme l'original) ---------- */
 function updateCredits(lat,lon){
  if(G.active)return;
- $("credits").textContent="Imagerie : "+imagerySourceName(lat,lon)+" · Relief Mapterhorn/AWS · Bâtiments © OpenStreetMap, OpenFreeMap · Google Maps (bouton)";}
+ $("credits").textContent="Imagerie : "+imagerySourceName(lat,lon)+" · Relief Mapterhorn/AWS · Bâtiments © IGN BD TOPO (Licence Ouverte 2.0) / OpenStreetMap · Google Maps (bouton)";}
 function updateGStatus(){
  const el=$("gStatus");if(!el)return;
  if(G.active){el.innerHTML="Source actuelle du sol 3D : <b>Google Maps satellite</b> (ta clé).<br>"+
@@ -1766,6 +2327,7 @@ function render(now,dt){
  if(progSky.u.uSun)gl.uniform3fv(progSky.u.uSun,SUN);
  gl.uniform3fv(progSky.u.uFog,FOG.color);
  gl.uniform1f(progSky.u.uDay,DAY);gl.uniform1f(progSky.u.uWarm,WARM);
+ if(progSky.u.uCloud)gl.uniform1f(progSky.u.uCloud,W.cloud/100);
  {const f=[cam.at[0]-cam.eye[0],cam.at[1]-cam.eye[1],cam.at[2]-cam.eye[2]];
   const fl=Math.hypot(...f)||1;const fwd=f.map(v=>v/fl);
   const right=[view[0],view[4],view[8]],up=[view[1],view[5],view[9]];
@@ -1825,6 +2387,8 @@ function render(now,dt){
  drawGeo(vp,mI(),airportGeo);
  if(osmGeo)drawGeo(vp,mI(),osmGeo);
  if(decorGeo)drawGeo(vp,mI(),decorGeo);
+ if(vegGeo)drawGeo(vp,mI(),vegGeo);
+ drawVegFar(vp);
  // ombre portée au sol (ancre l'avion, s'estompe avec la hauteur)
  {const gh=Math.max(groundHeight(P.x,P.z),0),agl=P.y-gh;
   if(agl<800&&mode==="flight"){
@@ -1856,7 +2420,7 @@ function render(now,dt){
   drawGeo(vp,propModel,propGeo);}
  else drawGeo(vp,propModel,propGeo);
  // nuages
- const cloudCount=Math.round(CLOUD_MAX*W.cloud/100*(quality>=3?0.3:quality>=2?0.5:1));
+ const cloudCount=Math.round(CLOUD_MAX*(0.22+0.78*W.cloud/100)*(quality>=3?0.55:quality>=2?0.75:1));
  if(cloudBuf&&cloudCount>0){
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.useProgram(progCloud.p);
@@ -1865,7 +2429,7 @@ function render(now,dt){
   gl.uniform3fv(progCloud.u.uRight,right);gl.uniform3fv(progCloud.u.uUp,up);
   gl.uniform3fv(progCloud.u.uFog,FOG.color);gl.uniform2f(progCloud.u.uFogR,FOG.near,FOG.far);
   gl.uniform1f(progCloud.u.uDay,DAY);gl.uniform1f(progCloud.u.uWarm,WARM);
-  gl.uniform1f(progCloud.u.uAlpha,0.18+W.cloud/100*0.24);
+  gl.uniform1f(progCloud.u.uAlpha,0.16+W.cloud/100*0.27); // doux : recouvrement des grappes, pas alpha de dalle
   gl.uniform1i(progCloud.u.uTex,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,cloudTex);
   bindAttr(progCloud,"aPos",cloudBuf.pos,3);bindAttr(progCloud,"aCorner",cloudBuf.cor,2);bindAttr(progCloud,"aScale",cloudBuf.scl,1);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,cloudBuf.idx);
@@ -1899,10 +2463,10 @@ function loop(now){
   if(buildDecor(P.x,P.z)>40)decorCenter=[P.x,P.z];
   else decorRetryAt=now+4000;}
  if(Math.hypot(P.x-cloudCenter[0],P.z-cloudCenter[1])>9000)buildClouds(P.x,P.z);
- if(Math.hypot(P.x-osmCenter[0],P.z-osmCenter[1])>1600&&now>osmRetryAt&&tilesReady>tilesWanted*0.35)
-  updateOsmBuildings(P.x,P.z);
+ updateCity(P.x,P.z,now); // BD TOPO / repli / végétation, déclencheurs bornés
  const _t1=performance.now();
- processBuildQueue(tilesReady<tilesWanted*0.55?9:(quality>=2?4:6)); // remplissage initial plus rapide, ensuite budgété
+ processBuildQueue(Math.min(14,Math.max(quality>=2?2.5:4,frameEmaMs*0.22))); // budget proportionnel au frame
+ processCityJobs(Math.min(8,Math.max(quality>=3?2.6:3.8,frameEmaMs*0.05))); // ~4 ms/frame à 60 fps, part proportionnelle si frame long
  const _t2=performance.now();
  render(now,dt);
  const _t3=performance.now(),_k=0.08;
@@ -1920,7 +2484,7 @@ function loop(now){
   else stableSince=0;}
  if(now-perfAt>600){perfAt=now;
   const tVerts=[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0);
-  const txt="v16 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
+  const txt="v18 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
    " · "+canvas.width+"×"+canvas.height;
   $("perf").textContent=txt+" · upd "+Math.round(PERF.upd)+" build "+Math.round(PERF.build)+" draw "+Math.round(PERF.draw)+" ms";
   $("pPerf").textContent=txt+" · GPU "+GPU_NAME+" · upd/build/draw "+Math.round(PERF.upd)+"/"+Math.round(PERF.build)+"/"+Math.round(PERF.draw)+" ms (build max "+Math.round(PERF.buildMax)+") · DPR "+DPR+" · qualité "+(quality>=3?"minimale":quality>=2?"réduite":"pleine")+
@@ -1935,7 +2499,7 @@ requestAnimationFrame(loop);
 
 /* ---------- Hook de test (?test=1) ---------- */
 if(new URLSearchParams(location.search).has("test")){
- window.__FF16__=window.__FF15__=window.__FF14__=window.__FF13__={
+ window.__FF18__=window.__FF17__=window.__FF16__=window.__FF15__=window.__FF14__=window.__FF13__={
   state:()=>({mode,paused,camMode,x:P.x,y:P.y,z:P.z,hdg:P.hdg,pitch:P.pitch,roll:P.roll,
    spd:P.spd,thr:P.thr,vs:P.vs,ground:P.ground,crashed:P.crashed,
    fps:fpsEMA,drawCalls,tilesReady,tilesWanted,quality,dpr:DPR,aniso:ANISO_MAX,
@@ -1950,7 +2514,10 @@ if(new URLSearchParams(location.search).has("test")){
    recenterVisible:orbBtnShown,camEye:CAM_EYE?CAM_EYE.map(v=>Math.round(v*10)/10):null,
    frameEmaMs:Math.round(frameEmaMs),isTouch:IS_TOUCH,gpu:GPU_NAME,
    perfMs:{upd:Math.round(PERF.upd*10)/10,build:Math.round(PERF.build*10)/10,draw:Math.round(PERF.draw*10)/10,buildMax:Math.round(PERF.buildMax)},
-   terrainVerts:[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0),decorVerts:decorGeo?decorGeo.verts||0:0}),
+   cloudW:W.cloud,cloudBase:W.base,cloudCenter,terrainVerts:[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0),decorVerts:decorGeo?decorGeo.verts||0:0,
+   citySource,cityBuildings:osmCount,cityVerts,vegTrees:vegCount,vegFar:vegFarCount,
+   cityStats:{...cityStats},vegStats:{...vegStats},bdCells:bdCells.size,
+   lcPolys:lcPolys.length,orthoTiles:orthoGreen.size}),
   start:id=>{const s=STARTS.find(s=>s.id===id)||STARTS[1];selStart=s;buildStarts();startFlight();},
   setControls:(pitch,roll,thr,yaw)=>{input.pitch=pitch;input.roll=roll;input.yaw=yaw||0;kb.pitch=pitch;kb.roll=roll;kb.yaw=yaw||0;if(thr!==undefined)P.thr=thr;},
   place:(lat,lon,alt,hdg,spd)=>{const [x,z]=ll2xz(lat,lon);P.x=x;P.z=z;P.y=alt;P.hdg=hdg;P.spd=spd||50;

@@ -1,81 +1,82 @@
-# FableFlight Web
+# FableFlight v18 — ville réelle BD TOPO, végétation, nuages doux (locale, NON publiée)
 
-Simulateur de vol dans le navigateur, par **Sejuo-Kajio**.
+Base : v17 locale (non publiée) ; v16 publiée sur `main` le 28/12/2026.
+Boucle NO STOP du 28/12/2026 : itération locale jouée en sessions headless
+8 scènes, captures avant/après mêmes angles dans `../sessions/`
+(s16-v17-avant → s21/s22-v18, journal `../sessions/JOURNAL.md`).
+**Rien n'est publié : aucun push GitHub/Pages sans le oui explicite de
+l’auteur sur la v18.**
 
-**Jouer : https://sejuo-kajio.github.io/FableFlight-Web/**
+## Nouveautés v18
 
-## Deux modes
+- **Nuages non-boxy** : texture bouffées elliptiques sans bord clippé,
+  grappes recouvrantes (150 billboards larges ~3:1, miroir texture),
+  alpha douce (0,16 + 0,27 × couverture), base ombrée/sommet clair,
+  ciel couvert gris marbré procédural, lumière voilée par la couverture.
+- **Bâtiments BD TOPO IGN en France** : WFS `data.geopf.fr` sans clé,
+  CORS `*`, Licence Ouverte 2.0 (crédits affichés), tuiles 1 km,
+  `PROPERTYNAME` minimal + matériaux toit/murs, nature, usage, étages ;
+  max 2 requêtes en vol, priorité devant l'avion, dédup par centroïde,
+  préparation + extrusion en tranches budgétées (~2,6 ms/frame en qualité
+  minimale, jamais synchrone), LOD anneaux (<900 m tol 0,5 m, 900–2 200 m
+  tol 1,5 m, au-delà rien), caps bâtiments et sommets par qualité
+  (750 / 38 k sommets en qualité minimale). Repli OpenFreeMap hors
+  France ou échec WFS, repli procédural si aucune donnée.
+- **Shader façades/toits `aData`** `(u local, vNorm, type+seed)` :
+  fenêtres alignées par façade (fini les diagonales x+z monde et la
+  casse fp16 loin de l'origine), volets teintés par bâtiment, encadrements,
+  ombre de balcon, bandeau rez-de-chaussée, corniche, AO bas de façade,
+  joints de pierre, annexes/commerciaux sans fenêtres, rangées de tuiles
+  canal, gravier toit plat, fondu distance anti-aliasing. Toits en croupe
+  inset près, parapets + boîtes techniques sur plats commerciaux/béton,
+  ear-clipping des toits concaves. Couleurs par matériaux BD TOPO
+  (tuile/pierre/enduit/béton), défaut tuile + enduit crème.
+- **Végétation 3 sources** : BD TOPO `zone_de_vegetation` (forêts,
+  collines, cap) + landcover/landuse/park OSM des tuiles MVT
+  OpenFreeMap (1 tuile z14, parse par couches) + semis vert borné sur
+  orthophoto IGN déjà téléchargée (indice ExG, exclusions bâtiments,
+  eau, pente forte, piste, piscines/toits clairs). Arbres éco 36 sommets
+  proches (cap 550 qualité minimale) + billboards croisés alpha-test
+  lointains (cap 1 600) : 2 draw calls. Semis en tranches (générateur).
+- **Perf** : GeoBuilder en tableaux typés croissants (zéro conversion
+  JS→Float32 à l'upload), budgets ville/végétation proportionnels au
+  frame avec plafond, throttles de reconstruction, reflet ciel fresnel
+  sur l'avion.
 
-- **v16 (par défaut)** — mode rapide WebGL, un seul fichier HTML/JS lisible
-  (`index.html`, auditable dans ce dépôt). Terrain réel de la Côte d'Azur
-  streamé avec un budget strict pour tablette : décollage de Cannes
-  Mandelieu (LFMD), vol rapide, Antibes, Nice, Monaco, avion C172 détaillé
-  (gouvernes animées), imagerie nette en LOD z16/z15/z14/z12 avec filtrage
-  anisotrope, contrôles tactiles refaits et clavier complet AZERTY
-  (ZQSD manche, A/E palonnier, Maj/Ctrl gaz, Espace frein), HUD compact,
-  panneau Vol / Aller à / Météo, minimap satellite temps
-  réel et bouton « Ouvrir dans Google Maps ». Caméra orbitale au doigt :
-  glisser sur l'écran libre pour tourner autour de l'avion (360°, de côté,
-  de devant, de dessus), pincer pour zoomer en même temps, retour doux
-  derrière l'avion après quelques secondes ou bouton « Recentrer ».
-  Aucun compte, aucune clé, aucune facturation pour jouer.
-- **Classique v12** (`classic.html`) — le moteur original porté en
-  WebAssembly/WebGPU (Rust/wgpu), chargé uniquement si tu le choisis
-  explicitement depuis le menu v16. Voir `SOURCE.md` pour la provenance.
+## Preuves (banc headless SwiftShader, pas la Lenovo)
 
-## Navigateurs
+- Sessions 8 scènes avant/après mêmes angles : s16 (v17) → s21/s22 (v18),
+  0 erreur console. Couvert 92 % : dalles blanches rectangulaires →
+  bouffées douces + plafond gris marbré (non volumétrique, assumé).
+- Ville par scène v18 (qualité minimale, ~14 s/scène téléportée) :
+  Antibes 443, Nice 165, Monaco 162, mer basse 312, couvert 431→600
+  bâtiments BD TOPO (38 k sommets cap) ; végétation jusqu'aux caps
+  550 proches + 1 600 lointains quand le semis termine.
+- Playtest étendu `../v18-playtest.mjs` : **71/71 assertions**
+  (menu, orbite/zoom/pinch/multi-touch, clavier AZERTY, décollage piste,
+  vol soutenu 60 s, cockpit, carte, BD TOPO/végétation/crédits,
+  façades Antibes, couvert 92 %, zéro erreur console bloquante).
+- Perf même sonde (médianes 8 scènes, SwiftShader ~1,5 fps = raster CPU,
+  pas la Lenovo) : upd 4,8→2,4 ms, build 6,3→18,4 ms (tranches ville
+  incluses, budget proportionnel au frame long du banc ; à 60 fps le
+  budget ville est 2,6 ms/frame), draw 4,2→1,4 ms, draw calls 52→54.
+  Spikes de tranche mesurés sur le banc (prep/city/veg jusqu'à ~50-70 ms
+  en CPU partagé) : à re-mesurer sur la Lenovo via le panneau perf
+  (upd/build/draw + build max affichés dans le jeu).
 
-- v16 : tout navigateur récent avec WebGL (Chrome/Edge/Firefox/Safari).
-  Conçu et budgété pour une tablette Android sous Chrome : DPR plafonné,
-  qualité adaptative selon les FPS mesurés, anneau de tuiles LOD borné,
-  file de téléchargement annulable avec priorité devant l'avion.
-- Classique v12 : Chrome ou Edge récent avec WebGPU.
+## Limites honnêtes
 
-GitHub Pages ne sert pas d'en-têtes COOP/COEP personnalisés (l'ancien
-`_headers` a été retiré) : la v16 n'en a pas besoin — aucun
-SharedArrayBuffer, mono-thread, les tuiles tierces ne sont pas bloquées.
-
-## Données et licences
-
-Imagerie du sol 3D gratuite, routée par zone GPS, avec fallback par tuile :
-
-- **France** : orthophotos © IGN — Géoplateforme (BD ORTHO, Licence
-  Ouverte Etalab).
-- **Suisse** : swisstopo SWISSIMAGE.
-- **États-Unis** : USGS Imagery (domaine public).
-- **Reste du monde** : Esri World Imagery — Sources: Esri, Maxar,
-  Earthstar Geographics, and the GIS User Community.
-
-Relief : **Mapterhorn** (tuiles terrarium) en principal, **AWS Terrain
-Tiles / Tilezen-Mapzen** en secours (EU-DEM Copernicus, SRTM/GMTED USGS,
-ETOPO1 NOAA selon la zone).
-
-Mode classique : bâtiments, routes et eau © **OpenStreetMap contributors**,
-**OpenFreeMap** (ODbL) ; aéroports **OurAirports** ; lumières nocturnes
-**NASA Black Marble** ; polices Barlow et IBM Plex Mono ; assets avions
-**FGAddon** selon les avions embarqués ; AMD FidelityFX si présent dans le
-build classique.
-
-Carte : minimap temps réel sur la même imagerie que le sol, attributions
-visibles. Le bouton « Ouvrir dans Google Maps » ouvre Google Maps satellite
-centré sur l'avion ou le départ, sans clé ni facturation.
-
-**Imagerie Google optionnelle** (comme le FableFlight original) : un champ
-permet de saisir ta propre clé Google Maps Platform pour remplacer
-l'imagerie du sol par les tuiles satellite Google (Map Tiles API). C'est
-optionnel, désactivé par défaut, facturé par Google à chaque tuile, et
-depuis le 8 juillet 2025 Google renvoie 403 pour les nouveaux projets
-facturés dans l'EEE — probablement inutilisable depuis la France. La clé
-reste uniquement dans le localStorage de ton appareil, n'est envoyée qu'à
-`tile.googleapis.com`, peut être effacée en un bouton, et n'est jamais
-dans ce dépôt. Compteur de requêtes et attribution du viewport affichés.
-
-Aucun multijoueur, aucun relais, aucune télémétrie, aucune position
-envoyée, aucun géocodage : le jeu ne contacte que les fournisseurs de
-tuiles ci-dessus (et Google Maps uniquement si tu cliques le bouton).
-
-## Licence
-
-Code v16 : voir `LICENSE`. FableFlight original : MIT, © 2026 Rolandjg et
-les contributeurs du projet amont
-https://github.com/FableFlightTeam/FableFlight — voir `SOURCE.md`.
+- Streaming ville/végétation progressif : après téléportation ou départ
+  baie de Cannes, les bâtiments arrivent en quelques secondes (fetch
+  WFS 0,5–3 s/cellule mesuré dans le rapport data-villes) ; en vol continu
+  les cellules devant sont préfetchées par priorité.
+- Végétation urbaine BD TOPO quasi vide (mesuré 1,6–3,9 %) : le vert
+  ville vient du landcover OSM + semis orthophoto, donc inégal selon
+  les quartiers. Semis complet parfois lent à terminer en qualité
+  minimale sur le banc ; caps stricts tenus.
+- Monaco : beaucoup de candidats écartés (sol pas prêt/pente/mer),
+  ville plus clairsemée qu'Antibes/Nice à capture égale.
+- Nuages billboards doux, pas volumétriques ; mer de près et minimap
+  restent les écarts suivants.
+- FPS Lenovo non prouvés ici : seul le test de l’auteur sur sa tablette
+  dira si le budget tient (v15 terrain : 69 fps à 714×423).
