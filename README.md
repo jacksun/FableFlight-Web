@@ -1,13 +1,46 @@
-# FableFlight v18 — ville réelle BD TOPO, végétation, nuages doux (locale, NON publiée)
+# FableFlight v20 — densité moyenne distance, mer côtière, avion/minimap (locale, NON publiée)
 
-Base : v17 locale (non publiée) ; v16 publiée sur `main` le 28/12/2026.
+Base : v18 locale (non publiée) ; v16 publiée sur `main` le 28/12/2026.
 Boucle NO STOP du 28/12/2026 : itération locale jouée en sessions headless
 8 scènes, captures avant/après mêmes angles dans `../sessions/`
-(s16-v17-avant → s21/s22-v18, journal `../sessions/JOURNAL.md`).
+(s21-v18 → s23/s24/s25-v19 → s26-v20, journal `../sessions/JOURNAL.md`).
 **Rien n'est publié : aucun push GitHub/Pages sans le oui explicite de
-l’auteur sur la v18.**
+l’auteur sur la v20.**
 
-## Nouveautés v18
+## Nouveautés v20
+
+- **Mer : vagues réelles** — correction du bug d'interpolation `vWave`
+  sur le quad de 140 km (les vagues étaient écrasées d'un facteur ~190) :
+  coordonnées relatives caméra + phase CPU, grade ACES→fog unifié.
+- **Ombre avion** : décalée à l'opposé du soleil (était du mauvais côté),
+  alpha douce 0,52→0, pénombre réduite.
+
+## Base v19
+
+- **Ville moyenne distance** : quotas sommets par anneau (48 % <900 m,
+  32 % 900–1 600 m, 20 % ≥1 600 m, reliquat ensuite), bâtiments
+  lointains simplifiés (tolérance 2,2/3,5 m, 12/7 points max, toit plat,
+  pas de fenêtres shader), croupe/parapet <550 m, caps bâtiments relevés
+  à sommets inchangés (1 500 / 38 k qualité minimale), swaps partiels
+  par anneau, fond orthophoto désaturé au loin (relief épargné).
+- **Streaming** : préfetch BD TOPO ~10 s devant, rayon 1 950 m,
+  3 requêtes en vol, cache 30 cellules, préparation prioritaire,
+  budget ville 3,4 ms à 60 fps et 10 % du frame si ça rame,
+  rebuilds plus fréquents (500 m / 5 s ville, 600 m / 6 s végétation).
+- **Monaco/Cannes** : fusion OpenFreeMap dédupliquée si BD TOPO pauvre
+  (<280 candidats), 9 tuiles MVT en parallèle, tours jusqu'à 120 m,
+  port/front de mer inclus (sol ≥0,35 m), exclusion piste orientée,
+  grands bâtiments jusqu'à 16 000 m², grands toits désaturés.
+- **Végétation** : billboards lointains 2 300 (qualité minimale),
+  anneaux recouvrants 520/720 m, swap proche partiel, semis allégé.
+- **Mer** : turquoise bathymétrique côtier, écume rivage animée,
+  mer orthophoto rejetée dès −0,8 m (fini les plaques), vagues
+  basse altitude lisibles sans pointillé, horizon fondu.
+- **Avion/minimap** : blanc non brûlé, reflets verrière/fuselage,
+  ombre silhouette prolongée jusqu'à 1 500 m AGL ; minimap fond mer,
+  ancêtres préchargés, mer éclaircie, zéro carré noir/blanc.
+
+## Base v18
 
 - **Nuages non-boxy** : texture bouffées elliptiques sans bord clippé,
   grappes recouvrantes (150 billboards larges ~3:1, miroir texture),
