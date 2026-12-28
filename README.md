@@ -6,7 +6,7 @@ Simulateur de vol dans le navigateur, par **Sejuo-Kajio**.
 
 ## Deux modes
 
-- **v14 (par défaut)** — mode rapide WebGL, un seul fichier HTML/JS lisible
+- **v15 (par défaut)** — mode rapide WebGL, un seul fichier HTML/JS lisible
   (`index.html`, auditable dans ce dépôt). Terrain réel de la Côte d'Azur
   streamé avec un budget strict pour tablette : décollage de Cannes
   Mandelieu (LFMD), vol rapide, Antibes, Nice, Monaco, avion C172 détaillé
@@ -18,18 +18,18 @@ Simulateur de vol dans le navigateur, par **Sejuo-Kajio**.
   aucune facturation pour jouer.
 - **Classique v12** (`classic.html`) — le moteur original porté en
   WebAssembly/WebGPU (Rust/wgpu), chargé uniquement si tu le choisis
-  explicitement depuis le menu v14. Voir `SOURCE.md` pour la provenance.
+  explicitement depuis le menu v15. Voir `SOURCE.md` pour la provenance.
 
 ## Navigateurs
 
-- v14 : tout navigateur récent avec WebGL (Chrome/Edge/Firefox/Safari).
+- v15 : tout navigateur récent avec WebGL (Chrome/Edge/Firefox/Safari).
   Conçu et budgété pour une tablette Android sous Chrome : DPR plafonné,
   qualité adaptative selon les FPS mesurés, anneau de tuiles LOD borné,
   file de téléchargement annulable avec priorité devant l'avion.
 - Classique v12 : Chrome ou Edge récent avec WebGPU.
 
 GitHub Pages ne sert pas d'en-têtes COOP/COEP personnalisés (l'ancien
-`_headers` a été retiré) : la v14 n'en a pas besoin — aucun
+`_headers` a été retiré) : la v15 n'en a pas besoin — aucun
 SharedArrayBuffer, mono-thread, les tuiles tierces ne sont pas bloquées.
 
 ## Données et licences
@@ -73,6 +73,6 @@ tuiles ci-dessus (et Google Maps uniquement si tu cliques le bouton).
 
 ## Licence
 
-Code v14 : voir `LICENSE`. FableFlight original : MIT, © 2026 Rolandjg et
+Code v15 : voir `LICENSE`. FableFlight original : MIT, © 2026 Rolandjg et
 les contributeurs du projet amont
 https://github.com/FableFlightTeam/FableFlight — voir `SOURCE.md`.

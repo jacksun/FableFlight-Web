@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FableFlight v14 — Côte d'Azur</title>
-<meta name="description" content="FableFlight v14 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
+<title>FableFlight v15 — Côte d'Azur</title>
+<meta name="description" content="FableFlight v15 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
 <style>
 :root{--panel:rgba(10,26,44,.80);--panel2:rgba(12,32,54,.92);--line:rgba(255,255,255,.16);--accent:#ffb703;--accent2:#2ec4b6;--txt:#f4f9ff;--mut:#b9d2e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#79b5d9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);touch-action:none;overscroll-behavior:none}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#79b5d9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);touch-action:none;overscroll-behavior:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;height:100dvh;display:block;touch-action:none}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 .hidden{display:none!important}
 #menu{position:fixed;inset:0;display:flex;gap:18px;padding:22px;pointer-events:none;background:linear-gradient(90deg,rgba(4,22,40,.55),rgba(4,22,40,.08) 55%,transparent);z-index:6}
@@ -37,7 +37,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #loadbar{height:5px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
 #loadfill{height:100%;width:0%;background:var(--accent2);transition:width .3s}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:4}
-#hud .card{background:rgba(8,24,42,.55);border:1px solid rgba(255,255,255,.18);border-radius:12px;backdrop-filter:blur(10px);box-shadow:0 6px 22px rgba(0,18,38,.35)}
+#hud .card{background:rgba(8,24,42,.55);border:1px solid rgba(255,255,255,.18);border-radius:12px;box-shadow:0 6px 22px rgba(0,18,38,.35)}
 #compass{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(340px,38vw);height:38px;overflow:hidden}
 #compassStrip{position:absolute;top:0;left:50%;height:100%;white-space:nowrap;will-change:transform}
 #compassStrip span{display:inline-block;width:60px;text-align:center;font-size:13px;font-weight:700;padding-top:3px}
@@ -54,7 +54,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #credits{position:absolute;left:calc(max(12px,env(safe-area-inset-left)) + 156px);bottom:max(8px,env(safe-area-inset-bottom));font-size:10.5px;color:rgba(240,248,255,.92);text-shadow:0 1px 6px rgba(0,20,40,.9);max-width:30vw;line-height:1.4}
 #perf{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));font-size:11px;padding:4px 9px;color:var(--mut);font-variant-numeric:tabular-nums}
 #touch{position:fixed;inset:0;pointer-events:none;z-index:5}
-#stick{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 6px);bottom:64px;width:122px;height:122px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(20,48,76,.42),rgba(8,28,48,.30) 70%);border:1.5px solid rgba(255,255,255,.38);box-shadow:inset 0 0 0 14px rgba(255,255,255,.05),0 10px 26px rgba(0,18,38,.35);backdrop-filter:blur(6px);pointer-events:auto;touch-action:none}
+#stick{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 6px);bottom:64px;width:122px;height:122px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(20,48,76,.42),rgba(8,28,48,.30) 70%);border:1.5px solid rgba(255,255,255,.38);box-shadow:inset 0 0 0 14px rgba(255,255,255,.05),0 10px 26px rgba(0,18,38,.35);pointer-events:auto;touch-action:none}
 #stick::before,#stick::after{content:"";position:absolute;background:rgba(255,255,255,.20)}
 #stick::before{left:50%;top:14%;width:1.5px;height:72%}
 #stick::after{top:50%;left:14%;height:1.5px;width:72%}
@@ -62,17 +62,17 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffffff,#cfdce9 72%);box-shadow:0 6px 16px rgba(0,20,40,.5);transform:translate(-50%,-50%)}
 #knob::after{content:"";position:absolute;inset:19px;border-radius:50%;background:rgba(11,34,57,.85)}
 #stickLbl{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) - 4px);bottom:42px;width:142px;white-space:nowrap;text-align:center;font-size:11px;color:#eaf4ff;text-shadow:0 1px 6px rgba(0,20,40,.9)}
-#thr{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 58px);bottom:64px;width:52px;height:172px;border-radius:26px;background:rgba(8,28,48,.34);border:1.5px solid rgba(255,255,255,.38);box-shadow:inset 0 0 0 6px rgba(255,255,255,.04),0 10px 26px rgba(0,18,38,.35);backdrop-filter:blur(6px);pointer-events:auto;touch-action:none;overflow:visible}
+#thr{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 58px);bottom:64px;width:52px;height:172px;border-radius:26px;background:rgba(8,28,48,.34);border:1.5px solid rgba(255,255,255,.38);box-shadow:inset 0 0 0 6px rgba(255,255,255,.04),0 10px 26px rgba(0,18,38,.35);pointer-events:auto;touch-action:none;overflow:visible}
 #thrFill{position:absolute;left:5px;right:5px;bottom:5px;border-radius:20px;background:linear-gradient(180deg,#ffd23f,#f59e0b);opacity:.88}
 #thrTicks{position:absolute;inset:10px 0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 1px,transparent 1px 25%)}
 #thrKnob{position:absolute;left:50%;width:62px;height:30px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#d7e3ef);box-shadow:0 6px 16px rgba(0,20,40,.5);transform:translate(-50%,50%);display:flex;align-items:center;justify-content:center;color:#0b2239;font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}
 #thrLbl{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 46px);bottom:42px;width:76px;text-align:center;font-size:11px;color:#eaf4ff;text-shadow:0 1px 6px rgba(0,20,40,.9)}
 #btns{position:absolute;top:104px;right:max(12px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-#btns button{width:46px;height:46px;border-radius:50%;background:rgba(8,28,48,.58);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,18,38,.35)}
+#btns button{width:46px;height:46px;border-radius:50%;background:rgba(8,28,48,.58);border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,18,38,.35)}
 #btns button svg{width:22px;height:22px;stroke:#f4f9ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #btns button:active{background:rgba(255,183,3,.88)}
 #btns button:active svg{stroke:#231600}
-#minimap{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 122px);bottom:max(12px,env(safe-area-inset-bottom));width:196px;background:rgba(10,26,44,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px;z-index:5;backdrop-filter:blur(8px)}
+#minimap{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 122px);bottom:max(12px,env(safe-area-inset-bottom));width:196px;background:rgba(10,26,44,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px;z-index:5}
 #minimap .cap{display:flex;justify-content:space-between;align-items:center;padding:4px 3px 1px;font-size:11.5px;color:var(--mut)}
 #minimap .cap b{color:#fff}
 #bigmap{position:fixed;inset:0;background:rgba(3,16,30,.72);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -121,7 +121,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 
 <div id="menu">
   <div id="menuLeft">
-    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v14</div></div>
+    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v15</div></div>
     <p class="sub">Terrain réel de la Côte d'Azur, décollage de Cannes Mandelieu, carte satellite synchronisée. Un appui et tu voles.</p>
     <div id="starts"></div>
     <button id="go">✈&nbsp; Voler</button>
@@ -147,7 +147,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <div id="gAlt" class="gauge card"><div class="v" id="alt">0</div><div class="u">PIEDS</div><div class="s" id="vario">0 ft/min</div></div>
   <canvas id="horizon" width="220" height="220" style="width:78px;height:78px"></canvas>
   <div id="msg" class="hidden"></div>
-  <div id="perf" class="card">v14</div>
+  <div id="perf" class="card">v15</div>
   <div id="credits">Carte : Google Maps · Imagerie sol : IGN · Relief : Mapterhorn / AWS · © OpenStreetMap contributors, OpenFreeMap</div>
 </div>
 
@@ -162,6 +162,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
     <button id="bMap" title="Carte (M)" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
     <button id="bSnd" title="Son moteur" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg></button>
     <button id="bPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+    <button id="bZoomIn" title="Zoomer la caméra" aria-label="Zoomer"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+    <button id="bZoomOut" title="Dézoomer la caméra" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button>
     <button id="bMenu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div>
@@ -249,6 +251,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <h2>Contrôles</h2>
   <div class="keys">
     <div><b>Manche tactile</b> gauche : tangage + roulis &nbsp; <b>Gaz tactile</b> droite</div>
+    <div><b>Zoom caméra</b> : pincer à deux doigts, molette, boutons loupe, double-tap, Alt+↑/↓</div>
     <div><b>Z / S</b> (clavier AZERTY) pousser / tirer le manche &nbsp; <b>Q / D</b> roulis</div>
     <div><b>Flèches</b> même chose : ↑ pousser, ↓ tirer, ← → roulis</div>
     <div><b>A / E</b> palonnier (lacet) — dirige aussi la roue avant au sol</div>
@@ -262,7 +265,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 <script>
 "use strict";
 /* =====================================================================
-   FableFlight v14 — mode rapide WebGL, qualité visuelle
+   FableFlight v15 — mode rapide, zoom caméra, streaming budgété WebGL, qualité visuelle
    Défaut gratuit (comme l'original) : imagerie Esri World Imagery,
    élévation Mapzen / AWS Terrain Tiles (terrarium).
    Carte : Google Maps officiel intégré (embed satellite, sans clé).
@@ -320,9 +323,24 @@ if(!gl){document.body.innerHTML="<div style='padding:40px;font-size:20px'>WebGL 
 gl.getExtension("OES_element_index_uint");
 const ANISO_EXT=gl.getExtension("EXT_texture_filter_anisotropic");
 const ANISO_MAX=ANISO_EXT?Math.min(8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
-let DPR=1.0, quality=1; // démarrage tablette DPR 1.0, montée seulement si FPS stables
-function resize(){const d=Math.min(window.devicePixelRatio||1,DPR);canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);gl.viewport(0,0,canvas.width,canvas.height);}
-addEventListener("resize",resize);resize();
+const IS_TOUCH=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||"ontouchstart" in window;
+const DPR_LEVELS=IS_TOUCH?[0.60,0.72,0.85,1.00]:[0.70,0.85,1.00,1.25,1.50];
+let dprIdx=IS_TOUCH?1:2, DPR=DPR_LEVELS[dprIdx], quality=IS_TOUCH?2:1; // 1 normale, 2 réduite, 3 minimale
+let frameEmaMs=16, adaptAt=0, stableSince=0;
+function applyQuality(){DPR=DPR_LEVELS[dprIdx];quality=dprIdx<=0?3:dprIdx===1?2:1;
+ if(typeof tileCenterKey!=="undefined")tileCenterKey="";resize();}
+let lastCanvasW=0,lastCanvasH=0,resizeTimer=0;
+function resize(){const vv=window.visualViewport;
+ const w=Math.round(vv?vv.width:innerWidth),h=Math.round(vv?vv.height:innerHeight);
+ const d=Math.min(window.devicePixelRatio||1,DPR);
+ const cw=Math.max(2,Math.round(w*d)),ch=Math.max(2,Math.round(h*d));
+ if(Math.abs(cw-lastCanvasW)<3&&Math.abs(ch-lastCanvasH)<3)return; // barre d'URL : pas de saut de zoom
+ lastCanvasW=cw;lastCanvasH=ch;canvas.width=cw;canvas.height=ch;gl.viewport(0,0,cw,ch);}
+function queueResize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,120);}
+addEventListener("resize",queueResize);
+if(window.visualViewport)visualViewport.addEventListener("resize",queueResize);
+addEventListener("orientationchange",()=>setTimeout(()=>{lastCanvasW=0;resize();},250));
+resize();
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
 function program(vs,fs){const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
@@ -334,20 +352,34 @@ function program(vs,fs){const p=gl.createProgram();gl.attachShader(p,shader(gl.V
  return{p,u,a};}
 
 const VS_TEX=`attribute vec3 aPos;attribute vec3 aNor;attribute vec2 aUv;
-uniform mat4 uMVP;uniform mat4 uModel;varying vec2 vUv;varying vec3 vNor;varying float vDist;
+uniform mat4 uMVP;uniform mat4 uModel;varying vec2 vUv;varying vec3 vNor;varying float vDist;varying vec3 vWorld;
 void main(){vUv=aUv;vNor=mat3(uModel[0].xyz,uModel[1].xyz,uModel[2].xyz)*aNor;
+vWorld=(uModel*vec4(aPos,1.0)).xyz;
 vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}`;
 const progTerrain=program(VS_TEX,
-`precision mediump float;uniform sampler2D uTex;uniform vec3 uSun;uniform vec3 uFog;uniform vec2 uFogR;uniform float uDay;uniform float uWarm;uniform float uWhiteFix;
-varying vec2 vUv;varying vec3 vNor;varying float vDist;
+`precision mediump float;uniform sampler2D uTex;uniform vec3 uSun;uniform vec3 uFog;uniform vec2 uFogR;uniform float uDay;uniform float uWarm;uniform float uWhiteFix;uniform float uAlpha;
+varying vec2 vUv;varying vec3 vNor;varying float vDist;varying vec3 vWorld;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){vec4 tx=texture2D(uTex,vUv);if(tx.a<0.05)discard;vec3 c=tx.rgb;
- if(uWhiteFix>0.5&&c.r>0.93&&c.g>0.93&&c.b>0.93)c=vec3(.05,.30,.48); // tuiles blanches hors couverture -> mer
-float luma=dot(c,vec3(.299,.587,.114));c=mix(vec3(luma),c,1.20)*1.06;
+ if(uWhiteFix>0.5&&c.r>0.93&&c.g>0.93&&c.b>0.93)c=vec3(.03,.24,.42);
+float luma=dot(c,vec3(.299,.587,.114));
+ // mer des orthophotos (bleu très sombre) unifiée avec le plan de mer : fini les plaques
+ float seaMask=smoothstep(.02,.10,c.b-c.r)*smoothstep(.34,.16,luma)*step(vWorld.y,3.0);
+ c=mix(c,vec3(.018,.20,.38),seaMask*.92);
 vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
+ // roche sur pentes raides, neige en altitude (techniques PBR simplifiées, coût faible)
+ float slope=1.0-max(n.y,0.0);
+ c=mix(c,vec3(.42,.38,.34),smoothstep(.38,.72,slope)*.55);
+ c=mix(c,vec3(.93,.95,.98),smoothstep(950.0,1650.0,vWorld.y)*smoothstep(.55,.25,slope)*.8);
+ // micro-détail procédural de près : casse le flou des tuiles sans texture en plus
+ float det=(hash(floor(vWorld.xz*.55))-.5)*.10+(hash(floor(vWorld.xz*.13))-.5)*.07;
+ c*=1.0+det*(1.0-smoothstep(350.0,2600.0,vDist))*(1.0-seaMask);
+ luma=dot(c,vec3(.299,.587,.114));c=mix(vec3(luma),c,1.16);
 c*=(.50+.30*max(n.y,0.0)+.62*dif)*uDay;
 c=mix(c,c*vec3(1.14,.88,.66),uWarm*.55);
+c=pow(max(c,vec3(0.0)),vec3(.96))*1.04; // étalonnage doux (pas de passe plein écran)
 float f=smoothstep(uFogR.x,uFogR.y,vDist);c=mix(c,uFog,f);
-gl_FragColor=vec4(c,1.0);}`);
+gl_FragColor=vec4(c,uAlpha);}`);
 const progColor=program(
 `attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute float aSpc;
 uniform mat4 uMVP;uniform mat4 uModel;varying vec3 vCol;varying vec3 vNor;varying float vDist;varying vec3 vWorld;varying float vSpc;
@@ -360,6 +392,10 @@ void main(){vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
 vec3 c=vCol*(.42+.30*max(n.y,0.0)+.58*dif)*uDay;
 vec3 v=normalize(uCam-vWorld);vec3 h=normalize(v+uSun);
 c+=vec3(1.0,.97,.90)*pow(max(dot(n,h),0.0),52.0)*vSpc*clamp(uDay,0.0,1.0);
+if(vSpc<0.135&&abs(n.y)<0.5){ // façades : grille de fenêtres procédurale
+ float wy=fract(vWorld.y/3.1),wx=fract((vWorld.x+vWorld.z)/2.7);
+ float win=step(.25,wy)*step(wy,.78)*step(.22,wx)*step(wx,.80);
+ c*=1.0-win*.34;}
 c=mix(c,c*vec3(1.14,.88,.66),uWarm*.5);
 float f=smoothstep(uFogR.x,uFogR.y,vDist);c=mix(c,uFog,f);
 gl_FragColor=vec4(c,uAlpha);}`);
@@ -374,6 +410,9 @@ float h=clamp(d.y,-.08,1.0);
 vec3 zen=mix(vec3(.02,.05,.16),vec3(.15,.41,.78),uDay);
 vec3 mid=mix(vec3(.05,.09,.22),vec3(.44,.67,.92),uDay);
 vec3 c=mix(uFog,mid,smoothstep(0.0,.16,h));c=mix(c,zen,smoothstep(.14,.62,h));
+float cir=sin(h*46.0+sin(atan(d.z,d.x)*3.0)*1.6)*sin(atan(d.z,d.x)*7.0+h*9.0);
+c+=vec3(1.0)*smoothstep(.72,.98,cir)*smoothstep(.16,.38,h)*smoothstep(.80,.48,h)*.030*clamp(uDay,0.0,1.0);
+c=mix(c,uFog,pow(1.0-clamp(h,0.0,1.0),6.0)*.55); // brume d'horizon
 float s=max(dot(d,uSun),0.0);
 float sd=s*s;float s4=sd*sd;float s16=s4*s4*s4*s4;
 c+=mix(vec3(1.0,.86,.55),vec3(1.0,.55,.25),uWarm)*(s16*s16*s16*1.5+s16*(.10+.18*uWarm))*clamp(uDay+.25,0.0,1.2);
@@ -385,7 +424,7 @@ void main(){vWorld=aPos;vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}
 varying vec3 vWorld;varying float vDist;
 void main(){vec2 p=vWorld.xz;
 float w=sin(p.x*.045+uTime*1.1)*sin(p.y*.052-uTime*.9)+sin((p.x+p.y)*.013+uTime*.5);
-vec3 c=mix(vec3(.015,.20,.39),vec3(.035,.30,.48),.5+.13*w)*uDay;
+vec3 c=mix(vec3(.012,.165,.34),vec3(.030,.26,.45),.5+.13*w)*uDay;
 c=mix(c,c*vec3(1.2,.85,.6),uWarm*.5);
 vec3 v=normalize(uCam-vWorld);float fres=pow(1.0-max(v.y,0.0),2.0);
 c=mix(c,uFog,fres*.26);
@@ -424,7 +463,7 @@ function mRY(a){const c=Math.cos(a),s=Math.sin(a),o=mI();o[0]=c;o[8]=s;o[2]=-s;o
 function mRX(a){const c=Math.cos(a),s=Math.sin(a),o=mI();o[5]=c;o[9]=-s;o[6]=s;o[10]=c;return o;}
 function mRZ(a){const c=Math.cos(a),s=Math.sin(a),o=mI();o[0]=c;o[4]=-s;o[1]=s;o[5]=c;return o;}
 
-let drawCalls=0;let CAM_EYE=[0,500,0];
+let drawCalls=0,drawnTiles=0,drawList=[],drawListAt=0;let CAM_EYE=[0,500,0];
 function makeBuf(data,target){const b=gl.createBuffer();gl.bindBuffer(target||gl.ARRAY_BUFFER,b);gl.bufferData(target||gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return b;}
 function bindAttr(prog,name,buf,size){const loc=prog.a[name];if(loc===undefined||loc<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0);}
 function setCommon(prog,vp,model){gl.uniformMatrix4fv(prog.u.uMVP,false,mMul(vp,model));if(prog.u.uModel)gl.uniformMatrix4fv(prog.u.uModel,false,model);
@@ -483,14 +522,38 @@ function flattenH(x,z,h){ // plateau aéroport + piste
   return lerp(h,RWY.elev,t*t*(3-2*t));}
  return h;
 }
-function requestTile(z,x,y,prio){
+function requestTile(z,x,y){
  const k=z+"/"+x+"/"+y; if(tiles.has(k))return;
- const t={k,z,x,y,prio,state:"queue",tex:null,heights:null,bufPos:null,bufNor:null,bufUv:null,bufIdx:null,count:0};
+ const [tlat,tlon]=tileLatLon(z,x+0.5,y+0.5),[cx,cz]=ll2xz(tlat,tlon);
+ const t={k,z,x,y,lat:tlat,lon:tlon,cx,cz,state:"queue",tex:null,heights:null,
+  bufPos:null,bufNor:null,bufUv:null,bufIdx:null,count:0,fade:0};
  tiles.set(k,t);loadQueue.push(t);
 }
+const MAX_LOAD=5; // réseau + décodage : 5 en vol max sur tablette, pas 8
+function tileScore(t){ // priorité recalculée à chaque pompage : devant et dessous d'abord
+ const hd=P.hdg*D2R,hx=Math.sin(hd),hz=-Math.cos(hd);
+ const px=P.x+hx*Math.min(P.spd,70)*6,pz=P.z+hz*Math.min(P.spd,70)*6; // point prédit ~6 s
+ const dx=t.cx-px,dz=t.cz-pz,d=Math.hypot(dx,dz);
+ const ahead=d>1?(dx*hx+dz*hz)/d:0;
+ const base={14:0,16:4000,15:8000,12:12000}[t.z]||9000; // sol+physique, netteté, intermédiaire, horizon
+ return base+Math.min(d,3200)-ahead*700;
+}
 function pumpQueue(){
- loadQueue.sort((a,b)=>a.prio-b.prio);
- while(loading<8&&loadQueue.length){const t=loadQueue.shift();if(t.state!=="queue")continue;loading++;loadTile(t);}
+ if(loadQueue.length>1)loadQueue.sort((a,b)=>tileScore(a)-tileScore(b));
+ while(loading<MAX_LOAD&&loadQueue.length){const t=loadQueue.shift();if(t.state!=="queue")continue;loading++;loadTile(t);}
+}
+const buildQueue=[]; // géométrie + upload GPU : budgétés par frame, jamais en rafale
+function processBuildQueue(budgetMs){
+ const t0=performance.now();let done=0;
+ while(buildQueue.length&&done<4&&performance.now()-t0<budgetMs){
+  const job=buildQueue.shift();if(job.t.state!=="building")continue;
+  try{buildTileGeometry(job.t,job.elevImg);
+   if(job.img)job.t.tex=makeTex(job.img);
+   job.t.state="ready";job.t.fade=0;tilesReady++;drawListDirty=true;
+  }catch(e){job.t.state="error";}
+  if(job.img&&job.img.close)job.img.close();
+  done++;}
+ if(done)updateLoadbar();
 }
 const tileStats={elevOk:0,imgOk:0,elevFail:0,imgFail:0,bytes:0,retries:0,byZoom:{}};
 const sleepMs=ms=>new Promise(r=>setTimeout(r,ms));
@@ -513,11 +576,11 @@ async function loadImageTry(urls,rejectWhite){let err=null;
    if(rejectWhite&&urls.length>1&&isMostlyWhite(img)){err=new Error("tuile blanche (hors couverture)");continue;}
    return img;}catch(e){err=e;}}throw err;}
 function isMostlyWhite(img){ // IGN : mer hors couverture = tuile blanche -> fallback Esri
- try{const c=document.createElement("canvas");c.width=c.height=16;
-  const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,16,16);
-  const d=g.getImageData(0,0,16,16).data;let white=0;
+ try{const c=document.createElement("canvas");c.width=c.height=8;
+  const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(img,0,0,8,8);
+  const d=g.getImageData(0,0,8,8).data;let white=0;
   for(let i=0;i<d.length;i+=4)if(d[i]>242&&d[i+1]>242&&d[i+2]>242)white++;
-  return white>256*0.32;}catch(e){return false;}}
+  return white>64*0.18;}catch(e){return false;}}
 const elevCache=new Map();
 function loadElev(z,x,y){const k=z+"/"+x+"/"+y;
  if(elevCache.has(k))return elevCache.get(k);
@@ -532,20 +595,29 @@ async function loadTile(t){
    loadImageTry(imageryCandidates(t.z,t.x,t.y),true)]);
   if(elevImg.status==="fulfilled")tileStats.elevOk++;else tileStats.elevFail++;
   if(img.status==="fulfilled"){tileStats.imgOk++;tileStats.byZoom[t.z]=(tileStats.byZoom[t.z]||0)+1;}else tileStats.imgFail++;
-  buildTileGeometry(t,elevImg.status==="fulfilled"?elevImg.value:null);
-  if(img.status==="fulfilled")t.tex=makeTex(img.value);
-  t.state="ready";tilesReady++;
+  t.state="building"; // construction différée dans le budget frame
+  buildQueue.push({t,elevImg:elevImg.status==="fulfilled"?elevImg.value:null,
+   img:img.status==="fulfilled"?img.value:null});
  }catch(e){t.state="error";}
- loading--;pumpQueue();updateLoadbar();
+ loading--;pumpQueue();
 }
-function buildTileGeometry(t,elevImg){
- const seg=t.z>=16?8:t.z===15?12:t.z===14?SEG:16;t.seg=seg;
- const n=seg+1,pos=new Float32Array(n*n*3),nor=new Float32Array(n*n*3),uv=new Float32Array(n*n*2);
- const heights=new Float32Array(n*n);
- let px=null,pw=0,ph=0;
+const elevPxCache=new Map(); // pixels terrarium décodés une fois par tuile z14, partagés z15/z16
+function elevPixels(t,elevImg){
+ const ez=Math.min(t.z,14),esh=t.z-ez,k=ez+"/"+(t.x>>esh)+"/"+(t.y>>esh);
+ if(elevPxCache.has(k)){const v=elevPxCache.get(k);elevPxCache.delete(k);elevPxCache.set(k,v);return v;}
+ let v=null;
  if(elevImg){const c=document.createElement("canvas");c.width=elevImg.width;c.height=elevImg.height;
   const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(elevImg,0,0);
-  try{px=g.getImageData(0,0,c.width,c.height).data;pw=c.width;ph=c.height;}catch(e){px=null;}}
+  try{v={px:g.getImageData(0,0,c.width,c.height).data,pw:c.width,ph:c.height};}catch(e){v=null;}}
+ if(elevPxCache.size>26)elevPxCache.delete(elevPxCache.keys().next().value);
+ elevPxCache.set(k,v);return v;
+}
+function buildTileGeometry(t,elevImg){
+ const seg=t.z>=16?8:t.z===15?10:t.z===14?24:12;t.seg=seg;
+ const n=seg+1,pos=new Float32Array(n*n*3),nor=new Float32Array(n*n*3),uv=new Float32Array(n*n*2);
+ const heights=new Float32Array(n*n);
+ const ep=elevPixels(t,elevImg);
+ let px=ep?ep.px:null,pw=ep?ep.pw:0,ph=ep?ep.ph:0;
  const [latN,lonW]=tileLatLon(t.z,t.x,t.y),[latS,lonE]=tileLatLon(t.z,t.x+1,t.y+1);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
   const u=i/seg,v=j/seg,lon=lerp(lonW,lonE,u);
@@ -559,7 +631,7 @@ function buildTileGeometry(t,elevImg){
   if(!isFinite(h))h=0;h=clamp(h,-14,3200);h=flattenH(x,z,h);if(h<-0.5)h=Math.max(h,-2.5);
   heights[j*n+i]=h;
   const o=(j*n+i)*3;pos[o]=x;
-  pos[o+1]=(h<0.8?-7:h)-(16-t.z)*0.9; // fond marin enfoncé (anti-artefacts blancs) + LOD étagés
+  pos[o+1]=(h<0.8?-7:h)-(16-t.z)*0.35; // fond marin enfoncé + LOD étagés doux (coutures réduites)
   pos[o+2]=z;
   const o2=(j*n+i)*2;uv[o2]=u;uv[o2+1]=v;
  }
@@ -577,42 +649,47 @@ function buildTileGeometry(t,elevImg){
  t.bufPos=makeBuf(pos);t.bufNor=makeBuf(nor);t.bufUv=makeBuf(uv);
  t.bufIdx=makeBuf(idx,gl.ELEMENT_ARRAY_BUFFER);t.count=idx.length;t.verts=n*n;
 }
-let tileCenterKey="";
+let tileCenterKey="", drawListDirty=true;
 function updateTiles(cx,cz,force){
  const [lat,lon]=xz2ll(cx,cz);
- const c16=tileOf(lat,lon,16),c15=tileOf(lat,lon,15),c14=tileOf(lat,lon,14),c12=tileOf(lat,lon,12);
- const key=c16+"/"+c15+"/"+c14+"/"+c12+"/"+quality;
+ const hd=P.hdg*D2R,hx=Math.sin(hd),hz=-Math.cos(hd);
+ const lead=mode==="flight"?Math.min(P.spd,70)*7:0; // préchargement devant l'avion
+ const [plat,plon]=xz2ll(cx+hx*lead,cz+hz*lead);
+ const altBand=P.y>1150?1:0;
+ const c16=tileOf(plat,plon,16),c15=tileOf(plat,plon,15),c14=tileOf(lat,lon,14),c12=tileOf(lat,lon,12);
+ const key=c16+"/"+c15+"/"+c14+"/"+c12+"/"+quality+"/"+altBand;
  if(key===tileCenterKey&&!force)return;tileCenterKey=key;
  const want=new Set();
- const hd=P.hdg*D2R,hx=Math.sin(hd),hz=-Math.cos(hd); // priorité devant/dessous l'avion
- const prio=(dx,dy,base)=>base+Math.hypot(dx,dy)-0.8*(dx*hx-dy*hz);
- const ring=(z,c,R,base,hole)=>{for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
-   if(hole&&Math.abs(dx)<=hole&&Math.abs(dy)<=hole)continue; // déjà couvert par le LOD fin
-   want.add(z+"/"+(c[0]+dx)+"/"+(c[1]+dy));requestTile(z,c[0]+dx,c[1]+dy,prio(dx,dy,base));}};
- ring(14,c14,quality>=2?1:2,0,0);     // sol + physique d'abord
- ring(16,c16,quality>=2?1:2,4,0);     // netteté max sous l'avion (IGN z16)
- ring(15,c15,2,10,1);
- ring(12,c12,2,18,0);                  // horizon lointain
+ const ring=(z,c,R,hole)=>{for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
+   if(hole&&Math.abs(dx)<=hole&&Math.abs(dy)<=hole)continue;
+   want.add(z+"/"+(c[0]+dx)+"/"+(c[1]+dy));requestTile(z,c[0]+dx,c[1]+dy);}};
+ ring(14,c14,quality>=2?1:2,0);                    // sol + physique d'abord
+ if(!altBand)ring(16,c16,quality>=2?1:2,0); // netteté sous/devant (inutile en haute altitude)
+ ring(15,c15,quality>=3?1:2,quality>=3?0:1);
+ ring(12,c12,quality>=3?1:2,0);                    // horizon lointain
  for(let i=loadQueue.length-1;i>=0;i--){const t=loadQueue[i];
   if(!want.has(t.k)){loadQueue.splice(i,1);tiles.delete(t.k);}}
+ for(let i=buildQueue.length-1;i>=0;i--){const t=buildQueue[i].t;
+  if(!want.has(t.k)&&t.state==="building"){buildQueue.splice(i,1);tiles.delete(t.k);}}
  if(typeof updateCredits==="function")updateCredits(lat,lon);
  tilesWanted=want.size;
  for(const [k,t] of tiles)if(t.state==="error")tiles.delete(k);
  const keepR={12:17000,14:5200,15:2500,16:1450};
  for(const [k,t] of tiles){if(!want.has(k)&&t.state==="ready"){
-   const [tlat,tlon]=tileLatLon(t.z,t.x+0.5,t.y+0.5),[tx,tz]=ll2xz(tlat,tlon);
-   if(Math.hypot(tx-cx,tz-cz)<(keepR[t.z]||3000))continue; // hystérésis anti-churn
+   if(Math.hypot(t.cx-cx,t.cz-cz)<(keepR[t.z]||3000))continue; // hystérésis anti-churn
    if(t.bufPos){gl.deleteBuffer(t.bufPos);gl.deleteBuffer(t.bufNor);gl.deleteBuffer(t.bufUv);gl.deleteBuffer(t.bufIdx);}
-   if(t.tex)gl.deleteTexture(t.tex);tiles.delete(k);}}
+   if(t.tex)gl.deleteTexture(t.tex);tiles.delete(k);drawListDirty=true;}}
  tilesReady=[...tiles.values()].filter(t=>t.state==="ready").length;
  pumpQueue();updateLoadbar();
 }
 function updateLoadbar(){const f=tilesWanted?clamp(tilesReady/tilesWanted,0,1):0;
  $("loadfill").style.width=Math.round(f*100)+"%";}
 function groundHeight(x,z){
- const [lat,lon]=xz2ll(x,z),[tx,ty]=tileOf(lat,lon,14);
- const t=tiles.get("14/"+tx+"/"+ty);
- if(!t||!t.heights)return Math.max(flattenH(x,z,0),0);
+ const [lat,lon]=xz2ll(x,z);
+ let t=null;
+ for(const z of[14,15,16,12]){const [tx,ty]=tileOf(lat,lon,z);
+  const c=tiles.get(z+"/"+tx+"/"+ty);if(c&&c.heights){t=c;break;}}
+ if(!t)return Math.max(flattenH(x,z,0),0);
  const u=clamp((lon-t.lonW)/(t.lonE-t.lonW),0,1),v=clamp((t.latN-lat)/(t.latN-t.latS),0,1);
  const sg=t.seg||SEG;const fx=u*sg,fy=v*sg,x0=Math.min(Math.floor(fx),sg-1),y0=Math.min(Math.floor(fy),sg-1);
  const n=sg+1,h=t.heights;
@@ -708,7 +785,7 @@ function buildClouds(cx,cz){
  cloudCenter=[cx,cz];
 }
 
-/* ---------- Avion C172 détaillé v14 (avant = -Z, aile haute) ---------- */
+/* ---------- avion C172 détaillé (avant = -Z, aile haute) ---------- */
 const WHITE=[0.97,0.98,0.99],BLUE=[0.04,0.26,0.60],GOLD=[0.98,0.72,0.10],DARK=[0.07,0.09,0.12],
  GLASS=[0.07,0.16,0.26],GREY=[0.42,0.46,0.50],LGREY=[0.82,0.85,0.88];
 const FUSE=[ // z, demi-largeur, demi-hauteur, centre y
@@ -896,6 +973,7 @@ const quadTexGeo=(()=>{const pos=new Float32Array([-0.5,-0.5,0,0.5,-0.5,0,0.5,0.
  return{pos:makeBuf(pos),nor:makeBuf(nor),uv:makeBuf(uv),idx:makeBuf(idx,gl.ELEMENT_ARRAY_BUFFER),count:6};})();
 function drawTexQuad(vp,model,tex){
  gl.useProgram(progTerrain.p);setCommon(progTerrain,vp,model);
+ if(progTerrain.u.uAlpha)gl.uniform1f(progTerrain.u.uAlpha,1);
  if(progTerrain.u.uWhiteFix)gl.uniform1f(progTerrain.u.uWhiteFix,0);
  gl.uniform1i(progTerrain.u.uTex,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
  bindAttr(progTerrain,"aPos",quadTexGeo.pos,3);bindAttr(progTerrain,"aNor",quadTexGeo.nor,3);bindAttr(progTerrain,"aUv",quadTexGeo.uv,2);
@@ -941,7 +1019,7 @@ const airportGeo=(()=>{const g=new GeoBuilder();const hd=RWY.hdg*D2R;
 
 
 /* ---------- Bâtiments 3D réels OpenStreetMap via OpenFreeMap (MVT léger, plafonné) ---------- */
-let osmGeo=null,osmCenter=[1e9,1e9],osmCount=0,osmBusy=false,osmTemplate=null;
+let osmGeo=null,osmCenter=[1e9,1e9],osmCount=0,osmBusy=false,osmTemplate=null,osmRetryAt=0;
 function pbFields(buf){ // lecteur protobuf minimal
  const out=[];let i=0;
  const varint=()=>{let r=0n,sh=0n;while(i<buf.length){const b=buf[i++];r|=BigInt(b&127)<<sh;if(!(b&128))break;sh+=7n;}return r;};
@@ -1027,7 +1105,7 @@ async function updateOsmBuildings(cx,cz){
    parseBuildings(new Uint8Array(b.buf),14,b.x,b.y,cx,cz,cand);
    await sleepMs(0);} // parse par tuile sans bloquer le rendu
   cand.sort((a,b)=>a.dist-b.dist);
-  const cap=quality>=2?380:650,g=new GeoBuilder();
+  const cap=quality>=3?220:quality>=2?380:520,g=new GeoBuilder();
   const walls=[[0.94,0.90,0.82],[0.96,0.92,0.84],[0.91,0.85,0.75],[0.97,0.94,0.88],[0.89,0.82,0.72],[0.93,0.87,0.78]];
   const roofs=[[0.70,0.35,0.21],[0.76,0.41,0.25],[0.60,0.31,0.19],[0.46,0.48,0.52],[0.66,0.38,0.24]];
   let placed=0;
@@ -1050,13 +1128,14 @@ async function updateOsmBuildings(cx,cz){
            [pts[i+1][0],y1,pts[i+1][1]],[pts[i+1][0],y1,pts[i+1][1]],roof,0.10);
    placed++;}
   if(osmGeo){gl.deleteBuffer(osmGeo.pos);gl.deleteBuffer(osmGeo.nor);gl.deleteBuffer(osmGeo.col);gl.deleteBuffer(osmGeo.spc);gl.deleteBuffer(osmGeo.idx);}
-  osmGeo=placed>25?g.build():null;osmCount=placed;osmCenter=gen;
+  if(placed>25){osmGeo=g.build();osmCount=placed;osmCenter=gen;}
+  else{osmRetryAt=performance.now()+6000;} // sol pas prêt : réessayer, ne pas figer le vide
  }catch(e){/* repli procédural si OpenFreeMap indisponible */}
  osmBusy=false;
 }
 
 /* ---------- Arbres + bâtiments procéduraux de repli ---------- */
-let decorGeo=null,decorCenter=[1e9,1e9],decorTries=0;
+let decorGeo=null,decorCenter=[1e9,1e9],decorTries=0,decorRetryAt=0;
 const TOWNS=[ // lat, lon, rayon m, densité
  [43.551,6.995,2600,1],[43.545,7.017,2200,1],[43.575,7.075,1800,.7],[43.590,7.120,2400,1],
  [43.605,7.160,2000,.8],[43.700,7.265,3400,1.2],[43.730,7.330,2200,.9],[43.738,7.424,1500,1.1],
@@ -1081,8 +1160,8 @@ function buildDecor(cx,cz){
    g.box(x,h+hh-0.6,z,w+1.2,1.6,d+1.2,roofs[(rnd()*roofs.length)|0],ry);
    placed++;}}
  // pins parasols sur les collines
- let trees=0;
- for(let i=0;i<(quality>=2?500:1400);i++){
+ let trees=0;const treeCap=quality>=3?180:quality>=2?320:520;
+ for(let i=0;i<2600&&trees<treeCap;i++){
   const x=cx+(rnd()-0.5)*17000,z=cz+(rnd()-0.5)*17000,h=groundHeight(x,z);
   if(h<9||h>650)continue;
   const s=7+rnd()*7;
@@ -1129,7 +1208,7 @@ function stepPhysics(dt){
  if(input.thrUp)P.thr=clamp(P.thr+dt*0.55,0,1);
  if(input.thrDn)P.thr=clamp(P.thr-dt*0.55,0,1);
  // vitesse
- const drag=0.00042*P.spd*P.spd + (P.ground?0.012*P.spd:0);
+ const drag=0.00105*P.spd*P.spd + (P.ground?0.012*P.spd:0);
  let accel=P.thr*4.6-drag-9.81*Math.sin(P.pitch)*(P.ground?0:0.62);
  if(P.ground&&P.thr<0.05)accel-=1.6; // roulement
  if(P.ground&&input.brake)accel-=4.2; // frein Espace / B
@@ -1178,7 +1257,9 @@ function initAudio(){if(AC||!soundOn)return;
   engOsc.connect(engFilter);engOsc2.connect(g2);g2.connect(engFilter);
   engFilter.connect(engGain);engGain.connect(AC.destination);
   engOsc.start();engOsc2.start();}catch(e){AC=null;}}
+let engineAt=0;
 function setEngine(thr){if(!AC||!engGain)return;
+ const nowMs=performance.now();if(nowMs-engineAt<120&&thr>0)return;engineAt=nowMs;
  const on=soundOn&&mode==="flight"&&!paused&&!P.crashed;
  const f=34+thr*86+P.spd*0.12;
  engOsc.frequency.setTargetAtTime(f,AC.currentTime,0.08);
@@ -1189,7 +1270,7 @@ function setEngine(thr){if(!AC||!engGain)return;
 /* ---------- Minimap temps réel canvas (même imagerie que le sol) ----------
    Pas d'iframe rechargée : tuiles IGN/Esri en cache borné, marqueur fluide,
    orientation au cap ou nord en haut. Google Maps = bouton d'ouverture. */
-const mapCache=new Map();let headingUp=true,mapDrawAt=0;
+const mapCache=new Map();let headingUp=true,mapDrawAt=0,mapDraws=0,lastMiniAttr="";
 function mapTile(z,x,y){
  const k=z+"/"+x+"/"+y;
  if(mapCache.has(k))return mapCache.get(k);
@@ -1234,11 +1315,13 @@ function updateMenuMap(){
 }
 function updateMap(force){
  const now=performance.now();
- if(!force&&now-mapDrawAt<300)return; // minimap ~3 Hz maxmapDrawAt=now;
+ if(!force&&now-mapDrawAt<260)return; // minimap ~4 Hz max
+ mapDrawAt=now;mapDraws++;
  const [lat,lon]=xz2ll(P.x,P.z);
  if(!$("minimap").classList.contains("hidden")){
   drawMap($("miniCanvas"),lat,lon,13,P.hdg,true);
-  $("miniAttr").innerHTML="<b>Carte</b> · "+imagerySourceName(lat,lon).replace("orthophotos © ","");}
+  const attr="<b>Carte</b> · "+imagerySourceName(lat,lon).replace("orthophotos © ","");
+  if(attr!==lastMiniAttr){lastMiniAttr=attr;$("miniAttr").innerHTML=attr;}}
  if(!$("bigmap").classList.contains("hidden")){
   drawMap($("bigCanvas"),lat,lon,13,P.hdg,true);
   $("bigAttr").textContent=imagerySourceName(lat,lon);}
@@ -1412,6 +1495,8 @@ addEventListener("keydown",e=>{
  if(e.code==="Tab"){e.preventDefault();$("panel").classList.toggle("hidden");}
  if(e.code==="KeyH")$("help").classList.toggle("hidden");
  if(mode!=="flight")return;
+ if(e.altKey&&(e.code==="ArrowUp"||e.code==="ArrowDown")){e.preventDefault();
+  zoomBy(e.code==="ArrowUp"?1.18:1/1.18);return;}
  if(e.code==="KeyC")cycleCam();
  if(e.code==="KeyM")$("bMap").click();
  if(e.code==="KeyP"||e.code==="Escape")$("bPause").click();
@@ -1467,7 +1552,7 @@ function drawHorizon(){
 }
 let hudAt=0;
 function updateHUD(now){
- if(now-hudAt<90)return;hudAt=now;
+ if(now-hudAt<120)return;hudAt=now;
  const kt=P.spd*1.944,ft=P.y*3.281;
  $("spd").textContent=Math.round(kt);
  $("spdKmh").textContent=Math.round(P.spd*3.6)+" km/h";
@@ -1481,6 +1566,37 @@ function updateHUD(now){
  $("thrKnob").style.bottom=pct+"%";$("thrKnob").textContent=pct+"%";
  if(now>msgUntil)$("msg").classList.add("hidden");
 }
+
+/* ---------- Zoom caméra (v15 : absent en v14) ---------- */
+let camDist=15.5,camDistTarget=15.5,fovDeg=58,fovTarget=58;
+function zoomBy(factor){ // factor>1 = zoomer (rapprocher / resserrer le FOV cockpit)
+ if(camMode===1)fovTarget=clamp(fovTarget/factor,38,68);
+ else camDistTarget=clamp(camDistTarget/factor,8,46);}
+$("bZoomIn").onclick=()=>zoomBy(1.3);
+$("bZoomOut").onclick=()=>zoomBy(1/1.3);
+addEventListener("wheel",e=>{if(mode!=="flight")return;e.preventDefault();
+ zoomBy(Math.exp(-e.deltaY*0.0013));},{passive:false});
+addEventListener("gesturestart",e=>e.preventDefault()); // Safari : pas de zoom page
+const pinchPtrs=new Map();let pinchDist0=0,pinchTarget0=15.5,lastTapAt=0,lastTapX=0,lastTapY=0;
+canvas.addEventListener("pointerdown",e=>{
+ pinchPtrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinchPtrs.size===2){const v=[...pinchPtrs.values()];
+  pinchDist0=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1;
+  pinchTarget0=camMode===1?fovTarget:camDistTarget;}
+ else if(mode==="flight"){const now=performance.now();
+  if(now-lastTapAt<340&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<60){
+   camDistTarget=camDistTarget>20?15.5:30;lastTapAt=0;} // double-tap : bascule proche/large
+  else{lastTapAt=now;lastTapX=e.clientX;lastTapY=e.clientY;}}});
+canvas.addEventListener("pointermove",e=>{
+ if(!pinchPtrs.has(e.pointerId))return;
+ pinchPtrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinchPtrs.size===2&&mode==="flight"){const v=[...pinchPtrs.values()];
+  const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1,ratio=d/pinchDist0;
+  if(camMode===1)fovTarget=clamp(pinchTarget0/ratio,38,68);
+  else camDistTarget=clamp(pinchTarget0/ratio,8,46);}});
+const pinchEnd=e=>pinchPtrs.delete(e.pointerId);
+canvas.addEventListener("pointerup",pinchEnd);
+canvas.addEventListener("pointercancel",pinchEnd);
 
 /* ---------- Rendu ---------- */
 let camSmooth=null;
@@ -1506,23 +1622,29 @@ function cameraFor(dt){
   const eye=[P.x+rx*5.6,P.y+1.9,P.z+rz*5.6];
   return{eye,at:[P.x+fx*40,P.y,P.z+fz*40],up:[0,1,0]};
  }
- // poursuite proche et basse : avion grand, tiers inférieur, comme la référence
- const dist=15.5,height=3.6;
+ // poursuite zoomable : distance lissée, pas de pompage quand le rendu rame
+ camDist=lerp(camDist,camDistTarget,1-Math.exp(-dt*7));
+ const dist=camDist,height=2.0+dist*0.17;
  const rx=Math.cos(hd),rz=Math.sin(hd);
- const target=[P.x-fx*dist+rx*1.6,P.y+height-Math.sin(P.pitch)*7,P.z-fz*dist+rz*1.6];
+ const target=[P.x-fx*dist+rx*dist*0.10,P.y+height-Math.sin(P.pitch)*dist*0.45,P.z-fz*dist+rz*dist*0.10];
  if(!camSmooth)camSmooth=target.slice();
- const k=1-Math.exp(-dt*4.2);
+ const k=1-Math.exp(-dt*5.2);
  for(let i=0;i<3;i++)camSmooth[i]=lerp(camSmooth[i],target[i],k);
  const gh=groundHeight(camSmooth[0],camSmooth[2])+2.0;
  if(camSmooth[1]<gh)camSmooth[1]=gh;
- return{eye:camSmooth,at:[P.x+fx*17,P.y+1.1,P.z+fz*17],up:[0,1,0]};
+ const upTilt=P.roll*0.30; // horizon qui penche un peu avec l'avion : sensation de vol
+ const up=[Math.sin(upTilt)*Math.cos(hd),Math.cos(upTilt),Math.sin(upTilt)*Math.sin(hd)];
+ return{eye:camSmooth,at:[P.x+fx*Math.min(20,dist*1.15),P.y+1.1,P.z+fz*Math.min(20,dist*1.15)],up};
 }
-let fpsEMA=60,frameCount=0,perfAt=0,adaptAt=0;
+let fpsEMA=60,frameCount=0,perfAt=0;
 function render(now,dt){
  drawCalls=0;
  const cam=cameraFor(dt);CAM_EYE=cam.eye;
  const asp=canvas.width/canvas.height;
- const proj=mPersp(58*D2R,asp,0.4,60000);
+ const fovGoal=camMode===1&&mode==="flight"?fovTarget:
+   58+(mode==="flight"?clamp((P.spd-55)/45,0,1)*6:0);
+ fovDeg=lerp(fovDeg,fovGoal,1-Math.exp(-dt*5));
+ const proj=mPersp(fovDeg*D2R,asp,0.4,60000);
  const view=mLook(cam.eye,cam.at,cam.up);
  const vp=mMul(proj,view);
  gl.clearColor(FOG.color[0],FOG.color[1],FOG.color[2],1);
@@ -1536,7 +1658,7 @@ function render(now,dt){
  {const f=[cam.at[0]-cam.eye[0],cam.at[1]-cam.eye[1],cam.at[2]-cam.eye[2]];
   const fl=Math.hypot(...f)||1;const fwd=f.map(v=>v/fl);
   const right=[view[0],view[4],view[8]],up=[view[1],view[5],view[9]];
-  const tanF=Math.tan(29*D2R);
+  const tanF=Math.tan(fovDeg*0.5*D2R);
   gl.uniform3fv(progSky.u.uRight,right);gl.uniform3fv(progSky.u.uUp,up);
   gl.uniform3fv(progSky.u.uFwd,fwd);gl.uniform2f(progSky.u.uTan,tanF*asp,tanF);}
  bindAttr(progSky,"aPos",skyGeo.pos,2);
@@ -1548,18 +1670,29 @@ function render(now,dt){
  if(progTerrain.u.uWhiteFix)gl.uniform1f(progTerrain.u.uWhiteFix,1);
  const fwd=[cam.at[0]-cam.eye[0],cam.at[2]-cam.eye[2]];
  const fl2=Math.hypot(fwd[0],fwd[1])||1;fwd[0]/=fl2;fwd[1]/=fl2;
- const sorted=[...tiles.values()].filter(t=>t.state==="ready"&&t.bufPos).filter(t=>{
-   const [tlat,tlon]=tileLatLon(t.z,t.x+0.5,t.y+0.5),[tx,tz]=ll2xz(tlat,tlon);
-   const dx=tx-cam.eye[0],dz=tz-cam.eye[2],d=Math.hypot(dx,dz);
-   return d<2600||(dx*fwd[0]+dz*fwd[1])/Math.max(d,1)>-0.25;})
-  .sort((a,b)=>a.z-b.z);
+ if(drawListDirty||now-drawListAt>900){drawListAt=now;drawListDirty=false;
+  const childrenReady=t=>{ // les 4 enfants z+1 prêts et fondus : parent inutile (surdessin)
+   for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){
+    const c=tiles.get((t.z+1)+"/"+(t.x*2+dx)+"/"+(t.y*2+dy));
+    if(!c||c.state!=="ready"||c.fade<1)return false;}return true;};
+  drawList=[...tiles.values()].filter(t=>t.state==="ready"&&t.bufPos)
+   .filter(t=>!(t.z<16&&childrenReady(t))).sort((a,b)=>a.z-b.z);}
+ drawnTiles=0;
  gl.enable(gl.POLYGON_OFFSET_FILL);
- for(const t of sorted){
+ for(const t of drawList){
+  const dx=t.cx-cam.eye[0],dz=t.cz-cam.eye[2],d=Math.hypot(dx,dz);
+  const tileR={12:5200,14:1400,15:750,16:420}[t.z]||1000;
+  if(d>tileR+2600&&(dx*fwd[0]+dz*fwd[1])/Math.max(d,1)<-0.30)continue; // derrière : sauté
+  if(t.fade<1)t.fade=Math.min(1,t.fade+dt*1.8);
   gl.polygonOffset(-(t.z-11)*1.2,-(t.z-11)*2);
+  if(progTerrain.u.uAlpha)gl.uniform1f(progTerrain.u.uAlpha,t.fade);
+  if(t.fade<1){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}
   gl.bindTexture(gl.TEXTURE_2D,t.tex||placeholderTex);
   bindAttr(progTerrain,"aPos",t.bufPos,3);bindAttr(progTerrain,"aNor",t.bufNor,3);bindAttr(progTerrain,"aUv",t.bufUv,2);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,t.bufIdx);
-  gl.drawElements(gl.TRIANGLES,t.count,gl.UNSIGNED_SHORT,0);drawCalls++;}
+  gl.drawElements(gl.TRIANGLES,t.count,gl.UNSIGNED_SHORT,0);drawCalls++;drawnTiles++;
+  if(t.fade<1)gl.disable(gl.BLEND);}
+ if(progTerrain.u.uAlpha)gl.uniform1f(progTerrain.u.uAlpha,1);
  gl.polygonOffset(-8,-16);
  if(progTerrain.u.uWhiteFix)gl.uniform1f(progTerrain.u.uWhiteFix,0);
  // piste
@@ -1611,7 +1744,7 @@ function render(now,dt){
   drawGeo(vp,propModel,propGeo);}
  else drawGeo(vp,propModel,propGeo);
  // nuages
- const cloudCount=Math.round(CLOUD_MAX*W.cloud/100);
+ const cloudCount=Math.round(CLOUD_MAX*W.cloud/100*(quality>=3?0.4:quality>=2?0.65:1));
  if(cloudBuf&&cloudCount>0){
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.useProgram(progCloud.p);
@@ -1649,26 +1782,30 @@ function loop(now){
  }
  if(mode==="menu")propAngle+=dt*72;
  // décor + nuages suivent l'avion
- if(Math.hypot(P.x-decorCenter[0],P.z-decorCenter[1])>6500&&tilesReady>tilesWanted*0.35){
-  if(buildDecor(P.x,P.z)>40||++decorTries>6)decorCenter=[P.x,P.z];}
+ if(Math.hypot(P.x-decorCenter[0],P.z-decorCenter[1])>6500&&now>decorRetryAt&&tilesReady>tilesWanted*0.5){
+  if(buildDecor(P.x,P.z)>40)decorCenter=[P.x,P.z];
+  else decorRetryAt=now+4000;}
  if(Math.hypot(P.x-cloudCenter[0],P.z-cloudCenter[1])>9000)buildClouds(P.x,P.z);
- if(Math.hypot(P.x-osmCenter[0],P.z-osmCenter[1])>1300&&tilesReady>tilesWanted*0.4)
+ if(Math.hypot(P.x-osmCenter[0],P.z-osmCenter[1])>1600&&now>osmRetryAt&&tilesReady>tilesWanted*0.5)
   updateOsmBuildings(P.x,P.z);
+ processBuildQueue(tilesReady<tilesWanted*0.55?9:(quality>=2?4:6)); // remplissage initial plus rapide, ensuite budgété
  render(now,dt);
  if(mode==="flight")updateHUD(now);
- // qualité adaptative
- if(now-adaptAt>1200&&frameCount>90){adaptAt=now;
-  const levels=[0.8,1.0,1.25,1.5];let li=levels.indexOf(DPR);if(li<0)li=1;
-  if(fpsEMA<12)li=0;
-  else if(fpsEMA<27&&li>0)li--;
-  else if(fpsEMA>54&&li<3)li++;
-  if(levels[li]!==DPR){DPR=levels[li];const q=DPR<1?2:1;
-   if(q!==quality){quality=q;tileCenterKey="";}resize();}}
+ // qualité adaptative : baisse vite dès que ça rame, remonte seulement après stabilité prouvée
+ if(dtRaw>0&&dtRaw<2)frameEmaMs=lerp(frameEmaMs,dtRaw*1000,1-Math.exp(-dtRaw*2.2));
+ if(now-adaptAt>700&&frameCount>20){adaptAt=now;
+  if(frameEmaMs>58&&dprIdx>0){dprIdx=Math.max(0,dprIdx-2);applyQuality();stableSince=0;}
+  else if(frameEmaMs>29&&dprIdx>0){dprIdx--;applyQuality();stableSince=0;}
+  else if(frameEmaMs<14.5&&dprIdx<DPR_LEVELS.length-1){
+   if(!stableSince)stableSince=now;
+   else if(now-stableSince>6000){dprIdx++;applyQuality();stableSince=0;}}
+  else stableSince=0;}
  if(now-perfAt>600){perfAt=now;
   const tVerts=[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0);
-  const txt="v14 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
+  const txt="v15 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
    " · "+canvas.width+"×"+canvas.height;
-  $("perf").textContent=txt;$("pPerf").textContent=txt+" · DPR "+DPR+" · qualité "+(quality>=2?"réduite":"pleine")+
+  $("perf").textContent=txt;$("pPerf").textContent=txt+" · DPR "+DPR+" · qualité "+(quality>=3?"minimale":quality>=2?"réduite":"pleine")+
+   " · frame "+Math.round(frameEmaMs)+" ms · file "+loadQueue.length+"+"+buildQueue.length+" · zoom "+Math.round(camDist)+" m"+
    " · source sol : "+(G.active?"Google (facturé, "+G.requests+" req.)":"Esri gratuit");}
 }
 
@@ -1679,19 +1816,22 @@ requestAnimationFrame(loop);
 
 /* ---------- Hook de test (?test=1) ---------- */
 if(new URLSearchParams(location.search).has("test")){
- window.__FF14__=window.__FF13__={
+ window.__FF15__=window.__FF14__=window.__FF13__={
   state:()=>({mode,paused,camMode,x:P.x,y:P.y,z:P.z,hdg:P.hdg,pitch:P.pitch,roll:P.roll,
    spd:P.spd,thr:P.thr,vs:P.vs,ground:P.ground,crashed:P.crashed,
    fps:fpsEMA,drawCalls,tilesReady,tilesWanted,quality,dpr:DPR,aniso:ANISO_MAX,
    input:{...input},planeVerts:planeGeo.verts,osmBuildings:osmCount,osmVerts:osmGeo?osmGeo.verts:0,
    tilesByZoom:Object.entries([...tiles.values()].filter(t=>t.state==="ready")
      .reduce((a,t)=>(a[t.z]=(a[t.z]||0)+1,a),{})).map(([z,n])=>z+":"+n).join(" "),
-   renderW:canvas.width,renderH:canvas.height,googleActive:G.active,googleRequests:G.requests,tileStats:{...tileStats},queue:loadQueue.length,terrainVerts:[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0),decorVerts:decorGeo?decorGeo.verts||0:0}),
+   renderW:canvas.width,renderH:canvas.height,googleActive:G.active,googleRequests:G.requests,tileStats:{...tileStats},queue:loadQueue.length,buildQueue:buildQueue.length,
+   camDist:Math.round(camDist*10)/10,camDistTarget,fov:Math.round(fovDeg*10)/10,drawnTiles,mapDraws,
+   frameEmaMs:Math.round(frameEmaMs),isTouch:IS_TOUCH,
+   terrainVerts:[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0),decorVerts:decorGeo?decorGeo.verts||0:0}),
   start:id=>{const s=STARTS.find(s=>s.id===id)||STARTS[1];selStart=s;buildStarts();startFlight();},
   setControls:(pitch,roll,thr,yaw)=>{input.pitch=pitch;input.roll=roll;input.yaw=yaw||0;kb.pitch=pitch;kb.roll=roll;kb.yaw=yaw||0;if(thr!==undefined)P.thr=thr;},
   place:(lat,lon,alt,hdg,spd)=>{const [x,z]=ll2xz(lat,lon);P.x=x;P.z=z;P.y=alt;P.hdg=hdg;P.spd=spd||50;
    P.pitch=0;P.roll=0;P.ground=false;P.crashed=false;camSmooth=null;updateTiles(x,z,true);},
-  setDPR:d=>{DPR=d;resize();},
+  setDPR:d=>{DPR=d;lastCanvasW=0;resize();},zoom:f=>zoomBy(f),
   weather:w=>{Object.assign(W,w);syncWeatherUI();updateSun();buildClouds(P.x,P.z);},
   groundAt:(lat,lon)=>{const [x,z]=ll2xz(lat,lon);return groundHeight(x,z);},
   mapStats:()=>({cached:mapCache.size,loaded:[...mapCache.values()].filter(v=>v).length}),
