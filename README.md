@@ -6,7 +6,7 @@ Simulateur de vol dans le navigateur, par **Sejuo-Kajio**.
 
 ## Deux modes
 
-- **v15 (par défaut)** — mode rapide WebGL, un seul fichier HTML/JS lisible
+- **v16 (par défaut)** — mode rapide WebGL, un seul fichier HTML/JS lisible
   (`index.html`, auditable dans ce dépôt). Terrain réel de la Côte d'Azur
   streamé avec un budget strict pour tablette : décollage de Cannes
   Mandelieu (LFMD), vol rapide, Antibes, Nice, Monaco, avion C172 détaillé
@@ -14,22 +14,25 @@ Simulateur de vol dans le navigateur, par **Sejuo-Kajio**.
   anisotrope, contrôles tactiles refaits et clavier complet AZERTY
   (ZQSD manche, A/E palonnier, Maj/Ctrl gaz, Espace frein), HUD compact,
   panneau Vol / Aller à / Météo, minimap satellite temps
-  réel et bouton « Ouvrir dans Google Maps ». Aucun compte, aucune clé,
-  aucune facturation pour jouer.
+  réel et bouton « Ouvrir dans Google Maps ». Caméra orbitale au doigt :
+  glisser sur l'écran libre pour tourner autour de l'avion (360°, de côté,
+  de devant, de dessus), pincer pour zoomer en même temps, retour doux
+  derrière l'avion après quelques secondes ou bouton « Recentrer ».
+  Aucun compte, aucune clé, aucune facturation pour jouer.
 - **Classique v12** (`classic.html`) — le moteur original porté en
   WebAssembly/WebGPU (Rust/wgpu), chargé uniquement si tu le choisis
-  explicitement depuis le menu v15. Voir `SOURCE.md` pour la provenance.
+  explicitement depuis le menu v16. Voir `SOURCE.md` pour la provenance.
 
 ## Navigateurs
 
-- v15 : tout navigateur récent avec WebGL (Chrome/Edge/Firefox/Safari).
+- v16 : tout navigateur récent avec WebGL (Chrome/Edge/Firefox/Safari).
   Conçu et budgété pour une tablette Android sous Chrome : DPR plafonné,
   qualité adaptative selon les FPS mesurés, anneau de tuiles LOD borné,
   file de téléchargement annulable avec priorité devant l'avion.
 - Classique v12 : Chrome ou Edge récent avec WebGPU.
 
 GitHub Pages ne sert pas d'en-têtes COOP/COEP personnalisés (l'ancien
-`_headers` a été retiré) : la v15 n'en a pas besoin — aucun
+`_headers` a été retiré) : la v16 n'en a pas besoin — aucun
 SharedArrayBuffer, mono-thread, les tuiles tierces ne sont pas bloquées.
 
 ## Données et licences
@@ -73,6 +76,6 @@ tuiles ci-dessus (et Google Maps uniquement si tu cliques le bouton).
 
 ## Licence
 
-Code v15 : voir `LICENSE`. FableFlight original : MIT, © 2026 Rolandjg et
+Code v16 : voir `LICENSE`. FableFlight original : MIT, © 2026 Rolandjg et
 les contributeurs du projet amont
 https://github.com/FableFlightTeam/FableFlight — voir `SOURCE.md`.

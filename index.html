@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>FableFlight v15 — Côte d'Azur</title>
-<meta name="description" content="FableFlight v15 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
+<title>FableFlight v16 — Côte d'Azur</title>
+<meta name="description" content="FableFlight v16 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
 <style>
 :root{--panel:rgba(10,26,44,.80);--panel2:rgba(12,32,54,.92);--line:rgba(255,255,255,.16);--accent:#ffb703;--accent2:#2ec4b6;--txt:#f4f9ff;--mut:#b9d2e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,7 +43,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #compassStrip span{display:inline-block;width:60px;text-align:center;font-size:13px;font-weight:700;padding-top:3px}
 #compassStrip span small{display:block;font-size:9.5px;color:var(--mut);font-weight:500}
 #compass .needle{position:absolute;left:50%;top:0;width:2px;height:12px;background:var(--accent);transform:translateX(-50%)}
-#compassVal{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:var(--accent)}
+#compassVal{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:var(--accent);background:rgba(8,24,42,.92);border:1px solid rgba(255,183,3,.5);border-radius:6px;padding:0 7px;z-index:2}
 .gauge{position:absolute;top:58px;width:88px;padding:6px 8px;text-align:center}
 .gauge .v{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .gauge .u{font-size:10px;color:var(--mut);letter-spacing:.08em}
@@ -61,7 +61,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #stick .ring{position:absolute;inset:26px;border:1px dashed rgba(255,255,255,.28);border-radius:50%}
 #knob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#ffffff,#cfdce9 72%);box-shadow:0 6px 16px rgba(0,20,40,.5);transform:translate(-50%,-50%)}
 #knob::after{content:"";position:absolute;inset:19px;border-radius:50%;background:rgba(11,34,57,.85)}
-#stickLbl{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) - 4px);bottom:42px;width:142px;white-space:nowrap;text-align:center;font-size:11px;color:#eaf4ff;text-shadow:0 1px 6px rgba(0,20,40,.9)}
+#stickLbl{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:42px;width:150px;white-space:nowrap;text-align:center;font-size:11px;color:#eaf4ff;text-shadow:0 1px 6px rgba(0,20,40,.9)}
 #thr{position:absolute;right:calc(max(12px,env(safe-area-inset-right)) + 58px);bottom:64px;width:52px;height:172px;border-radius:26px;background:rgba(8,28,48,.34);border:1.5px solid rgba(255,255,255,.38);box-shadow:inset 0 0 0 6px rgba(255,255,255,.04),0 10px 26px rgba(0,18,38,.35);pointer-events:auto;touch-action:none;overflow:visible}
 #thrFill{position:absolute;left:5px;right:5px;bottom:5px;border-radius:20px;background:linear-gradient(180deg,#ffd23f,#f59e0b);opacity:.88}
 #thrTicks{position:absolute;inset:10px 0;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 1px,transparent 1px 25%)}
@@ -72,6 +72,8 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #btns button svg{width:22px;height:22px;stroke:#f4f9ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #btns button:active{background:rgba(255,183,3,.88)}
 #btns button:active svg{stroke:#231600}
+#bRecenter{position:absolute;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 92px); /* au-dessus de l'horizon artificiel */transform:translateX(-50%);pointer-events:auto;background:rgba(8,28,48,.72);border:1.5px solid rgba(255,183,3,.85);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;box-shadow:0 8px 22px rgba(0,18,38,.4);touch-action:none}
+#bRecenter:active{background:rgba(255,183,3,.92);color:#231600}
 #minimap{position:fixed;right:calc(max(12px,env(safe-area-inset-right)) + 122px);bottom:max(12px,env(safe-area-inset-bottom));width:196px;background:rgba(10,26,44,.72);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px;z-index:5}
 #minimap .cap{display:flex;justify-content:space-between;align-items:center;padding:4px 3px 1px;font-size:11.5px;color:var(--mut)}
 #minimap .cap b{color:#fff}
@@ -121,7 +123,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 
 <div id="menu">
   <div id="menuLeft">
-    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v15</div></div>
+    <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v16</div></div>
     <p class="sub">Terrain réel de la Côte d'Azur, décollage de Cannes Mandelieu, carte satellite synchronisée. Un appui et tu voles.</p>
     <div id="starts"></div>
     <button id="go">✈&nbsp; Voler</button>
@@ -147,7 +149,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <div id="gAlt" class="gauge card"><div class="v" id="alt">0</div><div class="u">PIEDS</div><div class="s" id="vario">0 ft/min</div></div>
   <canvas id="horizon" width="220" height="220" style="width:78px;height:78px"></canvas>
   <div id="msg" class="hidden"></div>
-  <div id="perf" class="card">v15</div>
+  <div id="perf" class="card">v16</div>
   <div id="credits">Carte : Google Maps · Imagerie sol : IGN · Relief : Mapterhorn / AWS · © OpenStreetMap contributors, OpenFreeMap</div>
 </div>
 
@@ -166,6 +168,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
     <button id="bZoomOut" title="Dézoomer la caméra" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button>
     <button id="bMenu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
+  <button id="bRecenter" class="hidden" title="Recentrer la caméra derrière l'avion" aria-label="Recentrer la caméra">◎ Recentrer</button>
 </div>
 
 <div id="minimap" class="hidden">
@@ -251,7 +254,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
   <h2>Contrôles</h2>
   <div class="keys">
     <div><b>Manche tactile</b> gauche : tangage + roulis &nbsp; <b>Gaz tactile</b> droite</div>
-    <div><b>Zoom caméra</b> : pincer à deux doigts, molette, boutons loupe, double-tap, Alt+↑/↓</div>
+    <div><b>Tourner autour de l'avion</b> : glisse un doigt (ou la souris) sur l'écran libre — droite/gauche = autour, haut = au-dessus, bas = au niveau de l'avion. Lâche : la caméra revient doucement derrière après ~2,5 s. Bouton <b>◎ Recentrer</b> ou double-tap quand tu es décentré = retour immédiat derrière (zoom par défaut).</div>
+    <div><b>Zoom caméra</b> : pincer à deux doigts (en tournant en même temps si tu veux), molette, boutons loupe, double-tap quand la caméra est derrière, Alt+↑/↓. En cockpit, pas d'orbite : le pincement zoome le regard.</div>
     <div><b>Z / S</b> (clavier AZERTY) pousser / tirer le manche &nbsp; <b>Q / D</b> roulis</div>
     <div><b>Flèches</b> même chose : ↑ pousser, ↓ tirer, ← → roulis</div>
     <div><b>A / E</b> palonnier (lacet) — dirige aussi la roue avant au sol</div>
@@ -265,7 +269,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 <script>
 "use strict";
 /* =====================================================================
-   FableFlight v15 — mode rapide, zoom caméra, streaming budgété WebGL, qualité visuelle
+   FableFlight v16 — mode rapide, caméra orbitale au doigt, zoom, streaming budgété WebGL, qualité visuelle
    Défaut gratuit (comme l'original) : imagerie Esri World Imagery,
    élévation Mapzen / AWS Terrain Tiles (terrarium).
    Carte : Google Maps officiel intégré (embed satellite, sans clé).
@@ -307,14 +311,15 @@ function updateSun(){
  DAY=clamp(0.22+Math.sin(t*Math.PI)*0.95,0.18,1.05);
  WARM=clamp(1-Math.sin(t*Math.PI)*1.6,0,1);
  const hz=1/W.haze;
- FOG.near=7000*hz; FOG.far=30000*hz;
+ FOG.near=9500*hz; FOG.far=34000*hz; // terre en face lisible, horizon quand même fondu
  const dayFog=[0.78,0.88,0.95],warmFog=[0.98,0.80,0.62],nightFog=[0.10,0.16,0.28];
  for(let i=0;i<3;i++){let c=lerp(dayFog[i],warmFog[i],WARM*0.75);c=lerp(nightFog[i],c,clamp(DAY,0,1));FOG.color[i]=c;}
 }
 updateSun();
 
 /* ---------- WebGL ---------- */
-const canvas=$("gl"), gl=canvas.getContext("webgl",{antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:false});
+const canvas=$("gl"), TOUCH_EARLY=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||"ontouchstart" in window;
+const gl=canvas.getContext("webgl",{antialias:!TOUCH_EARLY,powerPreference:"high-performance",preserveDrawingBuffer:false}); // MSAA tactile coupé, DPR compense
 let contextLostAt=null;
 canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();contextLostAt=new Date().toLocaleTimeString("fr-FR");
  const m=$("msg");if(m){m.textContent="⚠️ Contexte graphique perdu à "+contextLostAt+" — recharge la page pour repartir.";m.classList.remove("hidden");msgUntil=performance.now()+60000;}});
@@ -322,12 +327,15 @@ canvas.addEventListener("webglcontextrestored",()=>{location.reload();});
 if(!gl){document.body.innerHTML="<div style='padding:40px;font-size:20px'>WebGL non disponible sur ce navigateur.</div>";throw new Error("no webgl");}
 gl.getExtension("OES_element_index_uint");
 const ANISO_EXT=gl.getExtension("EXT_texture_filter_anisotropic");
-const ANISO_MAX=ANISO_EXT?Math.min(8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
+const ANISO_MAX=ANISO_EXT?Math.min(TOUCH_EARLY?4:8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;
+const GPU_NAME=(()=>{try{const d=gl.getExtension("WEBGL_debug_renderer_info");
+ return d?String(gl.getParameter(d.UNMASKED_RENDERER_WEBGL)):"renderer inconnu";}catch(e){return "renderer inconnu";}})();
+const PERF={upd:0,build:0,draw:0,buildMax:0}; // ms EMA, instrumenté pour le signal 2 FPS
 const IS_TOUCH=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||"ontouchstart" in window;
 const DPR_LEVELS=IS_TOUCH?[0.60,0.72,0.85,1.00]:[0.70,0.85,1.00,1.25,1.50];
-let dprIdx=IS_TOUCH?1:2, DPR=DPR_LEVELS[dprIdx], quality=IS_TOUCH?2:1; // 1 normale, 2 réduite, 3 minimale
+let dprIdx=IS_TOUCH?2:2, DPR=DPR_LEVELS[dprIdx], quality=IS_TOUCH?2:1; // tactile : départ DPR 0,85 (0,72 = flou permanent), plafond 1,0
 let frameEmaMs=16, adaptAt=0, stableSince=0;
-function applyQuality(){DPR=DPR_LEVELS[dprIdx];quality=dprIdx<=0?3:dprIdx===1?2:1;
+function applyQuality(){DPR=DPR_LEVELS[dprIdx];quality=IS_TOUCH?(dprIdx<=1?3:2):(dprIdx<=0?3:dprIdx===1?2:1); // tactile : monter en DPR n'ajoute pas de tuiles
  if(typeof tileCenterKey!=="undefined")tileCenterKey="";resize();}
 let lastCanvasW=0,lastCanvasH=0,resizeTimer=0;
 function resize(){const vv=window.visualViewport;
@@ -364,7 +372,8 @@ void main(){vec4 tx=texture2D(uTex,vUv);if(tx.a<0.05)discard;vec3 c=tx.rgb;
  if(uWhiteFix>0.5&&c.r>0.93&&c.g>0.93&&c.b>0.93)c=vec3(.03,.24,.42);
 float luma=dot(c,vec3(.299,.587,.114));
  // mer des orthophotos (bleu très sombre) unifiée avec le plan de mer : fini les plaques
- float seaMask=smoothstep(.02,.10,c.b-c.r)*smoothstep(.34,.16,luma)*step(vWorld.y,3.0);
+ float seaMask=smoothstep(.02,.10,c.b-c.r)*smoothstep(.34,.16,luma);
+ if(seaMask>0.32&&vWorld.y<3.0)discard; // mer ortho : le plan de mer unifié remplit, fini les plaques à arêtes droites
  c=mix(c,vec3(.018,.20,.38),seaMask*.92);
 vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
  // roche sur pentes raides, neige en altitude (techniques PBR simplifiées, coût faible)
@@ -372,8 +381,8 @@ vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
  c=mix(c,vec3(.42,.38,.34),smoothstep(.38,.72,slope)*.55);
  c=mix(c,vec3(.93,.95,.98),smoothstep(950.0,1650.0,vWorld.y)*smoothstep(.55,.25,slope)*.8);
  // micro-détail procédural de près : casse le flou des tuiles sans texture en plus
- float det=(hash(floor(vWorld.xz*.55))-.5)*.10+(hash(floor(vWorld.xz*.13))-.5)*.07;
- c*=1.0+det*(1.0-smoothstep(350.0,2600.0,vDist))*(1.0-seaMask);
+ float det=(hash(floor(vWorld.xz*.30))-.5)*.045+(hash(floor(vWorld.xz*.08))-.5)*.035;
+ c*=1.0+det*(1.0-smoothstep(250.0,1300.0,vDist))*(1.0-seaMask); // doux et proche seulement : pas de pointillé
  luma=dot(c,vec3(.299,.587,.114));c=mix(vec3(luma),c,1.16);
 c*=(.50+.30*max(n.y,0.0)+.62*dif)*uDay;
 c=mix(c,c*vec3(1.14,.88,.66),uWarm*.55);
@@ -389,7 +398,7 @@ vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}`,
 `precision mediump float;uniform vec3 uSun;uniform vec3 uFog;uniform vec2 uFogR;uniform float uAlpha;uniform float uDay;uniform float uWarm;uniform vec3 uCam;
 varying vec3 vCol;varying vec3 vNor;varying float vDist;varying vec3 vWorld;varying float vSpc;
 void main(){vec3 n=normalize(vNor);float dif=max(dot(n,uSun),0.0);
-vec3 c=vCol*(.42+.30*max(n.y,0.0)+.58*dif)*uDay;
+vec3 c=vCol*(.56+.24*max(n.y,0.0)+.48*dif)*uDay; // façades lisibles, pas de blocs gris
 vec3 v=normalize(uCam-vWorld);vec3 h=normalize(v+uSun);
 c+=vec3(1.0,.97,.90)*pow(max(dot(n,h),0.0),52.0)*vSpc*clamp(uDay,0.0,1.0);
 if(vSpc<0.135&&abs(n.y)<0.5){ // façades : grille de fenêtres procédurale
@@ -418,25 +427,26 @@ float sd=s*s;float s4=sd*sd;float s16=s4*s4*s4*s4;
 c+=mix(vec3(1.0,.86,.55),vec3(1.0,.55,.25),uWarm)*(s16*s16*s16*1.5+s16*(.10+.18*uWarm))*clamp(uDay+.25,0.0,1.2);
 gl_FragColor=vec4(c,1.0);}`);
 const progSea=program(
-`attribute vec3 aPos;uniform mat4 uMVP;varying vec3 vWorld;varying float vDist;
-void main(){vWorld=aPos;vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}`,
+`attribute vec3 aPos;uniform mat4 uMVP;uniform vec3 uOrigin;varying vec3 vWorld;varying vec2 vWave;varying float vDist;
+void main(){vWorld=aPos+uOrigin;vWave=mod(vWorld.xz,1024.0);vec4 mv=uMVP*vec4(aPos,1.0);vDist=-mv.z;gl_Position=mv;}`,
 `precision mediump float;uniform float uTime;uniform vec3 uFog;uniform vec2 uFogR;uniform vec3 uCam;uniform float uDay;uniform float uWarm;uniform vec3 uSun;
-varying vec3 vWorld;varying float vDist;
-void main(){vec2 p=vWorld.xz;
-float w=sin(p.x*.045+uTime*1.1)*sin(p.y*.052-uTime*.9)+sin((p.x+p.y)*.013+uTime*.5);
-vec3 c=mix(vec3(.012,.165,.34),vec3(.030,.26,.45),.5+.13*w)*uDay;
+varying vec3 vWorld;varying vec2 vWave;varying float vDist;
+void main(){vec2 p=vWave; // modulo 1024, fréquences multiples de 2pi/1024 : précis en mediump, sans couture
+// Mer unifiée v16 : dégradé doux + reflet soleil, aucun motif périodique
+// fin (le sin haute fréquence aliasait en pointillé blanc à rasant).
+float w=sin(p.x*.006136+uTime*.35)*sin(p.y*.006136-uTime*.3);
+vec3 c=mix(vec3(.014,.175,.35),vec3(.026,.235,.43),.5+.18*w)*uDay;
 c=mix(c,c*vec3(1.2,.85,.6),uWarm*.5);
 vec3 v=normalize(uCam-vWorld);float fres=pow(1.0-max(v.y,0.0),2.0);
-c=mix(c,uFog,fres*.26);
-float gl0=max(0.0,sin(p.x*.9+uTime*3.0)*sin(p.y*1.1-uTime*2.6));float gl2=gl0*gl0;float glit=gl2*gl2*gl2*gl2*gl2*gl2;
-c+=vec3(1.0,.95,.8)*glit*.16*uDay;
-vec3 nrm=normalize(vec3(sin(p.x*.11+uTime*1.6)*.10+sin(p.y*.23-uTime)*.05,1.0,cos(p.y*.09-uTime*1.3)*.10));
-vec3 hv=normalize(normalize(uCam-vWorld)+uSun);
-float sp=max(dot(nrm,hv),0.0);float sp2=sp*sp;float sp8=sp2*sp2*sp2*sp2;float sp64=sp8*sp8*sp8*sp8*sp8*sp8*sp8*sp8;
-c+=mix(vec3(1.0,.92,.72),vec3(1.0,.62,.34),uWarm)*sp64*sp8*1.15*clamp(uDay,0.0,1.0);
-c+=vec3(.10,.16,.20)*sp8*sp8*sp2*uDay;
+c=mix(c,uFog,fres*.13); // ciel réfléchi à rasant, sans délaver
+vec3 nrm=normalize(vec3(sin(p.x*.018408+uTime*.7)*.045+sin(p.y*.024544-uTime*.5)*.03,1.0,
+ cos(p.y*.012272-uTime*.6)*.045));
+vec3 hv=normalize(v+uSun);
+float sp=max(dot(nrm,hv),0.0);float sp2=sp*sp;float sp8=sp2*sp2*sp2*sp2;
+float sp64=sp8*sp8*sp8*sp8*sp8*sp8*sp8*sp8;
+c+=mix(vec3(1.0,.92,.72),vec3(1.0,.62,.34),uWarm)*sp64*sp8*.38*clamp(uDay,0.0,1.0);
 float f=smoothstep(uFogR.x,uFogR.y,vDist);c=mix(c,uFog,f);
-gl_FragColor=vec4(c,.985);}`);
+gl_FragColor=vec4(c,1.0);}`); // opaque : aucune plaque de tuile par transparence
 const progCloud=program(
 `attribute vec3 aPos;attribute vec2 aCorner;attribute float aScale;
 uniform mat4 uVP;uniform vec3 uRight;uniform vec3 uUp;varying vec2 vUv;varying float vDist;
@@ -535,8 +545,8 @@ function tileScore(t){ // priorité recalculée à chaque pompage : devant et de
  const px=P.x+hx*Math.min(P.spd,70)*6,pz=P.z+hz*Math.min(P.spd,70)*6; // point prédit ~6 s
  const dx=t.cx-px,dz=t.cz-pz,d=Math.hypot(dx,dz);
  const ahead=d>1?(dx*hx+dz*hz)/d:0;
- const base={14:0,16:4000,15:8000,12:12000}[t.z]||9000; // sol+physique, netteté, intermédiaire, horizon
- return base+Math.min(d,3200)-ahead*700;
+ const base={14:0,17:1800,16:3000,15:5500,12:10000,11:13000}[t.z]||9000; // sol, netteté devant, intermédiaire, horizon en dernier
+ return base+Math.min(d,3200)-ahead*2400; // devant l'avion d'abord, derrière en dernier
 }
 function pumpQueue(){
  if(loadQueue.length>1)loadQueue.sort((a,b)=>tileScore(a)-tileScore(b));
@@ -545,11 +555,12 @@ function pumpQueue(){
 const buildQueue=[]; // géométrie + upload GPU : budgétés par frame, jamais en rafale
 function processBuildQueue(budgetMs){
  const t0=performance.now();let done=0;
+ if(buildQueue.length>1)buildQueue.sort((a,b)=>tileScore(a.t)-tileScore(b.t)); // construire devant d'abord
  while(buildQueue.length&&done<4&&performance.now()-t0<budgetMs){
   const job=buildQueue.shift();if(job.t.state!=="building")continue;
   try{buildTileGeometry(job.t,job.elevImg);
    if(job.img)job.t.tex=makeTex(job.img);
-   job.t.state="ready";job.t.fade=0;tilesReady++;drawListDirty=true;
+   job.t.state="ready";job.t.fade=0;if(wantSet.has(job.t.k))tilesReady++;drawListDirty=true;
   }catch(e){job.t.state="error";}
   if(job.img&&job.img.close)job.img.close();
   done++;}
@@ -592,7 +603,7 @@ async function loadTile(t){
  try{
   const ez=Math.min(t.z,14),esh=t.z-ez;
   const [elevImg,img]=await Promise.allSettled([loadElev(ez,t.x>>esh,t.y>>esh),
-   loadImageTry(imageryCandidates(t.z,t.x,t.y),true)]);
+   loadImageTry(imageryCandidates(t.z,t.x,t.y),false)]); // blanc IGN géré en shader, zéro getImageData par tuile
   if(elevImg.status==="fulfilled")tileStats.elevOk++;else tileStats.elevFail++;
   if(img.status==="fulfilled"){tileStats.imgOk++;tileStats.byZoom[t.z]=(tileStats.byZoom[t.z]||0)+1;}else tileStats.imgFail++;
   t.state="building"; // construction différée dans le budget frame
@@ -606,14 +617,14 @@ function elevPixels(t,elevImg){
  const ez=Math.min(t.z,14),esh=t.z-ez,k=ez+"/"+(t.x>>esh)+"/"+(t.y>>esh);
  if(elevPxCache.has(k)){const v=elevPxCache.get(k);elevPxCache.delete(k);elevPxCache.set(k,v);return v;}
  let v=null;
- if(elevImg){const c=document.createElement("canvas");c.width=elevImg.width;c.height=elevImg.height;
+ if(elevImg){const c=document.createElement("canvas");c.width=elevImg.width;c.height=elevImg.height; // terrarium : jamais de rééchantillonnage (encodage RGB corrompu)
   const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(elevImg,0,0);
   try{v={px:g.getImageData(0,0,c.width,c.height).data,pw:c.width,ph:c.height};}catch(e){v=null;}}
  if(elevPxCache.size>26)elevPxCache.delete(elevPxCache.keys().next().value);
  elevPxCache.set(k,v);return v;
 }
 function buildTileGeometry(t,elevImg){
- const seg=t.z>=16?8:t.z===15?10:t.z===14?24:12;t.seg=seg;
+ const seg=t.z>=17?10:t.z===16?12:t.z===15?12:t.z===14?24:t.z===12?16:16;t.seg=seg;
  const n=seg+1,pos=new Float32Array(n*n*3),nor=new Float32Array(n*n*3),uv=new Float32Array(n*n*2);
  const heights=new Float32Array(n*n);
  const ep=elevPixels(t,elevImg);
@@ -631,7 +642,7 @@ function buildTileGeometry(t,elevImg){
   if(!isFinite(h))h=0;h=clamp(h,-14,3200);h=flattenH(x,z,h);if(h<-0.5)h=Math.max(h,-2.5);
   heights[j*n+i]=h;
   const o=(j*n+i)*3;pos[o]=x;
-  pos[o+1]=(h<0.8?-7:h)-(16-t.z)*0.35; // fond marin enfoncé + LOD étagés doux (coutures réduites)
+  pos[o+1]=(h<0.8?-7:h)-Math.pow(Math.max(0,17-t.z),2)*0.55; // parent grossier enfoncé : jamais devant le détail fin
   pos[o+2]=z;
   const o2=(j*n+i)*2;uv[o2]=u;uv[o2+1]=v;
  }
@@ -649,37 +660,42 @@ function buildTileGeometry(t,elevImg){
  t.bufPos=makeBuf(pos);t.bufNor=makeBuf(nor);t.bufUv=makeBuf(uv);
  t.bufIdx=makeBuf(idx,gl.ELEMENT_ARRAY_BUFFER);t.count=idx.length;t.verts=n*n;
 }
-let tileCenterKey="", drawListDirty=true;
+let tileCenterKey="", drawListDirty=true, wantSet=new Set();
 function updateTiles(cx,cz,force){
  const [lat,lon]=xz2ll(cx,cz);
  const hd=P.hdg*D2R,hx=Math.sin(hd),hz=-Math.cos(hd);
  const lead=mode==="flight"?Math.min(P.spd,70)*7:0; // préchargement devant l'avion
  const [plat,plon]=xz2ll(cx+hx*lead,cz+hz*lead);
  const altBand=P.y>1150?1:0;
- const c16=tileOf(plat,plon,16),c15=tileOf(plat,plon,15),c14=tileOf(lat,lon,14),c12=tileOf(lat,lon,12);
- const key=c16+"/"+c15+"/"+c14+"/"+c12+"/"+quality+"/"+altBand;
+ const c17=tileOf(plat,plon,17),c16=tileOf(plat,plon,16),c15=tileOf(plat,plon,15),c14=tileOf(lat,lon,14),c12=tileOf(lat,lon,12),c11=tileOf(lat,lon,11);
+ const key=c17+"/"+c16+"/"+c15+"/"+c14+"/"+c12+"/"+c11+"/"+quality+"/"+altBand;
  if(key===tileCenterKey&&!force)return;tileCenterKey=key;
  const want=new Set();
  const ring=(z,c,R,hole)=>{for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
    if(hole&&Math.abs(dx)<=hole&&Math.abs(dy)<=hole)continue;
    want.add(z+"/"+(c[0]+dx)+"/"+(c[1]+dy));requestTile(z,c[0]+dx,c[1]+dy);}};
  ring(14,c14,quality>=2?1:2,0);                    // sol + physique d'abord
- if(!altBand)ring(16,c16,quality>=2?1:2,0); // netteté sous/devant (inutile en haute altitude)
- ring(15,c15,quality>=3?1:2,quality>=3?0:1);
- ring(12,c12,quality>=3?1:2,0);                    // horizon lointain
+ if(!altBand){if(quality<3)ring(17,c17,1,0); // qualité minimale : z16 devant suffit, on protège les FPS                    // netteté max sous/devant (IGN z17 prouvé servi, ~19 Ko/tuile)
+  ring(16,c16,quality>=2?1:2,0);
+  const sx=Math.abs(hx)>Math.abs(hz)?Math.sign(hx):0,sy=Math.abs(hz)>=Math.abs(hx)?-Math.sign(hz):0;
+  for(let o=-1;o<=1;o++)want.add("16/"+(c16[0]+sx*2+(sy?o:0))+"/"+(c16[1]+sy*2+(sx?o:0))),
+   requestTile(16,c16[0]+sx*2+(sy?o:0),c16[1]+sy*2+(sx?o:0));} // rangée z16 devant
+ ring(15,c15,2,quality>=3?1:0);                    // terre en face : anneau plein en qualité réduite
+ ring(12,c12,quality>=2?1:2,0);                    // horizon proche
+ ring(11,c11,1,0);                                 // horizon lointain : plus de bordure du monde avant la brume
  for(let i=loadQueue.length-1;i>=0;i--){const t=loadQueue[i];
   if(!want.has(t.k)){loadQueue.splice(i,1);tiles.delete(t.k);}}
  for(let i=buildQueue.length-1;i>=0;i--){const t=buildQueue[i].t;
   if(!want.has(t.k)&&t.state==="building"){buildQueue.splice(i,1);tiles.delete(t.k);}}
  if(typeof updateCredits==="function")updateCredits(lat,lon);
- tilesWanted=want.size;
+ tilesWanted=want.size;wantSet=want;
  for(const [k,t] of tiles)if(t.state==="error")tiles.delete(k);
- const keepR={12:17000,14:5200,15:2500,16:1450};
+ const keepR={11:34000,12:17000,14:5200,15:2500,16:1450,17:900};
  for(const [k,t] of tiles){if(!want.has(k)&&t.state==="ready"){
    if(Math.hypot(t.cx-cx,t.cz-cz)<(keepR[t.z]||3000))continue; // hystérésis anti-churn
    if(t.bufPos){gl.deleteBuffer(t.bufPos);gl.deleteBuffer(t.bufNor);gl.deleteBuffer(t.bufUv);gl.deleteBuffer(t.bufIdx);}
    if(t.tex)gl.deleteTexture(t.tex);tiles.delete(k);drawListDirty=true;}}
- tilesReady=[...tiles.values()].filter(t=>t.state==="ready").length;
+ tilesReady=[...want].filter(k=>{const t=tiles.get(k);return t&&t.state==="ready";}).length; // jamais 64/46
  pumpQueue();updateLoadbar();
 }
 function updateLoadbar(){const f=tilesWanted?clamp(tilesReady/tilesWanted,0,1):0;
@@ -786,7 +802,7 @@ function buildClouds(cx,cz){
 }
 
 /* ---------- avion C172 détaillé (avant = -Z, aile haute) ---------- */
-const WHITE=[0.97,0.98,0.99],BLUE=[0.04,0.26,0.60],GOLD=[0.98,0.72,0.10],DARK=[0.07,0.09,0.12],
+const WHITE=[0.91,0.93,0.95],BLUE=[0.04,0.26,0.60],GOLD=[0.98,0.72,0.10],DARK=[0.07,0.09,0.12],
  GLASS=[0.07,0.16,0.26],GREY=[0.42,0.46,0.50],LGREY=[0.82,0.85,0.88];
 const FUSE=[ // z, demi-largeur, demi-hauteur, centre y
  {z:-4.05,w:.10,h:.22,y:-.02},{z:-3.85,w:.42,h:.46,y:-.02},{z:-3.35,w:.58,h:.60,y:0},
@@ -1071,7 +1087,7 @@ function parseBuildings(buf,z,tx,ty,cx,cz,out){
      if(cmd===1){if(ring&&ring.length>3)rings.push(ring);ring=[[gx,gy]];}
      else if(ring)ring.push([gx,gy]);}}
    if(ring&&ring.length>3)rings.push(ring);
-   const h=clamp(Number(props.render_height)||9,3.5,95);
+   const h=clamp(Number(props.render_height)||7,3.5,55); // hauteur réelle, plafond crédible
    for(const r of rings){
     if(r.length<4||r.length>42)continue;
     const pts=r.map(([px,py])=>{
@@ -1082,8 +1098,8 @@ function parseBuildings(buf,z,tx,ty,cx,cz,out){
     const dist=Math.hypot(mx-cx,mz-cz);if(dist>3400)continue;
     let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
      area+=a[0]*b[1]-b[0]*a[1];}
-    if(Math.abs(area)/2<28)continue;
-    out.push({pts,mx,mz,dist,h,colour:props.colour||null});
+    const areaM2=Math.abs(area)/2;if(areaM2<28||areaM2>5200)continue; // pas de dalle-bloc géante
+    out.push({pts,mx,mz,dist,h:areaM2>1800?Math.min(h,18):h,colour:props.colour||null});
    }
   }}}
 async function updateOsmBuildings(cx,cz){
@@ -1105,9 +1121,9 @@ async function updateOsmBuildings(cx,cz){
    parseBuildings(new Uint8Array(b.buf),14,b.x,b.y,cx,cz,cand);
    await sleepMs(0);} // parse par tuile sans bloquer le rendu
   cand.sort((a,b)=>a.dist-b.dist);
-  const cap=quality>=3?220:quality>=2?380:520,g=new GeoBuilder();
+  const cap=quality>=3?170:quality>=2?300:520,g=new GeoBuilder();
   const walls=[[0.94,0.90,0.82],[0.96,0.92,0.84],[0.91,0.85,0.75],[0.97,0.94,0.88],[0.89,0.82,0.72],[0.93,0.87,0.78]];
-  const roofs=[[0.70,0.35,0.21],[0.76,0.41,0.25],[0.60,0.31,0.19],[0.46,0.48,0.52],[0.66,0.38,0.24]];
+  const roofs=[[0.62,0.38,0.28],[0.68,0.44,0.32],[0.55,0.36,0.27],[0.48,0.50,0.54],[0.60,0.42,0.31]]; // tuiles sobres
   let placed=0;
   for(const b of cand){
    if(placed>=cap)break;
@@ -1119,7 +1135,9 @@ async function updateOsmBuildings(cx,cz){
     const c=parseInt(b.colour.slice(1),16);
     wall=[((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255];}
    const roof=roofs[Math.abs(Math.round(b.mx*3-b.mz*11))%roofs.length];
-   const y0=gh-1.2,y1=gh+b.h*1.35,pts=b.pts;
+   const pts=b.pts;let ghMin=gh; // ancrage : base au point le plus bas du contour, jamais flottant en pente
+   for(let i=0;i<pts.length;i+=Math.max(1,pts.length>>3))ghMin=Math.min(ghMin,groundHeight(pts[i][0],pts[i][1]));
+   const y0=ghMin-1.5,y1=gh+b.h;
    for(let i=0;i<pts.length;i++){const a=pts[i],c=pts[(i+1)%pts.length];
     if(Math.hypot(c[0]-a[0],c[1]-a[1])<0.6)continue;
     g.quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]],wall,0.12);}
@@ -1155,12 +1173,12 @@ function buildDecor(cx,cz){
    const h=groundHeight(x,z);if(h<3||h>150)continue;
    if(groundHeight(x+90,z)<1||groundHeight(x-90,z)<1||groundHeight(x,z+90)<1||groundHeight(x,z-90)<1)continue;
    if(Math.abs(x-RWY_X)<700&&Math.abs(z-RWY_Z)<1000)continue;
-   const w=11+rnd()*20,d=11+rnd()*20,hh=7+rnd()*rnd()*26,ry=rnd()*Math.PI;
+   const w=8+rnd()*11,d=8+rnd()*11,hh=6+rnd()*rnd()*13,ry=rnd()*Math.PI; // repli procédural à échelle humaine
    g.box(x,h+hh/2-1,z,w,hh,d,walls[(rnd()*walls.length)|0],ry);
    g.box(x,h+hh-0.6,z,w+1.2,1.6,d+1.2,roofs[(rnd()*roofs.length)|0],ry);
    placed++;}}
  // pins parasols sur les collines
- let trees=0;const treeCap=quality>=3?180:quality>=2?320:520;
+ let trees=0;let treeCap=quality>=3?140:quality>=2?240:520;
  for(let i=0;i<2600&&trees<treeCap;i++){
   const x=cx+(rnd()-0.5)*17000,z=cz+(rnd()-0.5)*17000,h=groundHeight(x,z);
   if(h<9||h>650)continue;
@@ -1178,7 +1196,7 @@ function resetFlight(s){
  const [x,z]=ll2xz(s.lat,s.lon);
  P.x=x;P.z=z;P.y=s.alt;P.hdg=s.hdg;P.pitch=0;P.roll=0;P.spd=s.spd;P.thr=s.thr;
  P.vs=0;P.ground=!!s.ground;P.crashed=false;flightTime=0;
- camSmooth=null;updateTiles(P.x,P.z,true);buildClouds(P.x,P.z);
+ camSmooth=null;orbitReset(true);updateTiles(P.x,P.z,true);buildClouds(P.x,P.z);
  decorTries=0;decorCenter=[1e9,1e9];
  showMsg(s.ground?"Plein gaz, puis tire le manche à 55 nœuds ✈":"Bon vol sur la Côte d'Azur ✈",4200);
  updateMap(true);
@@ -1276,7 +1294,7 @@ function mapTile(z,x,y){
  if(mapCache.has(k))return mapCache.get(k);
  if(mapCache.size>90){const first=mapCache.keys().next().value;mapCache.delete(first);}
  mapCache.set(k,null);
- loadImageTry(imageryCandidates(z,x,y),true).then(img=>mapCache.set(k,img)).catch(()=>mapCache.set(k,false));
+ loadImageTry(imageryCandidates(z,x,y),true).then(img=>mapCache.set(k,img)) // minimap : blanc IGN rejeté (peu de tuiles).catch(()=>mapCache.set(k,false));
  return null;
 }
 function drawMap(cv,lat,lon,z,hdg,marker){
@@ -1288,9 +1306,11 @@ function drawMap(cv,lat,lon,z,hdg,marker){
  const tx0=Math.floor((px-430)/256),tx1=Math.floor((px+430)/256);
  const ty0=Math.floor((py-430)/256),ty1=Math.floor((py+430)/256);
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
-  const img=mapTile(z,tx,ty);
-  if(img)g.drawImage(img,tx*256-px,-(0)+(ty*256-py),256,256);
-  else{g.fillStyle="#cfe0d8";g.fillRect(tx*256-px,ty*256-py,256,256);}}
+  const img=mapTile(z,tx,ty),dx=Math.floor(tx*256-px),dy=Math.floor(ty*256-py);
+  if(img)g.drawImage(img,dx,dy,257,257); // +1 px : zéro ligne blanche de jointure
+  else{const par=mapCache.get((z-1)+"/"+(tx>>1)+"/"+(ty>>1));
+   if(par)g.drawImage(par,(tx&1)*128,(ty&1)*128,128,128,dx,dy,257,257); // parent en attendant
+   else{g.fillStyle="#163352";g.fillRect(dx,dy,257,257);}}}
  g.restore();
  if(marker){ // marqueur avion
   g.save();g.translate(W/2,H/2);if(!headingUp)g.rotate(hdg*D2R);
@@ -1378,7 +1398,7 @@ $("bResume").onclick=()=>{paused=false;$("pause").classList.add("hidden");};
 $("bPause").onclick=()=>{if(mode!=="flight")return;paused=!paused;
  $("pause").classList.toggle("hidden",!paused);setEngine(0);};
 $("bCam").onclick=cycleCam;$("pCam").onclick=cycleCam;
-function cycleCam(){camMode=(camMode+1)%3;$("pCamName").textContent=CAMS[camMode];
+function cycleCam(){camMode=(camMode+1)%3;orbitReset(true);camSmooth=null;$("pCamName").textContent=CAMS[camMode];
  showMsg("Caméra : "+CAMS[camMode],1600);}
 $("bSnd").onclick=toggleSound;$("pSnd").onclick=toggleSound;
 function toggleSound(){soundOn=!soundOn;$("bSnd").style.opacity=soundOn?"1":"0.45";
@@ -1503,7 +1523,7 @@ addEventListener("keydown",e=>{
  if(e.code==="KeyR"&&!P.crashed)resetFlight(selStart);});
 addEventListener("keyup",e=>keys[e.code]=false);
 addEventListener("pointerdown",()=>{if(document.activeElement&&document.activeElement.tagName!=="INPUT")document.activeElement.blur&&document.activeElement.blur();});
-let stickActive=false,lastPoll=performance.now();
+let stickActive=false,stickPtrId=null,lastPoll=performance.now();
 function ramp(cur,target,dt,rate){const d=target-cur,m=rate*dt;
  return cur+clamp(d,-m,m);}
 function pollKeys(){
@@ -1525,9 +1545,10 @@ function pollKeys(){
  input.thrDn=!!(keys.ControlLeft||keys.ControlRight||keys.Minus||keys.NumpadSubtract||keys.PageDown);
  input.brake=!!(keys.Space||keys.KeyB);
 }
-$("stick").addEventListener("pointerdown",()=>stickActive=true);
-addEventListener("pointerup",()=>stickActive=false);
-addEventListener("pointercancel",()=>stickActive=false);
+$("stick").addEventListener("pointerdown",e=>{stickActive=true;stickPtrId=e.pointerId;});
+const stickEnd=e=>{if(e.pointerId===stickPtrId){stickActive=false;stickPtrId=null;}};
+addEventListener("pointerup",stickEnd);
+addEventListener("pointercancel",stickEnd);
 
 /* ---------- HUD ---------- */
 (()=>{const strip=$("compassStrip");const names={0:"N",45:"NE",90:"E",135:"SE",180:"S",225:"SO",270:"O",315:"NO"};
@@ -1567,7 +1588,7 @@ function updateHUD(now){
  if(now>msgUntil)$("msg").classList.add("hidden");
 }
 
-/* ---------- Zoom caméra (v15 : absent en v14) ---------- */
+/* ---------- Zoom + orbite caméra (zoom v15, orbite tactile v16) ---------- */
 let camDist=15.5,camDistTarget=15.5,fovDeg=58,fovTarget=58;
 function zoomBy(factor){ // factor>1 = zoomer (rapprocher / resserrer le FOV cockpit)
  if(camMode===1)fovTarget=clamp(fovTarget/factor,38,68);
@@ -1577,24 +1598,97 @@ $("bZoomOut").onclick=()=>zoomBy(1/1.3);
 addEventListener("wheel",e=>{if(mode!=="flight")return;e.preventDefault();
  zoomBy(Math.exp(-e.deltaY*0.0013));},{passive:false});
 addEventListener("gesturestart",e=>e.preventDefault()); // Safari : pas de zoom page
+/* Orbite v16 : glisser sur le canvas (zone libre : manche, gaz, boutons,
+   minimap et panneau sont des éléments DOM au-dessus, leurs touches
+   n'arrivent jamais ici). Azimut libre 360° autour de l'avion, élévation
+   bornée -4°..78° (jamais sous le sol, jamais de flip), lissage +
+   inertie légère, retour doux derrière après 2,5 s sans toucher.
+   Double-tap décentré = recentrer + zoom par défaut ; double-tap
+   derrière = bascule zoom proche/large (v15). Cockpit/aile : pas
+   d'orbite, pinch zoom du regard conservé. Aucune allocation par frame :
+   quelques scalaires, mis à jour dans cameraFor. */
+const ORB_EL_MIN=-4,ORB_EL_MAX=78,ORB_RETURN_MS=2500;
+let orbAz=0,orbAzT=0,orbEl=null,orbElT=null;      // degrés, 0 = derrière
+let orbVelAz=0,orbVelEl=0,orbLastTouchAt=0,orbDragging=false,orbReturning=false;
+const orbDefaultEl=()=>Math.atan2(2.0+camDistTarget*0.17,camDistTarget)*R2D;
+const orbNorm=a=>((a+180)%360+360)%360-180;
+function orbDeviated(){return camMode===0&&(Math.abs(orbNorm(orbAzT))>12||
+ (orbElT!==null&&Math.abs(orbElT-orbDefaultEl())>10));}
+function orbitReset(instant){orbAzT=Math.round(orbAzT/360)*360;orbElT=orbDefaultEl();
+ orbVelAz=0;orbVelEl=0;orbReturning=false;
+ if(instant){orbAz=orbAzT;orbEl=orbElT;}orbSyncBtn();}
+let orbBtnShown=false;
+function orbSyncBtn(){const show=mode==="flight"&&orbDeviated();
+ if(show!==orbBtnShown){orbBtnShown=show;$("bRecenter").classList.toggle("hidden",!show);}}
+$("bRecenter").onclick=()=>{camDistTarget=15.5;orbitReset(true);camSmooth=null;}; // zoom défaut AVANT élévation par défaut
+function orbDrag(dx,dy,dtMs){ // doigt/souris : droite = caméra vers le flanc droit, haut = au-dessus
+ if(camMode!==0||mode!=="flight")return;
+ if(orbElT===null){orbElT=orbDefaultEl();orbEl=orbElT;}
+ const dAz=dx*0.34,dEl=-dy*0.26;
+ orbAzT+=dAz;orbElT=clamp(orbElT+dEl,ORB_EL_MIN,ORB_EL_MAX);
+ if(dtMs>0){const k=0.45; // vitesse pour l'inertie, bornée
+  orbVelAz=clamp(orbVelAz*(1-k)+(dAz/dtMs*1000)*k,-120,120);
+  orbVelEl=clamp(orbVelEl*(1-k)+(dEl/dtMs*1000)*k,-110,110);}
+ orbReturning=false;orbLastTouchAt=performance.now();orbSyncBtn();}
+function orbUpdate(dt){ // appelé par cameraFor (poursuite uniquement)
+ if(orbElT===null){orbElT=orbDefaultEl();orbEl=orbElT;}
+ const now=performance.now();
+ if(!orbDragging&&mode==="flight"){
+  if(Math.abs(orbVelAz)>2||Math.abs(orbVelEl)>2){ // inertie légère, intégrée exactement
+   const dec=Math.exp(-dt*3.2),travel=(1-dec)/3.2; // même à bas FPS, pas de saut
+   orbAzT+=orbVelAz*travel;orbElT=clamp(orbElT+orbVelEl*travel,ORB_EL_MIN,ORB_EL_MAX);
+   orbVelAz*=dec;orbVelEl*=dec;}
+  else if(now-orbLastTouchAt>ORB_RETURN_MS&&(orbReturning||orbDeviated())){ // jusqu'au bout, pas seulement hors seuil
+   orbReturning=true; // retour doux : cible ramenée derrière, ~2 s
+   const goal=Math.round(orbAzT/360)*360,k=1-Math.exp(-dt*1.35);
+   orbAzT=lerp(orbAzT,goal,k);orbElT=lerp(orbElT,orbDefaultEl(),k);
+   if(Math.abs(orbNorm(orbAzT))<0.4&&Math.abs(orbElT-orbDefaultEl())<0.4){
+    orbAzT=goal;orbElT=orbDefaultEl();orbReturning=false;orbSyncBtn();}}}
+ const k=1-Math.exp(-dt*11); // lissage du geste, sans retard mou
+ orbAz=lerp(orbAz,orbAzT,k);orbEl=lerp(orbEl,orbElT,k);
+ if(orbBtnShown)orbSyncBtn();}
 const pinchPtrs=new Map();let pinchDist0=0,pinchTarget0=15.5,lastTapAt=0,lastTapX=0,lastTapY=0;
+let orbMidX=0,orbMidY=0,orbMoveAt=0,orbLastTouchEnd=-1e9;
 canvas.addEventListener("pointerdown",e=>{
+ if(e.pointerType==="mouse"&&(e.button!==0||e.timeStamp-orbLastTouchEnd<800))return; // souris de compatibilité post-tactile ignorée
+ e.preventDefault();
+ try{canvas.setPointerCapture(e.pointerId);}catch(_){}
  pinchPtrs.set(e.pointerId,[e.clientX,e.clientY]);
+ orbVelAz=0;orbVelEl=0;orbMoveAt=e.timeStamp;
  if(pinchPtrs.size===2){const v=[...pinchPtrs.values()];
   pinchDist0=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1;
-  pinchTarget0=camMode===1?fovTarget:camDistTarget;}
- else if(mode==="flight"){const now=performance.now();
-  if(now-lastTapAt<340&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<60){
-   camDistTarget=camDistTarget>20?15.5:30;lastTapAt=0;} // double-tap : bascule proche/large
-  else{lastTapAt=now;lastTapX=e.clientX;lastTapY=e.clientY;}}});
+  pinchTarget0=camMode===1?fovTarget:camDistTarget;
+  orbMidX=(v[0][0]+v[1][0])/2;orbMidY=(v[0][1]+v[1][1])/2;}
+ else if(pinchPtrs.size===1){orbMidX=e.clientX;orbMidY=e.clientY;
+  if(mode==="flight"){const now=e.timeStamp;
+   if(now-lastTapAt<340&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<60){
+    if(orbDeviated()){camDistTarget=15.5;orbitReset(true);camSmooth=null;} // recentrer + zoom défaut
+    else camDistTarget=camDistTarget>20?15.5:30; // double-tap v15 : proche/large
+    lastTapAt=0;}
+   else{lastTapAt=now;lastTapX=e.clientX;lastTapY=e.clientY;}}}
+ orbDragging=pinchPtrs.size>0;orbLastTouchAt=performance.now();});
 canvas.addEventListener("pointermove",e=>{
  if(!pinchPtrs.has(e.pointerId))return;
+ e.preventDefault();
  pinchPtrs.set(e.pointerId,[e.clientX,e.clientY]);
- if(pinchPtrs.size===2&&mode==="flight"){const v=[...pinchPtrs.values()];
+ if(mode!=="flight")return;
+ const dtMs=Math.max(1,e.timeStamp-orbMoveAt);orbMoveAt=e.timeStamp; // horodatage événement : vrai même si frame lente
+ if(pinchPtrs.size===2){const v=[...pinchPtrs.values()];
   const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1,ratio=d/pinchDist0;
   if(camMode===1)fovTarget=clamp(pinchTarget0/ratio,38,68);
-  else camDistTarget=clamp(pinchTarget0/ratio,8,46);}});
-const pinchEnd=e=>pinchPtrs.delete(e.pointerId);
+  else camDistTarget=clamp(pinchTarget0/ratio,8,46);
+  const mx=(v[0][0]+v[1][0])/2,my=(v[0][1]+v[1][1])/2; // orbite au milieu des 2 doigts
+  orbDrag(mx-orbMidX,my-orbMidY,dtMs);orbMidX=mx;orbMidY=my;}
+ else if(pinchPtrs.size===1){orbDrag(e.clientX-orbMidX,e.clientY-orbMidY,dtMs);
+  orbMidX=e.clientX;orbMidY=e.clientY;}});
+const pinchEnd=e=>{if(!pinchPtrs.delete(e.pointerId))return;
+ e.preventDefault();
+ if(e.pointerType!=="mouse")orbLastTouchEnd=e.timeStamp;
+ orbLastTouchAt=performance.now();
+ if(e.timeStamp-orbMoveAt>140){orbVelAz=0;orbVelEl=0;} // doigt arrêté avant de lâcher : pas d'inertie
+ if(pinchPtrs.size===1){const v=[...pinchPtrs.values()][0]; // pas de saut 2->1 doigt
+  orbMidX=v[0];orbMidY=v[1];orbVelAz=0;orbVelEl=0;}
+ orbDragging=pinchPtrs.size>0;};
 canvas.addEventListener("pointerup",pinchEnd);
 canvas.addEventListener("pointercancel",pinchEnd);
 
@@ -1622,19 +1716,36 @@ function cameraFor(dt){
   const eye=[P.x+rx*5.6,P.y+1.9,P.z+rz*5.6];
   return{eye,at:[P.x+fx*40,P.y,P.z+fz*40],up:[0,1,0]};
  }
- // poursuite zoomable : distance lissée, pas de pompage quand le rendu rame
+ // poursuite zoomable + orbite v16 : azimut/élévation autour de l'avion,
+ // azimut 0 + élévation par défaut = poursuite v15 exacte
  camDist=lerp(camDist,camDistTarget,1-Math.exp(-dt*7));
- const dist=camDist,height=2.0+dist*0.17;
+ orbUpdate(dt);
+ const dist=camDist,az=orbAz*D2R,el=orbEl*D2R;
  const rx=Math.cos(hd),rz=Math.sin(hd);
- const target=[P.x-fx*dist+rx*dist*0.10,P.y+height-Math.sin(P.pitch)*dist*0.45,P.z-fz*dist+rz*dist*0.10];
+ const cosAz=Math.cos(az),sinAz=Math.sin(az);
+ const chase=Math.max(0,cosAz); // 1 derrière, 0 de côté/devant
+ const rad=Math.hypot(dist,2.0+dist*0.17); // rayon tel que derrière = poursuite v15 exacte
+ const horiz=rad*Math.cos(el);
+ // direction avion -> caméra : derrière tournée de az vers le flanc droit
+ const ox=(-fx*cosAz+rx*sinAz)*horiz,oz=(-fz*cosAz+rz*sinAz)*horiz;
+ // décalage latéral v15 (avion tiers bas), fondu quand on orbite
+ const px=(rx*cosAz+fx*sinAz)*dist*0.10*chase,pz=(rz*cosAz+fz*sinAz)*dist*0.10*chase;
+ const target=[P.x+ox+px,
+  P.y+rad*Math.sin(el)-Math.sin(P.pitch)*dist*0.45*chase,
+  P.z+oz+pz];
  if(!camSmooth)camSmooth=target.slice();
- const k=1-Math.exp(-dt*5.2);
+ const k=1-Math.exp(-dt*(orbDragging||orbReturning?16:5.2)); // suit le doigt sans retard
  for(let i=0;i<3;i++)camSmooth[i]=lerp(camSmooth[i],target[i],k);
  const gh=groundHeight(camSmooth[0],camSmooth[2])+2.0;
- if(camSmooth[1]<gh)camSmooth[1]=gh;
- const upTilt=P.roll*0.30; // horizon qui penche un peu avec l'avion : sensation de vol
- const up=[Math.sin(upTilt)*Math.cos(hd),Math.cos(upTilt),Math.sin(upTilt)*Math.sin(hd)];
- return{eye:camSmooth,at:[P.x+fx*Math.min(20,dist*1.15),P.y+1.1,P.z+fz*Math.min(20,dist*1.15)],up};
+ if(camSmooth[1]<gh)camSmooth[1]=gh; // jamais sous le sol
+ const upTilt=P.roll*0.30*chase; // horizon qui penche derrière, droit en orbite
+ // up sphérique : jamais parallèle au regard, même de dessus (él. 78°)
+ const offL=Math.hypot(ox,oz)||1,sinEl=Math.sin(el);
+ const up=[-(ox/offL)*sinEl+Math.sin(upTilt)*Math.cos(hd)*Math.cos(el),
+  Math.cos(el)*Math.cos(upTilt),
+  -(oz/offL)*sinEl+Math.sin(upTilt)*Math.sin(hd)*Math.cos(el)];
+ const lookF=Math.min(20,dist*1.15)*chase; // regard devant derrière, centré avion en orbite
+ return{eye:camSmooth,at:[P.x+fx*lookF,P.y+0.8+0.3*chase,P.z+fz*lookF],up};
 }
 let fpsEMA=60,frameCount=0,perfAt=0;
 function render(now,dt){
@@ -1675,13 +1786,13 @@ function render(now,dt){
    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){
     const c=tiles.get((t.z+1)+"/"+(t.x*2+dx)+"/"+(t.y*2+dy));
     if(!c||c.state!=="ready"||c.fade<1)return false;}return true;};
-  drawList=[...tiles.values()].filter(t=>t.state==="ready"&&t.bufPos)
-   .filter(t=>!(t.z<16&&childrenReady(t))).sort((a,b)=>a.z-b.z);}
+  drawList=[...tiles.values()].filter(t=>t.state==="ready"&&t.bufPos&&wantSet.has(t.k)) // cache hystérésis non dessiné : draw calls bornés
+   .filter(t=>!(t.z<17&&childrenReady(t))).sort((a,b)=>a.z-b.z);}
  drawnTiles=0;
  gl.enable(gl.POLYGON_OFFSET_FILL);
  for(const t of drawList){
   const dx=t.cx-cam.eye[0],dz=t.cz-cam.eye[2],d=Math.hypot(dx,dz);
-  const tileR={12:5200,14:1400,15:750,16:420}[t.z]||1000;
+  const tileR={11:11000,12:5200,14:1400,15:750,16:420,17:260}[t.z]||1000;
   if(d>tileR+2600&&(dx*fwd[0]+dz*fwd[1])/Math.max(d,1)<-0.30)continue; // derrière : sauté
   if(t.fade<1)t.fade=Math.min(1,t.fade+dt*1.8);
   gl.polygonOffset(-(t.z-11)*1.2,-(t.z-11)*2);
@@ -1705,6 +1816,7 @@ function render(now,dt){
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  gl.useProgram(progSea.p);setCommon(progSea,vp,mT(P.x,0.12,P.z));
  gl.uniform1f(progSea.u.uTime,now/1000);gl.uniform3fv(progSea.u.uCam,cam.eye);
+ if(progSea.u.uOrigin)gl.uniform3f(progSea.u.uOrigin,P.x,0,P.z);
  bindAttr(progSea,"aPos",seaGeo.pos,3);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,seaGeo.idx);
  gl.drawElements(gl.TRIANGLES,seaGeo.count,gl.UNSIGNED_SHORT,0);drawCalls++;
@@ -1715,8 +1827,8 @@ function render(now,dt){
  if(decorGeo)drawGeo(vp,mI(),decorGeo);
  // ombre portée au sol (ancre l'avion, s'estompe avec la hauteur)
  {const gh=Math.max(groundHeight(P.x,P.z),0),agl=P.y-gh;
-  if(agl<260&&mode==="flight"){
-   const sc=15+agl*0.10,alpha=clamp(0.85-agl/300,0.12,0.85);
+  if(agl<800&&mode==="flight"){
+   const sc=15+agl*0.10,alpha=clamp(0.85-agl/900,0.06,0.85);
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-4,-8);
    const m=mMul(mT(P.x+SUN[0]*agl*0.35,gh+0.35,P.z+SUN[2]*agl*0.35),
@@ -1744,7 +1856,7 @@ function render(now,dt){
   drawGeo(vp,propModel,propGeo);}
  else drawGeo(vp,propModel,propGeo);
  // nuages
- const cloudCount=Math.round(CLOUD_MAX*W.cloud/100*(quality>=3?0.4:quality>=2?0.65:1));
+ const cloudCount=Math.round(CLOUD_MAX*W.cloud/100*(quality>=3?0.3:quality>=2?0.5:1));
  if(cloudBuf&&cloudCount>0){
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   gl.useProgram(progCloud.p);
@@ -1766,6 +1878,7 @@ function render(now,dt){
 let lastT=performance.now(),physAcc=0,menuMapAt=0;
 function loop(now){
  requestAnimationFrame(loop);
+ const _t0=performance.now();
  const dtRaw=(now-lastT)/1000;lastT=now;
  let dt=Math.min(dtRaw,0.5); // temps réel même si le rendu rame
  if(dtRaw>0)fpsEMA=lerp(fpsEMA,1/Math.max(dtRaw,0.001),1-Math.exp(-dtRaw*1.6));
@@ -1782,29 +1895,35 @@ function loop(now){
  }
  if(mode==="menu")propAngle+=dt*72;
  // décor + nuages suivent l'avion
- if(Math.hypot(P.x-decorCenter[0],P.z-decorCenter[1])>6500&&now>decorRetryAt&&tilesReady>tilesWanted*0.5){
+ if(Math.hypot(P.x-decorCenter[0],P.z-decorCenter[1])>6500&&now>decorRetryAt&&tilesReady>tilesWanted*0.35){
   if(buildDecor(P.x,P.z)>40)decorCenter=[P.x,P.z];
   else decorRetryAt=now+4000;}
  if(Math.hypot(P.x-cloudCenter[0],P.z-cloudCenter[1])>9000)buildClouds(P.x,P.z);
- if(Math.hypot(P.x-osmCenter[0],P.z-osmCenter[1])>1600&&now>osmRetryAt&&tilesReady>tilesWanted*0.5)
+ if(Math.hypot(P.x-osmCenter[0],P.z-osmCenter[1])>1600&&now>osmRetryAt&&tilesReady>tilesWanted*0.35)
   updateOsmBuildings(P.x,P.z);
+ const _t1=performance.now();
  processBuildQueue(tilesReady<tilesWanted*0.55?9:(quality>=2?4:6)); // remplissage initial plus rapide, ensuite budgété
+ const _t2=performance.now();
  render(now,dt);
+ const _t3=performance.now(),_k=0.08;
+ PERF.upd=lerp(PERF.upd,_t1-_t0,_k);PERF.build=lerp(PERF.build,_t2-_t1,_k);
+ PERF.draw=lerp(PERF.draw,_t3-_t2,_k);PERF.buildMax=Math.max(PERF.buildMax*0.995,_t2-_t1);
  if(mode==="flight")updateHUD(now);
  // qualité adaptative : baisse vite dès que ça rame, remonte seulement après stabilité prouvée
  if(dtRaw>0&&dtRaw<2)frameEmaMs=lerp(frameEmaMs,dtRaw*1000,1-Math.exp(-dtRaw*2.2));
  if(now-adaptAt>700&&frameCount>20){adaptAt=now;
-  if(frameEmaMs>58&&dprIdx>0){dprIdx=Math.max(0,dprIdx-2);applyQuality();stableSince=0;}
-  else if(frameEmaMs>29&&dprIdx>0){dprIdx--;applyQuality();stableSince=0;}
-  else if(frameEmaMs<14.5&&dprIdx<DPR_LEVELS.length-1){
+  if(frameEmaMs>75&&dprIdx>0){dprIdx=Math.max(0,dprIdx-2);applyQuality();stableSince=0;}
+  else if(frameEmaMs>40&&dprIdx>0){dprIdx--;applyQuality();stableSince=0;} // cible ~30 fps, pas 60 : netteté gardée
+  else if(frameEmaMs<21&&dprIdx<DPR_LEVELS.length-1){
    if(!stableSince)stableSince=now;
    else if(now-stableSince>6000){dprIdx++;applyQuality();stableSince=0;}}
   else stableSince=0;}
  if(now-perfAt>600){perfAt=now;
   const tVerts=[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0);
-  const txt="v15 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
+  const txt="v16 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
    " · "+canvas.width+"×"+canvas.height;
-  $("perf").textContent=txt;$("pPerf").textContent=txt+" · DPR "+DPR+" · qualité "+(quality>=3?"minimale":quality>=2?"réduite":"pleine")+
+  $("perf").textContent=txt+" · upd "+Math.round(PERF.upd)+" build "+Math.round(PERF.build)+" draw "+Math.round(PERF.draw)+" ms";
+  $("pPerf").textContent=txt+" · GPU "+GPU_NAME+" · upd/build/draw "+Math.round(PERF.upd)+"/"+Math.round(PERF.build)+"/"+Math.round(PERF.draw)+" ms (build max "+Math.round(PERF.buildMax)+") · DPR "+DPR+" · qualité "+(quality>=3?"minimale":quality>=2?"réduite":"pleine")+
    " · frame "+Math.round(frameEmaMs)+" ms · file "+loadQueue.length+"+"+buildQueue.length+" · zoom "+Math.round(camDist)+" m"+
    " · source sol : "+(G.active?"Google (facturé, "+G.requests+" req.)":"Esri gratuit");}
 }
@@ -1816,7 +1935,7 @@ requestAnimationFrame(loop);
 
 /* ---------- Hook de test (?test=1) ---------- */
 if(new URLSearchParams(location.search).has("test")){
- window.__FF15__=window.__FF14__=window.__FF13__={
+ window.__FF16__=window.__FF15__=window.__FF14__=window.__FF13__={
   state:()=>({mode,paused,camMode,x:P.x,y:P.y,z:P.z,hdg:P.hdg,pitch:P.pitch,roll:P.roll,
    spd:P.spd,thr:P.thr,vs:P.vs,ground:P.ground,crashed:P.crashed,
    fps:fpsEMA,drawCalls,tilesReady,tilesWanted,quality,dpr:DPR,aniso:ANISO_MAX,
@@ -1825,7 +1944,12 @@ if(new URLSearchParams(location.search).has("test")){
      .reduce((a,t)=>(a[t.z]=(a[t.z]||0)+1,a),{})).map(([z,n])=>z+":"+n).join(" "),
    renderW:canvas.width,renderH:canvas.height,googleActive:G.active,googleRequests:G.requests,tileStats:{...tileStats},queue:loadQueue.length,buildQueue:buildQueue.length,
    camDist:Math.round(camDist*10)/10,camDistTarget,fov:Math.round(fovDeg*10)/10,drawnTiles,mapDraws,
-   frameEmaMs:Math.round(frameEmaMs),isTouch:IS_TOUCH,
+   camAz:Math.round(orbNorm(orbAz)*10)/10,camAzTarget:Math.round(orbNorm(orbAzT)*10)/10,
+   camEl:Math.round((orbEl||0)*10)/10,camElTarget:Math.round((orbElT||0)*10)/10,
+   orbVelAz:Math.round(orbVelAz),orbDragging,orbReturning,orbDeviated:orbDeviated(),
+   recenterVisible:orbBtnShown,camEye:CAM_EYE?CAM_EYE.map(v=>Math.round(v*10)/10):null,
+   frameEmaMs:Math.round(frameEmaMs),isTouch:IS_TOUCH,gpu:GPU_NAME,
+   perfMs:{upd:Math.round(PERF.upd*10)/10,build:Math.round(PERF.build*10)/10,draw:Math.round(PERF.draw*10)/10,buildMax:Math.round(PERF.buildMax)},
    terrainVerts:[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0),decorVerts:decorGeo?decorGeo.verts||0:0}),
   start:id=>{const s=STARTS.find(s=>s.id===id)||STARTS[1];selStart=s;buildStarts();startFlight();},
   setControls:(pitch,roll,thr,yaw)=>{input.pitch=pitch;input.roll=roll;input.yaw=yaw||0;kb.pitch=pitch;kb.roll=roll;kb.yaw=yaw||0;if(thr!==undefined)P.thr=thr;},
