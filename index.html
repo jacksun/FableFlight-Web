@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -12,7 +12,8 @@
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>FableFlight v49 — Côte d'Azur</title>
-<meta name="description" content="FableFlight v49 : simulateur de vol rapide dans le navigateur, terrain réel de la Côte d'Azur, carte satellite synchronisée.">
+<meta name="description" content="FableFlight v49: a fast flight simulator in the browser, with real Côte d'Azur terrain and a synced satellite map.">
+<script src="auth.js"></script>
 <style>
 :root{--panel:rgba(10,26,44,.80);--panel2:rgba(12,32,54,.92);--line:rgba(255,255,255,.16);--accent:#ffb703;--accent2:#2ec4b6;--txt:#f4f9ff;--mut:#b9d2e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -132,147 +133,147 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 <div id="menu">
   <div id="menuLeft">
     <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v49</div></div>
-    <p class="sub">Terrain réel de la Côte d'Azur, décollage de Cannes Mandelieu, carte satellite synchronisée. Un appui et tu voles.</p>
+    <p class="sub">Real Côte d'Azur terrain, takeoff from Cannes Mandelieu, and a synced satellite map. One tap and you fly.</p>
     <div id="starts"></div>
-    <button id="go">✈&nbsp; Voler</button>
+    <button id="go">✈&nbsp; Fly</button>
     <div id="loadbar"><div id="loadfill"></div></div>
     <div class="menuFoot">
-      Carte temps réel : même imagerie que le sol · Bouton Google Maps inclus · Sol 3D gratuit : orthophotos IGN (France), swisstopo, USGS, Esri World Imagery selon la zone · Relief : Mapterhorn / AWS Terrain Tiles · Bâtiments et végétation © IGN, BD TOPO (Licence Ouverte 2.0) · Routes et eau © OpenStreetMap contributors, OpenFreeMap<br>
-      <a href="classic.html?v=12">Moteur original v12 (WebGPU)</a> · par Sejuo-Kajio
+      Live map: the same imagery as the ground · Google Maps button included · Free 3D ground: IGN orthophotos (France), swisstopo, USGS, Esri World Imagery by region · Elevation: Mapterhorn / AWS Terrain Tiles · Buildings and vegetation © IGN, BD TOPO (Open Licence 2.0) · Roads and water © OpenStreetMap contributors, OpenFreeMap<br>
+      <a href="classic.html?v=12">Original v12 engine (WebGPU)</a> · by Sejuo-Kajio
     </div>
   </div>
   <div id="menuMap">
-    <h2>Carte satellite <span>— touche un point pour partir de là</span></h2>
+    <h2>Satellite map <span>— tap a point to start there</span></h2>
     <canvas id="menuCanvas" width="720" height="560" style="width:100%;height:min(292px,40vh);border-radius:12px;background:#dcebf5;display:block;cursor:pointer"></canvas>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--mut)">
       <span id="menuMapAttr">Orthophotos © IGN</span>
-      <button id="bGoogleMenu" style="background:rgba(255,255,255,.14);border-radius:8px;padding:5px 11px;font-size:12px;color:#fff">Ouvrir dans Google Maps ↗</button>
+      <button id="bGoogleMenu" style="background:rgba(255,255,255,.14);border-radius:8px;padding:5px 11px;font-size:12px;color:#fff">Open in Google Maps ↗</button>
     </div>
   </div>
 </div>
 
 <div id="hud" class="hidden">
   <div id="compass" class="card"><div id="compassStrip"></div><div class="needle"></div><div id="compassVal">170°</div></div>
-  <div id="gSpeed" class="gauge card"><div class="v" id="spd">0</div><div class="u">NŒUDS</div><div class="s" id="spdKmh">0 km/h</div></div>
-  <div id="gAlt" class="gauge card"><div class="v" id="alt">0</div><div class="u">PIEDS</div><div class="s" id="vario">0 ft/min</div></div>
+  <div id="gSpeed" class="gauge card"><div class="v" id="spd">0</div><div class="u">KNOTS</div><div class="s" id="spdKmh">0 km/h</div></div>
+  <div id="gAlt" class="gauge card"><div class="v" id="alt">0</div><div class="u">FEET</div><div class="s" id="vario">0 ft/min</div></div>
   <canvas id="horizon" width="220" height="220" style="width:78px;height:78px"></canvas>
   <div id="msg" class="hidden"></div>
   <div id="perf" class="card">v49</div>
-  <div id="credits">Carte : Google Maps · Imagerie sol : IGN · Relief : Mapterhorn / AWS · Bâtiments/végétation © IGN BD TOPO (Licence Ouverte 2.0) · © OpenStreetMap, OpenFreeMap</div>
+  <div id="credits">Map: Google Maps · Ground imagery: IGN · Elevation: Mapterhorn / AWS · Buildings/vegetation © IGN BD TOPO (Open Licence 2.0) · © OpenStreetMap, OpenFreeMap</div>
 </div>
 
 <div id="touch" class="hidden">
   <div id="stick"><div class="ring"></div><div id="knob"></div></div>
-  <div id="stickLbl">Manche — tangage / roulis</div>
+  <div id="stickLbl">Stick — pitch / roll</div>
   <div id="thr"><div id="thrFill"></div><div id="thrTicks"></div><div id="thrKnob">0%</div></div>
-  <div id="thrLbl">Gaz</div>
+  <div id="thrLbl">Throttle</div>
   <div id="btns">
-    <button id="bPanel" title="Panneau Vol / Météo (Tab)" aria-label="Panneau"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h13M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18.5" cy="17" r="2"/></svg></button>
-    <button id="bCam" title="Caméra (C)" aria-label="Caméra"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
-    <button id="bMap" title="Carte (M)" aria-label="Carte"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
-    <button id="bSnd" title="Son moteur" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg></button>
+    <button id="bPanel" title="Flight / Weather panel (Tab)" aria-label="Panel"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h13M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18.5" cy="17" r="2"/></svg></button>
+    <button id="bCam" title="Camera (C)" aria-label="Camera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button>
+    <button id="bMap" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg></button>
+    <button id="bSnd" title="Engine sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg></button>
     <button id="bPause" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
-    <button id="bZoomIn" title="Zoomer la caméra" aria-label="Zoomer"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
-    <button id="bZoomOut" title="Dézoomer la caméra" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button>
+    <button id="bZoomIn" title="Zoom camera in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+    <button id="bZoomOut" title="Zoom camera out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg></button>
     <button id="bMenu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
-  <button id="bRecenter" class="hidden" title="Recentrer la caméra derrière l'avion" aria-label="Recentrer la caméra">◎ Recentrer</button>
+  <button id="bRecenter" class="hidden" title="Recenter the camera behind the aircraft" aria-label="Recenter camera">◎ Recenter</button>
 </div>
 
 <div id="minimap" class="hidden">
   <canvas id="miniCanvas" width="456" height="300" style="width:100%;height:118px;border-radius:11px;background:#dcebf5;display:block"></canvas>
-  <div class="cap"><span id="miniAttr"><b>Carte</b> · IGN</span>
-  <span><button id="bNorth" title="Nord en haut / cap en haut" style="background:rgba(255,255,255,.14);border-radius:8px;padding:3px 9px;font-size:12px">↑ cap</button>
-  <button id="bBig" style="background:rgba(255,255,255,.14);border-radius:8px;padding:3px 10px;font-size:12px">Agrandir</button></span></div>
+  <div class="cap"><span id="miniAttr"><b>Map</b> · IGN</span>
+  <span><button id="bNorth" title="North up / heading up" style="background:rgba(255,255,255,.14);border-radius:8px;padding:3px 9px;font-size:12px">↑ hdg</button>
+  <button id="bBig" style="background:rgba(255,255,255,.14);border-radius:8px;padding:3px 10px;font-size:12px">Expand</button></span></div>
 </div>
 
 <div id="bigmap" class="hidden"><div class="box">
-  <div class="row"><h2>Carte satellite — <span id="bigAttr">IGN</span></h2>
-  <span><button class="close" id="bGoogleBig" style="margin-right:8px">Ouvrir dans Google Maps ↗</button>
-  <button class="close" id="bCloseMap">Fermer ✕</button></span></div>
+  <div class="row"><h2>Satellite map — <span id="bigAttr">IGN</span></h2>
+  <span><button class="close" id="bGoogleBig" style="margin-right:8px">Open in Google Maps ↗</button>
+  <button class="close" id="bCloseMap">Close ✕</button></span></div>
   <canvas id="bigCanvas" width="1280" height="800" style="width:100%;height:min(68vh,640px);border-radius:14px;background:#dcebf5;display:block"></canvas>
 </div></div>
 
 <div id="panel" class="hidden">
   <div id="tabs">
-    <button data-tab="vol">Vol</button><button data-tab="goto">Aller à</button><button data-tab="meteo" class="sel">Météo</button><button data-tab="google">Google</button>
+    <button data-tab="vol">Flight</button><button data-tab="goto">Go to</button><button data-tab="meteo" class="sel">Weather</button><button data-tab="google">Google</button>
     <button class="x" id="bClosePanel">✕</button>
   </div>
   <div id="tab-vol" class="hidden">
-    <div class="psec">AVION</div>
-    <button class="pbtn" id="pCam">🎥 Caméra : <b id="pCamName">Poursuite</b><small>Poursuite / Cockpit / Aile — touche C</small></button>
-    <button class="pbtn" id="pSnd">🔊 Son moteur : <b id="pSndName">activé</b></button>
-    <button class="pbtn" id="pReset">↺ Redémarrer le vol<small>Retour au départ choisi — touche R</small></button>
-    <button class="pbtn" id="pHelp">⌨ Contrôles clavier (H)<small>AZERTY : ZQSD manche · A/E palonnier · Maj/Ctrl gaz</small></button>
-    <button class="pbtn" id="pCredits">© Crédits et licences<small>Sources de données du jeu</small></button>
+    <div class="psec">AIRCRAFT</div>
+    <button class="pbtn" id="pCam">🎥 Camera: <b id="pCamName">Chase</b><small>Chase / Cockpit / Wing — C key</small></button>
+    <button class="pbtn" id="pSnd">🔊 Engine sound: <b id="pSndName">on</b></button>
+    <button class="pbtn" id="pReset">↺ Restart flight<small>Return to the chosen start — R key</small></button>
+    <button class="pbtn" id="pHelp">⌨ Keyboard controls (H)<small>AZERTY: ZQSD stick · A/E rudder · Shift/Ctrl throttle</small></button>
+    <button class="pbtn" id="pCredits">© Credits and licences<small>Data sources used by the game</small></button>
     <div class="psec">PERFORMANCE</div>
     <div id="pPerf" style="font-size:13px;color:var(--mut);line-height:1.6">—</div>
   </div>
-  <div id="tab-goto" class="hidden"><div class="psec">DÉPARTS</div><div id="gotoList"></div></div>
+  <div id="tab-goto" class="hidden"><div class="psec">STARTS</div><div id="gotoList"></div></div>
   <div id="tab-meteo">
-    <div class="psec">JOUR</div>
-    <div class="srow"><label>Heure locale</label><input type="range" id="wHour" min="5" max="21" step="0.1"><output id="wHourV"></output></div>
-    <div class="psec">CIEL</div>
-    <div class="srow"><label>Couverture nuages</label><input type="range" id="wCloud" min="0" max="100" step="1"><output id="wCloudV"></output></div>
-    <div class="srow"><label>Base des nuages</label><input type="range" id="wBase" min="400" max="3200" step="50"><output id="wBaseV"></output></div>
-    <div class="srow"><label>Brume</label><input type="range" id="wHaze" min="0.2" max="3" step="0.1"><output id="wHazeV"></output></div>
-    <div class="psec">VENT</div>
-    <div class="srow"><label>Vitesse</label><input type="range" id="wWind" min="0" max="40" step="1"><output id="wWindV"></output></div>
-    <div class="srow"><label>Vient du</label><input type="range" id="wFrom" min="0" max="359" step="1"><output id="wFromV"></output></div>
-    <div class="srow"><label>Rafales</label><input type="range" id="wGust" min="0" max="80" step="1"><output id="wGustV"></output></div>
-    <div class="psec">PRÉRÉGLAGES</div>
+    <div class="psec">DAY</div>
+    <div class="srow"><label>Local time</label><input type="range" id="wHour" min="5" max="21" step="0.1"><output id="wHourV"></output></div>
+    <div class="psec">SKY</div>
+    <div class="srow"><label>Cloud cover</label><input type="range" id="wCloud" min="0" max="100" step="1"><output id="wCloudV"></output></div>
+    <div class="srow"><label>Cloud base</label><input type="range" id="wBase" min="400" max="3200" step="50"><output id="wBaseV"></output></div>
+    <div class="srow"><label>Haze</label><input type="range" id="wHaze" min="0.2" max="3" step="0.1"><output id="wHazeV"></output></div>
+    <div class="psec">WIND</div>
+    <div class="srow"><label>Speed</label><input type="range" id="wWind" min="0" max="40" step="1"><output id="wWindV"></output></div>
+    <div class="srow"><label>From</label><input type="range" id="wFrom" min="0" max="359" step="1"><output id="wFromV"></output></div>
+    <div class="srow"><label>Gusts</label><input type="range" id="wGust" min="0" max="80" step="1"><output id="wGustV"></output></div>
+    <div class="psec">PRESETS</div>
     <div class="presets" id="presets"></div>
   </div>
   <div id="tab-google" class="hidden">
-    <div class="psec">IMAGERIE SATELLITE GOOGLE (OPTIONNEL)</div>
-    <div class="warn">⚠️ Comme dans le FableFlight original : l'imagerie Google du sol 3D est <b>optionnelle et facturée</b>. Elle exige <b>ta propre clé Google Maps Platform</b> (Map Tiles API) et chaque tuile téléchargée est une requête payante sur ton compte Google. Sans clé, tout fonctionne gratuitement (IGN en France, Esri ailleurs). <b>Attention :</b> depuis le 8 juillet 2025, Google renvoie une erreur 403 sur Map Tiles API pour les nouveaux projets facturés dans l'EEE : cette option est donc probablement inutilisable depuis la France. Ne compte pas dessus. La carte Google Maps ci-contre, elle, reste gratuite.</div>
-    <input id="gkey" type="password" placeholder="Ta clé Google Maps Platform (optionnel)" autocomplete="off">
-    <label class="chk"><input type="checkbox" id="gConfirm"><span>Je comprends que les tuiles Google seront facturées sur mon compte Google Maps Platform.</span></label>
-    <button class="pbtn" id="gActivate" style="background:linear-gradient(180deg,#ffc61a,#f59e0b);color:#231600;font-weight:800;text-align:center">Activer l'imagerie Google</button>
-    <button class="pbtn hidden" id="gDisable" style="text-align:center">Revenir à Esri (gratuit) et oublier la clé</button>
-    <div id="gStatus">Source actuelle du sol 3D : <b>gratuite selon la zone (IGN / swisstopo / USGS / Esri)</b>. La clé, si tu en saisis une, reste stockée uniquement sur cet appareil (localStorage) et n'est envoyée qu'à tile.googleapis.com.</div>
+    <div class="psec">GOOGLE SATELLITE IMAGERY (OPTIONAL)</div>
+    <div class="warn">⚠️ As in the original FableFlight: Google 3D ground imagery is <b>optional and billed</b>. It needs <b>your own Google Maps Platform key</b> (Map Tiles API), and every downloaded tile is a paid request on your Google account. Without a key, everything works for free (IGN in France, Esri elsewhere). <b>Note:</b> since 8 July 2025, Google returns a 403 error on Map Tiles API for new projects billed in the EEA, so this option is likely unusable from France. Do not rely on it. The Google Maps map beside it stays free.</div>
+    <input id="gkey" type="password" placeholder="Your Google Maps Platform key (optional)" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="gConfirm"><span>I understand that Google tiles will be billed to my Google Maps Platform account.</span></label>
+    <button class="pbtn" id="gActivate" style="background:linear-gradient(180deg,#ffc61a,#f59e0b);color:#231600;font-weight:800;text-align:center">Enable Google imagery</button>
+    <button class="pbtn hidden" id="gDisable" style="text-align:center">Return to free Esri and forget the key</button>
+    <div id="gStatus">Current 3D ground source: <b>free by region (IGN / swisstopo / USGS / Esri)</b>. If you enter a key, it stays only on this device (localStorage) and is sent only to tile.googleapis.com.</div>
   </div>
 </div>
 
 <div id="pause" class="overlay hidden"><div class="box">
-  <h2>Pause</h2><p>Le vol est en pause. Reprends quand tu veux.</p>
-  <div class="row"><button class="primary" id="bResume">Reprendre</button><button class="ghost" id="bRestart">Redémarrer le vol</button><button class="ghost" id="bToMenu">Menu</button></div>
+  <h2>Pause</h2><p>The flight is paused. Resume whenever you want.</p>
+  <div class="row"><button class="primary" id="bResume">Resume</button><button class="ghost" id="bRestart">Restart flight</button><button class="ghost" id="bToMenu">Menu</button></div>
 </div></div>
 
 <div id="crash" class="overlay hidden"><div class="box">
-  <h2 id="crashTitle">Atterrissage raté</h2><p id="crashTxt"></p>
-  <div class="row"><button class="primary" id="bRetry">Réessayer</button><button class="ghost" id="bCrashMenu">Menu</button></div>
+  <h2 id="crashTitle">Landing failed</h2><p id="crashTxt"></p>
+  <div class="row"><button class="primary" id="bRetry">Try again</button><button class="ghost" id="bCrashMenu">Menu</button></div>
 </div></div>
 
 <div id="creditsBox" class="overlay hidden"><div class="box" style="text-align:left;max-width:640px;max-height:88vh;overflow-y:auto">
-  <h2 style="text-align:center">Crédits et licences</h2>
+  <h2 style="text-align:center">Credits and licences</h2>
   <div style="font-size:13.5px;line-height:1.65;color:#dcecfb">
-  <p><b>Carte :</b> minimap temps réel sur la même imagerie que le sol (IGN/Esri) ; bouton « Ouvrir dans Google Maps » pour la vue Google satellite, sans clé ni facturation.</p>
-  <p><b>Imagerie du sol 3D (gratuite, selon la zone) :</b> France — orthophotos © IGN, Géoplateforme (Licence Ouverte Etalab) ; Suisse — swisstopo SWISSIMAGE ; États-Unis — USGS Imagery (domaine public) ; reste du monde — Esri World Imagery (Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community).</p>
-  <p><b>Relief :</b> Mapterhorn (terrarium) en principal, AWS Terrain Tiles / Tilezen-Mapzen en secours (EU-DEM Copernicus, SRTM/GMTED USGS, ETOPO1 NOAA selon la zone).</p>
-  <p><b>Bâtiments 3D :</b> en France © IGN, BD TOPO (Licence Ouverte 2.0, hauteurs et matériaux réels) ; hors France © OpenStreetMap contributors, tuiles vectorielles OpenFreeMap (ODbL). Végétation : BD TOPO + OpenStreetMap + semis sur orthophoto IGN.</p>
-  <p><b>Imagerie Google optionnelle :</b> uniquement avec ta propre clé Google Maps Platform, facturée par Google, attribution du viewport affichée. Aucune clé n'est fournie ni stockée dans le jeu.</p>
-  <p><b>Moteur classique v12 :</b> portage WebAssembly non officiel de FableFlight (FableFlightTeam/FableFlight, MIT © Rolandjg et contributeurs). Voir SOURCE.md dans le dépôt.</p>
-  <p>Aucun multijoueur, aucune télémétrie, aucune position envoyée : le jeu ne contacte que les fournisseurs de tuiles ci-dessus et Google Maps pour la carte.</p>
+  <p><b>Map:</b> live minimap on the same imagery as the ground (IGN/Esri); the “Open in Google Maps” button shows the Google satellite view, with no key and no billing.</p>
+  <p><b>3D ground imagery (free, by region):</b> France — orthophotos © IGN, Géoplateforme (Etalab Open Licence); Switzerland — swisstopo SWISSIMAGE; United States — USGS Imagery (public domain); rest of the world — Esri World Imagery (Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community).</p>
+  <p><b>Elevation:</b> Mapterhorn (terrarium) as primary, AWS Terrain Tiles / Tilezen-Mapzen as fallback (EU-DEM Copernicus, SRTM/GMTED USGS, ETOPO1 NOAA by region).</p>
+  <p><b>3D buildings:</b> in France © IGN, BD TOPO (Open Licence 2.0, real heights and materials); outside France © OpenStreetMap contributors, OpenFreeMap vector tiles (ODbL). Vegetation: BD TOPO + OpenStreetMap + seeding on IGN orthophotos.</p>
+  <p><b>Optional Google imagery:</b> only with your own Google Maps Platform key, billed by Google, with viewport attribution shown. No key is provided or stored in the game.</p>
+  <p><b>Classic v12 engine:</b> unofficial WebAssembly port of FableFlight (FableFlightTeam/FableFlight, MIT © Rolandjg and contributors). See SOURCE.md in the repository.</p>
+  <p>No multiplayer, no telemetry, no position is sent: the game only contacts the tile providers above and Google Maps for the map.</p>
   </div>
-  <div class="row"><button class="primary" id="bCloseCredits">Fermer</button></div>
+  <div class="row"><button class="primary" id="bCloseCredits">Close</button></div>
 </div></div>
 
 <div id="help" class="overlay hidden"><div class="box">
-  <h2>Contrôles</h2>
+  <h2>Controls</h2>
   <div class="keys">
-    <div><b>Manche tactile</b> gauche : tangage + roulis &nbsp; <b>Gaz tactile</b> droite</div>
-    <div><b>Tourner autour de l'avion</b> : glisse un doigt (ou la souris) sur l'écran libre — droite/gauche = autour, haut = au-dessus, bas = au niveau de l'avion. Lâche : la caméra revient doucement derrière après ~4 s. Bouton <b>◎ Recentrer</b> ou double-tap quand tu es décentré = retour immédiat derrière, sans changer le zoom.</div>
-    <div><b>Zoom caméra</b> : pincer à deux doigts (l'orbite est verrouillée pendant le pincement), molette, boutons loupe, Alt+↑/↓. En cockpit, pas d'orbite : le pincement zoome le regard.</div>
-    <div><b>Z / S</b> (clavier AZERTY) pousser / tirer le manche &nbsp; <b>Q / D</b> roulis</div>
-    <div><b>Flèches</b> même chose : ↑ pousser, ↓ tirer, ← → roulis</div>
-    <div><b>A / E</b> palonnier (lacet) — dirige aussi la roue avant au sol</div>
-    <div><b>Maj / Ctrl</b> ou <b>+ / −</b> ou <b>Page ↑ / ↓</b> gaz</div>
-    <div><b>Espace / B</b> frein au sol &nbsp; <b>C</b> caméra &nbsp; <b>M</b> carte</div>
-    <div><b>Tab</b> panneau &nbsp; <b>P / Échap</b> pause &nbsp; <b>R</b> redémarrer &nbsp; <b>H</b> aide</div>
+    <div><b>Touch stick</b> left: pitch + roll &nbsp; <b>Touch throttle</b> right</div>
+    <div><b>Orbit the aircraft</b>: drag a finger (or the mouse) on the free screen — left/right = around, up = above, down = level with the aircraft. Release: the camera eases back behind after ~4 s. The <b>◎ Recenter</b> button or a double-tap when you are off-centre returns immediately behind, without changing zoom.</div>
+    <div><b>Camera zoom</b>: pinch with two fingers (orbit is locked during the pinch), wheel, magnifier buttons, Alt+↑/↓. In the cockpit there is no orbit: pinch zooms the view.</div>
+    <div><b>Z / S</b> (AZERTY keyboard) push / pull the stick &nbsp; <b>Q / D</b> roll</div>
+    <div><b>Arrow keys</b> do the same: ↑ push, ↓ pull, ← → roll</div>
+    <div><b>A / E</b> rudder (yaw) — also steers the nose wheel on the ground</div>
+    <div><b>Shift / Ctrl</b> or <b>+ / −</b> or <b>Page ↑ / ↓</b> throttle</div>
+    <div><b>Space / B</b> ground brake &nbsp; <b>C</b> camera &nbsp; <b>M</b> map</div>
+    <div><b>Tab</b> panel &nbsp; <b>P / Esc</b> pause &nbsp; <b>R</b> restart &nbsp; <b>H</b> help</div>
   </div>
-  <p style="margin-top:14px">Décollage : plein gaz, palonnier A/E pour rester dans l'axe, à 55 nœuds tire doucement le manche (S ou ↓). Atterrissage : vise 60 nœuds, arrondi juste avant de toucher.</p>
-  <div class="row"><button class="primary" id="bCloseHelp">Compris</button></div>
+  <p style="margin-top:14px">Takeoff: full throttle, rudder A/E to stay on the centreline, at 55 knots gently pull the stick (S or ↓). Landing: aim for 60 knots, flare just before touchdown.</p>
+  <div class="row"><button class="primary" id="bCloseHelp">Got it</button></div>
 </div></div>
 <script>
 "use strict";
@@ -295,17 +296,17 @@ const RWY={hdg:172.65,len:1540,wid:45,elev:4.3};
 const [RWY_X,RWY_Z]=ll2xz(LAT0,LON0);
 
 const STARTS=[
- {id:"piste", name:"Décollage — Cannes Mandelieu", desc:"Piste 17, plein gaz, cap sur la mer", lat:43.55165,lon:6.94985,alt:RWY.elev+1.15,hdg:172.65,spd:0,thr:0,ground:true,mapZ:14},
- {id:"rapide",name:"Vol rapide — baie de Cannes", desc:"En l'air tout de suite, face aux îles de Lérins", lat:43.522,lon:6.992,alt:430,hdg:95,spd:54,thr:.72,mapZ:13},
- {id:"antibes",name:"Antibes — cap d'Antibes", desc:"Survol du cap et de la vieille ville", lat:43.545,lon:7.145,alt:520,hdg:300,spd:54,thr:.72,mapZ:13},
- {id:"nice",  name:"Nice — baie des Anges", desc:"La Promenade des Anglais vue du ciel", lat:43.635,lon:7.275,alt:600,hdg:255,spd:56,thr:.74,mapZ:13},
- {id:"monaco",name:"Monaco — le Rocher", desc:"Le port, le casino et les falaises", lat:43.718,lon:7.475,alt:720,hdg:285,spd:56,thr:.74,mapZ:13},
+ {id:"piste", name:"Takeoff — Cannes Mandelieu", desc:"Runway 17, full throttle, heading for the sea", lat:43.55165,lon:6.94985,alt:RWY.elev+1.15,hdg:172.65,spd:0,thr:0,ground:true,mapZ:14},
+ {id:"rapide",name:"Quick flight — Cannes bay", desc:"Airborne immediately, facing the Lérins islands", lat:43.522,lon:6.992,alt:430,hdg:95,spd:54,thr:.72,mapZ:13},
+ {id:"antibes",name:"Antibes — Cap d'Antibes", desc:"Fly over the cape and the old town", lat:43.545,lon:7.145,alt:520,hdg:300,spd:54,thr:.72,mapZ:13},
+ {id:"nice",  name:"Nice — Baie des Anges", desc:"The Promenade des Anglais from the air", lat:43.635,lon:7.275,alt:600,hdg:255,spd:56,thr:.74,mapZ:13},
+ {id:"monaco",name:"Monaco — the Rock", desc:"The harbour, the casino and the cliffs", lat:43.718,lon:7.475,alt:720,hdg:285,spd:56,thr:.74,mapZ:13},
 ];
 let selStart=STARTS[1];
 const P={x:0,y:430,z:0,hdg:95,pitch:0,roll:0,spd:54,thr:.72,vs:0,ground:false,crashed:false};
 const input={pitch:0,roll:0,yaw:0,thrUp:false,thrDn:false,brake:false};
 let mode="menu", camMode=0, paused=false, soundOn=true, flightTime=0, msgUntil=0, menuT=0;
-const CAMS=["Poursuite","Cockpit","Aile"];
+const CAMS=["Chase","Cockpit","Wing"];
 const W={hour:10.5,cloud:35,base:1500,haze:1,windKt:6,windFrom:240,gust:15};
 
 /* ---------- Soleil / jour selon l'heure ---------- */
@@ -330,10 +331,10 @@ updateSun();
 const canvas=$("gl"), TOUCH_EARLY=(window.matchMedia&&matchMedia("(pointer:coarse)").matches)||"ontouchstart" in window;
 const gl=canvas.getContext("webgl",{antialias:!TOUCH_EARLY,powerPreference:"high-performance",preserveDrawingBuffer:false}); // MSAA tactile coupé, DPR compense
 let contextLostAt=null;
-canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();contextLostAt=new Date().toLocaleTimeString("fr-FR");
- const m=$("msg");if(m){m.textContent="⚠️ Contexte graphique perdu à "+contextLostAt+" — recharge la page pour repartir.";m.classList.remove("hidden");msgUntil=performance.now()+60000;}});
+canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();contextLostAt=new Date().toLocaleTimeString("en-US");
+ const m=$("msg");if(m){m.textContent="⚠️ Graphics context lost at "+contextLostAt+" — reload the page to continue.";m.classList.remove("hidden");msgUntil=performance.now()+60000;}});
 canvas.addEventListener("webglcontextrestored",()=>{location.reload();});
-if(!gl){document.body.innerHTML="<div style='padding:40px;font-size:20px'>WebGL non disponible sur ce navigateur.</div>";throw new Error("no webgl");}
+if(!gl){document.body.innerHTML="<div style='padding:40px;font-size:20px'>WebGL is not available in this browser.</div>";throw new Error("no webgl");}
 gl.getExtension("OES_element_index_uint");
 const ANISO_EXT=gl.getExtension("EXT_texture_filter_anisotropic");
 const ANISO_MAX=ANISO_EXT?Math.min(TOUCH_EARLY?4:8,gl.getParameter(ANISO_EXT.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1; // P5 aniso tactile mesuré plafonné à 4
@@ -2203,7 +2204,7 @@ function resetFlight(s){
  P.vs=0;P.ground=!!s.ground;P.crashed=false;flightTime=0;
  camSmooth=null;orbitReset(true);updateTiles(P.x,P.z,true);buildClouds(P.x,P.z);ensureBdCells(P.x,P.z);if(menuFocus)ensureBdCells(menuFocus[0],menuFocus[1],true,menuFocus[2]); // v35 prefetch depart reel, pas Cannes code en dur
  decorTries=0;decorCenter=[1e9,1e9];decorJob=null;cityDirty=true;vegDirty=true;cityCenter=[1e9,1e9];vegCenter=[1e9,1e9];cityRetryAt=0;vegRetryAt=0;
- showMsg(s.ground?"Plein gaz, puis tire le manche à 55 nœuds ✈":"Bon vol sur la Côte d'Azur ✈",4200);
+ showMsg(s.ground?"Full throttle, then pull the stick at 55 knots ✈":"Enjoy the flight over the Côte d'Azur ✈",4200);
  updateMap(true);
 }
 function stepPhysics(dt){
@@ -2252,15 +2253,15 @@ function stepPhysics(dt){
  const gh=groundHeight(P.x,P.z), gearY=Math.max(gh,0)+1.15;
  if(P.ground){
   P.y=gearY;
-  if(P.spd>27&&pitchIn>0.25){P.ground=false;P.pitch=0.16;showMsg("Décollage ! 🛫",2600);}
+  if(P.spd>27&&pitchIn>0.25){P.ground=false;P.pitch=0.16;showMsg("Takeoff! 🛫",2600);}
  }else if(P.y<=gearY){
   const onWater=gh<0.5;
-  if(onWater)crash("Amerrissage forcé 🌊","Tu as touché la Méditerranée. Reprends de l'altitude et réessaie.");
-  else if(P.vs<-6.5)crash("Impact trop dur 💥","Taux de chute de "+Math.round(-P.vs*196.85)+" ft/min au toucher. Arrondi plus tôt, vise 60 nœuds.");
-  else if(Math.abs(P.roll)>0.62)crash("Aile au sol 💥","Trop d'inclinaison au toucher. Remets les ailes à plat avant l'arrondi.");
-  else if(P.spd>44)crash("Trop vite 💥",""+Math.round(P.spd*1.944)+" nœuds au toucher : le train n'a pas tenu. Vise 60 nœuds.");
+  if(onWater)crash("Forced ditching 🌊","You hit the Mediterranean. Climb again and try once more.");
+  else if(P.vs<-6.5)crash("Impact too hard 💥","Sink rate of "+Math.round(-P.vs*196.85)+" ft/min at touchdown. Flare earlier and aim for 60 knots.");
+  else if(Math.abs(P.roll)>0.62)crash("Wing strike 💥","Too much bank at touchdown. Level the wings before the flare.");
+  else if(P.spd>44)crash("Too fast 💥",""+Math.round(P.spd*1.944)+" knots at touchdown: the gear did not hold. Aim for 60 knots.");
   else{P.ground=true;P.y=gearY;P.pitch=0;P.roll=0;
-   showMsg(P.vs>-1.6?"Atterrissage tout doux, bravo ! 🎉":"Atterrissage réussi 🛬",4200);}
+   showMsg(P.vs>-1.6?"Butter landing, well done! 🎉":"Landing successful 🛬",4200);}
  }
  if(P.y>4200){P.y=4200;P.pitch=Math.min(P.pitch,0);}
 }
@@ -2367,13 +2368,13 @@ function updateMap(force){
  const [lat,lon]=xz2ll(P.x,P.z);
  if(!$("minimap").classList.contains("hidden")){
   drawMap($("miniCanvas"),lat,lon,13,P.hdg,true);
-  const attr="<b>Carte</b> · "+imagerySourceName(lat,lon).replace("orthophotos © ","");
+  const attr="<b>Map</b> · "+imagerySourceName(lat,lon).replace("orthophotos © ","");
   if(attr!==lastMiniAttr){lastMiniAttr=attr;$("miniAttr").innerHTML=attr;}}
  if(!$("bigmap").classList.contains("hidden")){
   drawMap($("bigCanvas"),lat,lon,13,P.hdg,true);
   $("bigAttr").textContent=imagerySourceName(lat,lon);}
 }
-$("bNorth").onclick=()=>{headingUp=!headingUp;$("bNorth").textContent=headingUp?"↑ cap":"N ↑";updateMap(true);};
+$("bNorth").onclick=()=>{headingUp=!headingUp;$("bNorth").textContent=headingUp?"↑ hdg":"N ↑";updateMap(true);};
 $("bGoogleMenu").onclick=()=>googleMapsOpen(selStart.lat,selStart.lon,14);
 $("bGoogleBig").onclick=()=>{const [lat,lon]=xz2ll(P.x,P.z);googleMapsOpen(lat,lon,15);};
 $("menuCanvas").addEventListener("pointerdown",e=>{
@@ -2384,12 +2385,12 @@ $("menuCanvas").addEventListener("pointerdown",e=>{
  const py=(1-Math.asinh(Math.tan(selStart.lat*D2R))/Math.PI)/2*n*256+dy*cv.height/scale;
  const lon=px/(n*256)*360-180;
  const lat=Math.atan(Math.sinh(Math.PI*(1-2*py/(n*256))))*R2D;
- selStart={id:"custom",name:"Départ libre — point choisi sur la carte",
+ selStart={id:"custom",name:"Free start — point chosen on the map",
   desc:lat.toFixed(3)+", "+lon.toFixed(3),lat,lon,alt:520,hdg:90,spd:54,thr:.72,mapZ:13};
  buildStarts();updateMenuMap();prefetchStart(selStart); // v32 depart libre aussi
  document.querySelector("#starts .start")?.scrollIntoView();
- const go=$("go");go.textContent="✈  Voler depuis ce point";
- setTimeout(()=>go.innerHTML="✈&nbsp; Voler",2600);
+ const go=$("go");go.textContent="✈  Fly from this point";
+ setTimeout(()=>go.innerHTML="✈&nbsp; Fly",2600);
 });
 
 /* ---------- UI menu / départs ---------- */
@@ -2406,6 +2407,7 @@ function buildStarts(){
   g.onclick=()=>{selStart=s;buildStarts();prefetchStart(s);startFlight();$("panel").classList.add("hidden");};
   go.appendChild(g);}}
 function startFlight(){
+ if(window.FableAuth&&!FableAuth.isLoggedIn())return;
  prefetchStart(selStart); // v32 derniere chance avant depart, file repriorisee
  mode="flight";paused=false;
  $("menu").classList.add("hidden");$("hud").classList.remove("hidden");
@@ -2419,6 +2421,7 @@ function toMenu(){mode="menu";paused=false;setEngine(0);
  $("touch").classList.add("hidden");$("minimap").classList.add("hidden");
  $("pause").classList.add("hidden");$("crash").classList.add("hidden");updateMenuMap();}
 $("go").onclick=startFlight;
+window.FableAuthOnLogout=function(){toMenu();$("panel").classList.add("hidden");$("help").classList.add("hidden");$("creditsBox").classList.add("hidden");$("bigmap").classList.add("hidden");};
 $("bMenu").onclick=toMenu;$("bToMenu").onclick=toMenu;$("bCrashMenu").onclick=toMenu;
 $("bRetry").onclick=()=>{$("crash").classList.add("hidden");resetFlight(selStart);};
 $("bRestart").onclick=()=>{$("pause").classList.add("hidden");paused=false;resetFlight(selStart);};
@@ -2427,10 +2430,10 @@ $("bPause").onclick=()=>{if(mode!=="flight")return;paused=!paused;
  $("pause").classList.toggle("hidden",!paused);setEngine(0);};
 $("bCam").onclick=cycleCam;$("pCam").onclick=cycleCam;
 function cycleCam(){camMode=(camMode+1)%3;orbitReset(true);camSmooth=null;$("pCamName").textContent=CAMS[camMode];
- showMsg("Caméra : "+CAMS[camMode],1600);}
+ showMsg("Camera: "+CAMS[camMode],1600);}
 $("bSnd").onclick=toggleSound;$("pSnd").onclick=toggleSound;
 function toggleSound(){soundOn=!soundOn;$("bSnd").style.opacity=soundOn?"1":"0.45";
- $("pSndName").textContent=soundOn?"activé":"coupé";if(soundOn)initAudio();setEngine(P.thr);}
+ $("pSndName").textContent=soundOn?"on":"off";if(soundOn)initAudio();setEngine(P.thr);}
 $("pReset").onclick=()=>{if(mode==="flight")resetFlight(selStart);};
 $("pHelp").onclick=()=>$("help").classList.remove("hidden");
 $("bCloseHelp").onclick=()=>$("help").classList.add("hidden");
@@ -2447,13 +2450,13 @@ document.querySelectorAll("#tabs button[data-tab]").forEach(b=>b.onclick=()=>{
 
 /* ---------- Météo ---------- */
 const PRESETS=[
- ["Dégagé",{cloud:6,base:2400,haze:0.5,windKt:4,windFrom:240,gust:5}],
- ["Beau",{cloud:35,base:1500,haze:1,windKt:6,windFrom:240,gust:15}],
- ["Brumeux",{cloud:45,base:1100,haze:2.4,windKt:3,windFrom:180,gust:5}],
- ["Couvert",{cloud:92,base:900,haze:1.6,windKt:10,windFrom:270,gust:20}],
- ["Venteux",{cloud:40,base:1600,haze:0.8,windKt:24,windFrom:300,gust:45}],
- ["Orages",{cloud:100,base:650,haze:2.8,windKt:28,windFrom:200,gust:70}]];
-const wBind=[["wHour","hour",v=>{const h=Math.floor(v),m=Math.round((v-h)*60);return h+"h"+String(m).padStart(2,"0");}],
+ ["Clear",{cloud:6,base:2400,haze:0.5,windKt:4,windFrom:240,gust:5}],
+ ["Fair",{cloud:35,base:1500,haze:1,windKt:6,windFrom:240,gust:15}],
+ ["Hazy",{cloud:45,base:1100,haze:2.4,windKt:3,windFrom:180,gust:5}],
+ ["Overcast",{cloud:92,base:900,haze:1.6,windKt:10,windFrom:270,gust:20}],
+ ["Windy",{cloud:40,base:1600,haze:0.8,windKt:24,windFrom:300,gust:45}],
+ ["Storms",{cloud:100,base:650,haze:2.8,windKt:28,windFrom:200,gust:70}]];
+const wBind=[["wHour","hour",v=>{const h=Math.floor(v),m=Math.round((v-h)*60);return h+":"+String(m).padStart(2,"0");}],
  ["wCloud","cloud",v=>Math.round(v)+"%"],["wBase","base",v=>Math.round(v)+" m"],
  ["wHaze","haze",v=>v.toFixed(1)+"×"],["wWind","windKt",v=>Math.round(v)+" kt"],
  ["wFrom","windFrom",v=>Math.round(v)+"°"],["wGust","gust",v=>Math.round(v)+"%"]];
@@ -2464,7 +2467,7 @@ for(const [id,key] of wBind)$(id).addEventListener("input",e=>{W[key]=parseFloat
  document.querySelectorAll("#presets button").forEach(b=>b.classList.remove("sel"));
  syncWeatherUI();updateSun();if(key==="base")buildClouds(P.x,P.z);});
 for(const [name,vals] of PRESETS){const b=document.createElement("button");b.textContent=name;
- if(name==="Beau")b.classList.add("sel");
+ if(name==="Fair")b.classList.add("sel");
  b.onclick=()=>{Object.assign(W,vals);document.querySelectorAll("#presets button").forEach(x=>x.classList.toggle("sel",x===b));
   syncWeatherUI();updateSun();buildClouds(P.x,P.z);};
  $("presets").appendChild(b);}
@@ -2473,31 +2476,31 @@ syncWeatherUI();
 /* ---------- Clé Google optionnelle (comme l'original) ---------- */
 function updateCredits(lat,lon){
  if(G.active)return;
- $("credits").textContent="Imagerie : "+imagerySourceName(lat,lon)+" · Relief Mapterhorn/AWS · Bâtiments © IGN BD TOPO (Licence Ouverte 2.0) / © OpenStreetMap contributors, OpenFreeMap · Google Maps (bouton)";}
+ $("credits").textContent="Imagery: "+imagerySourceName(lat,lon)+" · Elevation Mapterhorn/AWS · Buildings © IGN BD TOPO (Open Licence 2.0) / © OpenStreetMap contributors, OpenFreeMap · Google Maps (button)";}
 function updateGStatus(){
  const el=$("gStatus");if(!el)return;
- if(G.active){el.innerHTML="Source actuelle du sol 3D : <b>Google Maps satellite</b> (ta clé).<br>"+
-  "Requêtes de tuiles cette session : <b>"+G.requests+"</b> (facturées par Google).<br>"+
-  (G.copyright?("Attribution : "+G.copyright+"<br>"):"")+
-  "La clé reste uniquement sur cet appareil.";
-  $("credits").textContent="Carte : Google Maps · Imagerie sol : Google Maps"+(G.copyright?" — "+G.copyright:"")+
-   " · Relief Mapterhorn/AWS · Bâtiments © IGN BD TOPO (Licence Ouverte 2.0) / © OpenStreetMap contributors, OpenFreeMap · Requêtes Google session : "+G.requests;
+ if(G.active){el.innerHTML="Current 3D ground source: <b>Google Maps satellite</b> (your key).<br>"+
+  "Tile requests this session: <b>"+G.requests+"</b> (billed by Google).<br>"+
+  (G.copyright?("Attribution: "+G.copyright+"<br>"):"")+
+  "The key stays only on this device.";
+  $("credits").textContent="Map: Google Maps · Ground imagery: Google Maps"+(G.copyright?" — "+G.copyright:"")+
+   " · Elevation Mapterhorn/AWS · Buildings © IGN BD TOPO (Open Licence 2.0) / © OpenStreetMap contributors, OpenFreeMap · Google session requests: "+G.requests;
   $("gDisable").classList.remove("hidden");}
- else{el.innerHTML="Source actuelle du sol 3D : <b>gratuite selon la zone (IGN en France, swisstopo, USGS, Esri ailleurs)</b>. La clé, si tu en saisis une, reste stockée uniquement sur cet appareil (localStorage) et n'est envoyée qu'à tile.googleapis.com.";
+ else{el.innerHTML="Current 3D ground source: <b>free by region (IGN in France, swisstopo, USGS, Esri elsewhere)</b>. If you enter a key, it stays only on this device (localStorage) and is sent only to tile.googleapis.com.";
   const [la,lo]=xz2ll(P.x,P.z);updateCredits(la,lo);
   $("gDisable").classList.add("hidden");}
 }
 $("gActivate").onclick=async()=>{
  const key=$("gkey").value.trim()||G.key;
- if(!key){$("gStatus").textContent="Saisis d'abord ta clé Google Maps Platform.";return;}
- if(!$("gConfirm").checked){$("gStatus").textContent="Coche la case de confirmation : les tuiles Google sont facturées sur ton compte.";return;}
- $("gStatus").textContent="Création de la session Google Map Tiles…";
+ if(!key){$("gStatus").textContent="Enter your Google Maps Platform key first.";return;}
+ if(!$("gConfirm").checked){$("gStatus").textContent="Tick the confirmation box: Google tiles are billed to your account.";return;}
+ $("gStatus").textContent="Creating the Google Map Tiles session…";
  try{
   const j=await withFetchSlot(3,async()=>{const r=await fetch("https://tile.googleapis.com/v1/createSession?key="+encodeURIComponent(key),
    {method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({mapType:"satellite",language:"fr-FR",region:"FR"})});
+    body:JSON.stringify({mapType:"satellite",language:"en-US",region:"US"})});
    if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();});
-  if(!j.session)throw new Error("session absente");
+  if(!j.session)throw new Error("session missing");
   G.key=key;G.session=j.session;G.active=true;G.requests=0;
   localStorage.setItem("ff13_gkey",key);
   const [lat,lon]=xz2ll(P.x,P.z);
@@ -2507,14 +2510,14 @@ $("gActivate").onclick=async()=>{
     return v.ok?await v.json():null;});
    if(vj)G.copyright=vj.copyright||"";}catch(e){}
   reloadImagery();updateGStatus();
-  showMsg("Imagerie Google activée (facturée par Google)",3600);
+  showMsg("Google imagery enabled (billed by Google)",3600);
  }catch(e){G.active=false;G.session=null;
-  $("gStatus").innerHTML="Échec de la session Google ("+e.message+"). Vérifie la clé et que Map Tiles API est activée sur ton projet Google. Le sol reste en Esri gratuit.";}
+  $("gStatus").innerHTML="Google session failed ("+e.message+"). Check the key and that Map Tiles API is enabled on your Google project. The ground stays on free Esri.";}
 };
 $("gDisable").onclick=()=>{G.active=false;G.session=null;G.key="";G.copyright="";
  localStorage.removeItem("ff13_gkey");$("gkey").value="";reloadImagery();updateGStatus();
- showMsg("Retour à l'imagerie gratuite (IGN / Esri)",3000);};
-if(G.key)$("gkey").placeholder="Clé déjà enregistrée sur cet appareil";
+ showMsg("Back to free imagery (IGN / Esri)",3000);};
+if(G.key)$("gkey").placeholder="Key already saved on this device";
 updateGStatus();
 
 /* ---------- Entrées tactile + clavier ---------- */
@@ -2539,6 +2542,7 @@ const kb={pitch:0,roll:0,yaw:0}; // valeurs clavier rampées (douces, retour au 
 addEventListener("keydown",e=>{
  const tag=(e.target&&e.target.tagName)||"";
  if(tag==="INPUT"||tag==="TEXTAREA"){if(e.code!=="Escape")return;e.target.blur();}
+ if(window.FableAuth&&!FableAuth.isLoggedIn())return;
  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","PageUp","PageDown"].includes(e.code))e.preventDefault();
  keys[e.code]=true;
  if(e.code==="Tab"){e.preventDefault();$("panel").classList.toggle("hidden");}
@@ -2551,7 +2555,10 @@ addEventListener("keydown",e=>{
  if(e.code==="KeyP"||e.code==="Escape")$("bPause").click();
  if(e.code==="KeyR"&&!P.crashed)resetFlight(selStart);});
 addEventListener("keyup",e=>keys[e.code]=false);
-addEventListener("pointerdown",()=>{if(document.activeElement&&document.activeElement.tagName!=="INPUT")document.activeElement.blur&&document.activeElement.blur();});
+addEventListener("pointerdown",e=>{
+ if(e.target&&e.target.closest&&e.target.closest("#ffAuth"))return;
+ if(document.activeElement&&document.activeElement.tagName!=="INPUT")document.activeElement.blur&&document.activeElement.blur();
+});
 let stickActive=false,stickPtrId=null,lastPoll=performance.now();
 function ramp(cur,target,dt,rate){const d=target-cur,m=rate*dt;
  return cur+clamp(d,-m,m);}
@@ -2580,7 +2587,7 @@ addEventListener("pointerup",stickEnd);
 addEventListener("pointercancel",stickEnd);
 
 /* ---------- HUD ---------- */
-(()=>{const strip=$("compassStrip");const names={0:"N",45:"NE",90:"E",135:"SE",180:"S",225:"SO",270:"O",315:"NO"};
+(()=>{const strip=$("compassStrip");const names={0:"N",45:"NE",90:"E",135:"SE",180:"S",225:"SW",270:"W",315:"NW"};
  let html="";for(let r=0;r<3;r++)for(let d=0;d<360;d+=15)
   html+="<span>"+(names[d]||"")+"<small>"+d+"°</small></span>";
  strip.innerHTML=html;})();
@@ -2606,7 +2613,7 @@ function updateHUD(now){
  const kt=P.spd*1.944,ft=P.y*3.281;
  $("spd").textContent=Math.round(kt);
  $("spdKmh").textContent=Math.round(P.spd*3.6)+" km/h";
- $("alt").textContent=Math.round(ft).toLocaleString("fr-FR");
+ $("alt").textContent=Math.round(ft).toLocaleString("en-US");
  $("vario").textContent=(P.vs>=0?"+":"")+Math.round(P.vs*196.85/10)*10+" ft/min";
  $("compassVal").textContent=String(Math.round(P.hdg)).padStart(3,"0")+"°";
  $("compassStrip").style.transform="translateX("+(-(P.hdg+360)/15*60-30)+"px)";
@@ -2978,12 +2985,12 @@ function loop(now){
   else if(frameEmaMs>=16)stableSince=0;}
  if(now-perfAt>600){perfAt=now;
   const tVerts=[...tiles.values()].reduce((a,t)=>a+(t.verts||0),0);
-  const txt="v49 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" dessins · "+Math.round(tVerts/1000)+"k sommets terrain · tuiles "+tilesReady+"/"+tilesWanted+
+  const txt="v49 · "+Math.round(fpsEMA)+" fps · "+drawCalls+" draws · "+Math.round(tVerts/1000)+"k terrain verts · tiles "+tilesReady+"/"+tilesWanted+
    " · "+canvas.width+"×"+canvas.height;
   $("perf").textContent=txt+" · upd "+Math.round(PERF.upd)+" build "+Math.round(PERF.build)+" draw "+Math.round(PERF.draw)+" ms";
-  $("pPerf").textContent=txt+" · GPU "+GPU_NAME+" · upd/build/draw "+Math.round(PERF.upd)+"/"+Math.round(PERF.build)+"/"+Math.round(PERF.draw)+" ms (build max "+Math.round(PERF.buildMax)+") · DPR "+DPR+" · qualité "+(quality>=3?"minimale":quality>=2?"réduite":"pleine")+
-   " · frame "+Math.round(frameEmaMs)+" ms · file "+loadQueue.length+"+"+buildQueue.length+" · zoom "+Math.round(camDist)+" m"+
-   " · source sol : "+(G.active?"Google (facturé, "+G.requests+" req.)":"Esri gratuit");}
+  $("pPerf").textContent=txt+" · GPU "+GPU_NAME+" · upd/build/draw "+Math.round(PERF.upd)+"/"+Math.round(PERF.build)+"/"+Math.round(PERF.draw)+" ms (build max "+Math.round(PERF.buildMax)+") · DPR "+DPR+" · quality "+(quality>=3?"minimum":quality>=2?"reduced":"full")+
+   " · frame "+Math.round(frameEmaMs)+" ms · queue "+loadQueue.length+"+"+buildQueue.length+" · zoom "+Math.round(camDist)+" m"+
+   " · ground source: "+(G.active?"Google (billed, "+G.requests+" req.)":"free Esri");}
 }
 
 /* ---------- Init ---------- */

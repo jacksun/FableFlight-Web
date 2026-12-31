@@ -2,7 +2,7 @@
   "name": "FableFlight",
   "short_name": "FableFlight",
   "description": "Flight simulator in the browser, with touch controls.",
-  "lang": "fr",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",

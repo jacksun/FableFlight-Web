@@ -209,17 +209,17 @@
     var root = el('div', 'touch');
 
     var bar = el('div', 'touchBar');
-    var hideBtn = el('button', null, 'tbtn', 'Masquer<small>contrôles</small>');
-    var swapBtn = el('button', null, 'tbtn', '⇄<small>manche</small>');
+    var hideBtn = el('button', null, 'tbtn', 'Hide<small>controls</small>');
+    var swapBtn = el('button', null, 'tbtn', '⇄<small>stick</small>');
     bar.appendChild(hideBtn); bar.appendChild(swapBtn); root.appendChild(bar);
 
     var zone = el('div', 'stickZone', 'zone flightOnly');
-    var hint = el('div', 'stickHint', null, 'MANCHE<br>pose ton pouce');
+    var hint = el('div', 'stickHint', null, 'STICK<br>place your thumb');
     var base = el('div', 'stickBase'); var knob = el('div', 'stickKnob');
     base.appendChild(knob); zone.appendChild(hint); zone.appendChild(base); root.appendChild(zone);
 
     var tw = el('div', 'throttleWrap', 'flightOnly');
-    tw.appendChild(el('div', null, 'tlabel', 'GAZ'));
+    tw.appendChild(el('div', null, 'tlabel', 'THROTTLE'));
     var track = el('div', 'throttleTrack');
     var fill = el('div', 'throttleFill'); var tknob = el('div', 'throttleKnob', null, '0 %');
     track.appendChild(fill); track.appendChild(tknob); tw.appendChild(track);
@@ -227,19 +227,19 @@
     root.appendChild(tw);
 
     var rud = el('div', 'rudderRow', 'flightOnly');
-    var rudL = el('button', null, 'tbtn wide', '◀ Palonnier<small>Q</small>');
-    var rudR = el('button', null, 'tbtn wide', 'Palonnier ▶<small>E</small>');
+    var rudL = el('button', null, 'tbtn wide', '◀ Rudder<small>Q</small>');
+    var rudR = el('button', null, 'tbtn wide', 'Rudder ▶<small>E</small>');
     rud.appendChild(rudL); rud.appendChild(rudR); root.appendChild(rud);
 
     var col = el('div', 'btnCol', 'flightOnly');
-    var bFlapsOut = el('button', null, 'tbtn', 'Volets +<small>F</small>');
-    var bFlapsIn = el('button', null, 'tbtn', 'Volets −<small>V</small>');
-    var bGear = el('button', null, 'tbtn', 'Train<small>L</small>');
-    var bBrake = el('button', null, 'tbtn', 'Frein<small>B · maintenir</small>');
-    var bBoost = el('button', null, 'tbtn', 'Boost<small>Espace · maintenir</small>');
-    var bCam = el('button', null, 'tbtn', 'Caméra<small>C</small>');
-    var bPause = el('button', null, 'tbtn', 'Pause<small>P · simu</small>');
-    var bMenu = el('button', null, 'tbtn', 'Menu<small>Échap</small>');
+    var bFlapsOut = el('button', null, 'tbtn', 'Flaps +<small>F</small>');
+    var bFlapsIn = el('button', null, 'tbtn', 'Flaps −<small>V</small>');
+    var bGear = el('button', null, 'tbtn', 'Gear<small>L</small>');
+    var bBrake = el('button', null, 'tbtn', 'Brake<small>B · hold</small>');
+    var bBoost = el('button', null, 'tbtn', 'Boost<small>Space · hold</small>');
+    var bCam = el('button', null, 'tbtn', 'Camera<small>C</small>');
+    var bPause = el('button', null, 'tbtn', 'Pause<small>P · sim</small>');
+    var bMenu = el('button', null, 'tbtn', 'Menu<small>Esc</small>');
     [bMenu, bFlapsOut, bFlapsIn, bGear, bBrake, bBoost, bCam, bPause].forEach(function (b) { col.appendChild(b); });
     root.appendChild(col);
 
@@ -249,9 +249,9 @@
        (compteur quickStart) ; sans ack analogique, Entrée fait avancer
        le menu en secours. */
     var menuBar = el('div', 'menuBar');
-    var bBack = el('button', null, 'tbtn', '◀ Retour<small>Échap</small>');
-    var bQuick = el('button', null, 'tbtn primary', '▶ Vol rapide<small>C172 · piste Cannes</small>');
-    var bEnter = el('button', null, 'tbtn', 'Entrée ▶<small>valider</small>');
+    var bBack = el('button', null, 'tbtn', '◀ Back<small>Esc</small>');
+    var bQuick = el('button', null, 'tbtn primary', '▶ Quick flight<small>C172 · Cannes runway</small>');
+    var bEnter = el('button', null, 'tbtn', 'Enter ▶<small>confirm</small>');
     [bBack, bQuick, bEnter].forEach(function (b) { menuBar.appendChild(b); });
     root.appendChild(menuBar);
     document.body.appendChild(root);
@@ -369,10 +369,10 @@
       state.quickStart++;
       /* v10: a tap is never mute — immediate visible feedback, the
          Rust prep overlay takes over from here. */
-      bQuick.innerHTML = '⏳ Préparation du vol…<small>C172 · piste Cannes</small>';
+      bQuick.innerHTML = '⏳ Preparing flight…<small>C172 · Cannes runway</small>';
       bQuick.classList.add('on');
       if (window.FableShell && FableShell.showPrep) {
-        FableShell.setProgress(0.05, 'Préparation du vol…');
+        FableShell.setProgress(0.05, 'Preparing flight…');
         FableShell.showPrep();
       }
       if (!state.analog) tapKey('Enter'); // secours vieux wasm : avancer le menu
@@ -412,7 +412,7 @@
       if (changed) {
         forced = false; manualHidden = false;
         if (m === 'menu') {
-          bQuick.innerHTML = '▶ Vol rapide<small>C172 · piste Cannes</small>';
+          bQuick.innerHTML = '▶ Quick flight<small>C172 · Cannes runway</small>';
           bQuick.classList.remove('on');
         }
         if (m !== 'fly') {
