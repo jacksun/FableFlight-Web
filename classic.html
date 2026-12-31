@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -12,6 +12,13 @@
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>FableFlight — web</title>
+<script>
+try {
+  Object.defineProperty(Navigator.prototype, "language", { configurable: true, get: function () { return "en-US"; } });
+  Object.defineProperty(Navigator.prototype, "languages", { configurable: true, get: function () { return ["en-US", "en"]; } });
+} catch (e) {}
+</script>
+<script src="auth.js"></script>
 <!--
   Shell de jeu FableFlight (portage Rust -> wasm + WebGPU).
   Autonome : aucun build, aucune dépendance. Ouvrir via serve.py (COOP/COEP)
@@ -93,36 +100,36 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="placeholderLabel">Module wasm pas encore branché — contrôles tactiles actifs</div><canvas id="game"></canvas></div>
+<div id="stage"><div id="placeholderLabel">Wasm module not wired yet — touch controls active</div><canvas id="game"></canvas></div>
 
 <div id="hud"></div>
 <div id="cornerBtns">
-  <button class="corner" id="showTouch">Contrôles<small>tactiles</small></button>
-  <button class="corner" id="fsBtn">⛶<small>plein écran</small></button>
+  <button class="corner" id="showTouch">Touch<small>controls</small></button>
+  <button class="corner" id="fsBtn">⛶<small>fullscreen</small></button>
 </div>
 
 <div class="overlay" id="loading">
   <div class="card">
     <h1>Fable<span>Flight</span></h1>
-    <p class="sub">Le vrai moteur Rust, dans le navigateur — WebGPU</p>
-    <p id="status">Vérification de WebGPU…</p>
+    <p class="sub">The real Rust engine, in the browser — WebGPU</p>
+    <p id="status">Checking WebGPU…</p>
     <div id="barWrap"><div id="bar"></div></div>
     <p id="detail"></p>
     <div id="loadBtns" style="display:none">
-      <button class="btn primary" id="testTouchBtn">Tester les contrôles tactiles</button>
-      <button class="btn" id="retryBtn">Réessayer</button>
+      <button class="btn primary" id="testTouchBtn">Test touch controls</button>
+      <button class="btn" id="retryBtn">Try again</button>
     </div>
   </div>
 </div>
 
 <div class="overlay" id="error">
   <div class="card">
-    <h2 id="errorTitle">WebGPU indisponible</h2>
+    <h2 id="errorTitle">WebGPU unavailable</h2>
     <div id="errorBody"></div>
-    <p><a href="probe-webgpu.html">Ouvrir la sonde WebGPU</a> pour mesurer ce que cet appareil expose réellement.</p>
-    <p><a href="?minimal=1">Test minimal WebGPU</a> : un triangle, aucun asset du jeu — prouve si le device/surface tient seul.</p>
+    <p><a href="probe-webgpu.html">Open the WebGPU probe</a> to measure what this device actually exposes.</p>
+    <p><a href="?minimal=1">Minimal WebGPU test</a>: one triangle, no game assets — proves whether the device/surface holds on its own.</p>
     <p id="diag"></p>
-    <button class="btn" id="errorTouchBtn">Tester quand même les contrôles tactiles</button>
+    <button class="btn" id="errorTouchBtn">Test touch controls anyway</button>
   </div>
 </div>
 
@@ -181,11 +188,11 @@ window.FableShell = {
 
 function diagText() {
   return [
-    'contexte sécurisé : ' + window.isSecureContext,
-    'origine : ' + location.origin,
-    'navigator.gpu : ' + ('gpu' in navigator ? 'présent' : 'ABSENT'),
-    'crossOriginIsolated : ' + window.crossOriginIsolated,
-    'écran : ' + screen.width + 'x' + screen.height + ' · DPR ' + window.devicePixelRatio,
+    'secure context: ' + window.isSecureContext,
+    'origin: ' + location.origin,
+    'navigator.gpu: ' + ('gpu' in navigator ? 'present' : 'ABSENT'),
+    'crossOriginIsolated: ' + window.crossOriginIsolated,
+    'screen: ' + screen.width + 'x' + screen.height + ' · DPR ' + window.devicePixelRatio,
     'UA : ' + navigator.userAgent
   ].join('\n');
 }
@@ -269,8 +276,8 @@ function refreshHud() {
   if (!t) return;
   hudEl.textContent =
     'pitch ' + t.pitch.toFixed(2) + ' · roll ' + t.roll.toFixed(2) +
-    ' · gaz ' + Math.round(t.throttle * 100) + ' %' +
-    (t.brake ? ' · FREIN' : '') + (t.boost ? ' · BOOST' : '');
+    ' · throttle ' + Math.round(t.throttle * 100) + ' %' +
+    (t.brake ? ' · BRAKE' : '') + (t.boost ? ' · BOOST' : '');
 }
 if (window.FableTouch) window.FableTouch.onChange(refreshHud);
 document.getElementById('showTouch').addEventListener('click', function () {
@@ -301,14 +308,14 @@ document.getElementById('retryBtn').addEventListener('click', function () { load
    holds on the tablet independently of the game. */
 async function runMinimal() {
   loadingEl.style.display = 'flex'; errorEl.style.display = 'none';
-  FableShell.setProgress(0.2, 'Test minimal WebGPU…');
+  FableShell.setProgress(0.2, 'Minimal WebGPU test…');
   try {
     var adapter = await navigator.gpu.requestAdapter();
-    if (!adapter) { showError('Test minimal', '<p>Aucun adapter WebGPU.</p>'); return; }
+    if (!adapter) { showError('Minimal test', '<p>No WebGPU adapter.</p>'); return; }
     var device = await adapter.requestDevice();
     var info = adapter.info || {};
     device.lost.then(function (i) {
-      showError('Test minimal : device perdu', '<p><code>' + i.reason + ' : ' + i.message + '</code></p><p>Frames présentées : ' + frames + ' en ' + ((performance.now()-t0)/1000).toFixed(1) + ' s</p>');
+      showError('Minimal test: device lost', '<p><code>' + i.reason + ': ' + i.message + '</code></p><p>Frames presented: ' + frames + ' in ' + ((performance.now()-t0)/1000).toFixed(1) + ' s</p>');
     });
     var ctx = canvas.getContext('webgpu');
     var fmt = navigator.gpu.getPreferredCanvasFormat();
@@ -326,14 +333,14 @@ async function runMinimal() {
       device.queue.submit([enc.finish()]);
       frames++;
       if (frames % 30 === 0) {
-        FableShell.setProgress(1, 'Test minimal OK — triangle WebGPU');
-        FableShell.setDetail('GPU : ' + [info.vendor, info.architecture].filter(Boolean).join(' ') + ' · frames présentées : ' + frames + ' · ' + ((performance.now()-t0)/1000).toFixed(1) + ' s · si ça tient, le device/surface est sain et le souci est dans le jeu.');
+        FableShell.setProgress(1, 'Minimal test OK — WebGPU triangle');
+        FableShell.setDetail('GPU: ' + [info.vendor, info.architecture].filter(Boolean).join(' ') + ' · frames presented: ' + frames + ' · ' + ((performance.now()-t0)/1000).toFixed(1) + ' s · if this holds, the device/surface is healthy and the issue is in the game.');
       }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   } catch (e) {
-    showError('Test minimal en échec', '<p><code>' + (e && e.message ? e.message : e) + '</code></p>');
+    showError('Minimal test failed', '<p><code>' + (e && e.message ? e.message : e) + '</code></p>');
   }
 }
 
@@ -342,55 +349,55 @@ async function loadGame() {
   errorEl.style.display = 'none';
   loadingEl.style.display = 'flex';
   document.getElementById('loadBtns').style.display = 'none';
-  FableShell.setProgress(0.05, 'Vérification de WebGPU…');
+  FableShell.setProgress(0.05, 'Checking WebGPU…');
   FableShell.setDetail('');
 
   if (!window.isSecureContext) {
-    showError('Contexte non sécurisé : WebGPU est bloqué',
-      '<p>Cette page est servie en <code>' + location.protocol + '//' + location.host + '</code>. ' +
-      'Les navigateurs ne donnent <code>navigator.gpu</code> que sur <b>https</b> ou <b>localhost</b>.</p>' +
-      '<p>Sur la tablette, un <code>http://192.168.…</code> du réseau local ne suffira donc pas, ' +
-      'même si le serveur répond. Options réelles dans <code>README.md</code> : tunnel https, ' +
-      'hébergement statique https, ou flag Chrome ' +
+    showError('Insecure context: WebGPU is blocked',
+      '<p>This page is served as <code>' + location.protocol + '//' + location.host + '</code>. ' +
+      'Browsers only expose <code>navigator.gpu</code> on <b>https</b> or <b>localhost</b>.</p>' +
+      '<p>On a tablet, a local-network <code>http://192.168.…</code> address is not enough, ' +
+      'even if the server responds. Real options in <code>README.md</code>: an https tunnel, ' +
+      'static https hosting, or the Chrome flag ' +
       '<code>--unsafely-treat-insecure-origin-as-secure</code>.</p>');
     return;
   }
   if (!('gpu' in navigator)) {
-    showError('WebGPU absent de ce navigateur',
-      '<p><code>navigator.gpu</code> n\'existe pas ici. FableFlight repose sur les compute shaders ' +
-      'et les storage buffers : <b>aucun fallback WebGL2 possible</b> sans réécrire le renderer.</p>' +
-      '<p>Essaie Chrome ou Edge récent (Chrome Android ≥ 121 sur la tablette).</p>');
+    showError('WebGPU is missing in this browser',
+      '<p><code>navigator.gpu</code> does not exist here. FableFlight relies on compute shaders ' +
+      'and storage buffers: <b>no WebGL2 fallback is possible</b> without rewriting the renderer.</p>' +
+      '<p>Try a recent Chrome or Edge (Chrome Android ≥ 121 on the tablet).</p>');
     return;
   }
 
-  FableShell.setProgress(0.18, 'Demande de l\'adapter GPU…');
+  FableShell.setProgress(0.18, 'Requesting the GPU adapter…');
   var adapter = null;
-  try { adapter = await navigator.gpu.requestAdapter(); } catch (e) { /* traité ci-dessous */ }
+  try { adapter = await navigator.gpu.requestAdapter(); } catch (e) { /* handled below */ }
   if (!adapter) {
-    showError('Aucun adapter WebGPU',
-      '<p><code>navigator.gpu</code> existe mais <code>requestAdapter()</code> ne renvoie rien : ' +
-      'GPU non pris en charge ou WebGPU désactivé dans ce navigateur.</p>');
+    showError('No WebGPU adapter',
+      '<p><code>navigator.gpu</code> exists but <code>requestAdapter()</code> returns nothing: ' +
+      'the GPU is unsupported or WebGPU is disabled in this browser.</p>');
     return;
   }
   var info = adapter.info || {};
-  FableShell.setDetail('GPU : ' + [info.vendor, info.architecture, info.description].filter(Boolean).join(' ') +
-    (adapter.limits ? ' · limites WebGPU — texture 2D max : ' + adapter.limits.maxTextureDimension2D +
-      ' · textures échantillonnées/étage : ' + adapter.limits.maxSampledTexturesPerShaderStage +
-      ' · storage buffers/étage : ' + adapter.limits.maxStorageBuffersPerShaderStage +
-      ' · storage textures/étage : ' + adapter.limits.maxStorageTexturesPerShaderStage +
-      ' (moteur : texture 2D 8192, storage buffers 8, storage textures 4 ; ' +
-      'textures échantillonnées/étage : 27 = qualité max, 16–26 = mode core automatique, ' +
-      '<16 = arrêt avec diagnostic)' : ''));
+  FableShell.setDetail('GPU: ' + [info.vendor, info.architecture, info.description].filter(Boolean).join(' ') +
+    (adapter.limits ? ' · WebGPU limits — max 2D texture: ' + adapter.limits.maxTextureDimension2D +
+      ' · sampled textures/stage: ' + adapter.limits.maxSampledTexturesPerShaderStage +
+      ' · storage buffers/stage: ' + adapter.limits.maxStorageBuffersPerShaderStage +
+      ' · storage textures/stage: ' + adapter.limits.maxStorageTexturesPerShaderStage +
+      ' (engine: 2D texture 8192, storage buffers 8, storage textures 4; ' +
+      'sampled textures/stage: 27 = max quality, 16–26 = automatic core mode, ' +
+      '<16 = stop with diagnostics)' : ''));
 
   if (!WASM_ENTRY) {
-    FableShell.setProgress(0.35, 'WebGPU OK — module wasm pas encore construit');
-    FableShell.setDetail(detailEl.textContent + ' · Le chantier Rust n\'a pas encore livré le .wasm : rien à charger pour l\'instant, et ce shell ne prétend pas le contraire.');
+    FableShell.setProgress(0.35, 'WebGPU OK — wasm module not built yet');
+    FableShell.setDetail(detailEl.textContent + ' · The Rust work has not delivered the .wasm yet: there is nothing to load for now, and this shell does not pretend otherwise.');
     document.getElementById('loadBtns').style.display = 'block';
     return;
   }
 
   try {
-    FableShell.setProgress(0.45, 'Chargement du module wasm…');
+    FableShell.setProgress(0.45, 'Loading the wasm module…');
     var diag2 = params.get('diag2');
     // v12: ?v=12 (or any ?v=) cache-busts JS+wasm together, so the
     // tablet can never run a stale mix. Diag2 stays explicit-only.
@@ -399,7 +406,7 @@ async function loadGame() {
     if (typeof mod.default === 'function') {
       await mod.default({ module_or_path: './pkg/fablegame_bg.wasm?v=' + encodeURIComponent(ver) });
     }
-    FableShell.setProgress(0.85, 'Démarrage du moteur…');
+    FableShell.setProgress(0.85, 'Starting the engine…');
     placeholderOn = false; drawPlaceholder();
     if (typeof mod.start === 'function') mod.start(canvas);
     else if (typeof mod.main === 'function') mod.main();
@@ -408,13 +415,13 @@ async function loadGame() {
        (adapter, shaders, monde) continue côté Rust, qui appelle
        FableShell.hideLoading() après la première frame du menu, ou
        showError() si le boot échoue. */
-    FableShell.setProgress(0.52, 'Moteur démarré, construction…');
+    FableShell.setProgress(0.52, 'Engine started, building…');
   } catch (err) {
-    showError('Le module wasm n\'a pas démarré',
-      '<p>Échec au chargement de <code>' + WASM_ENTRY + '</code> :</p><p><code>' +
+    showError('The wasm module did not start',
+      '<p>Failed to load <code>' + WASM_ENTRY + '</code>:</p><p><code>' +
       String(err && err.message ? err.message : err) + '</code></p>' +
-      '<p>Vérifie que le paquet wasm-pack est bien déposé dans <code>web/pkg/</code> ' +
-      'et servi avec le MIME <code>application/wasm</code>.</p>');
+      '<p>Check that the wasm-pack package is in <code>web/pkg/</code> ' +
+      'and served with MIME type <code>application/wasm</code>.</p>');
   }
 }
 
@@ -426,12 +433,12 @@ window.addEventListener('error', function (e) {
   if (e.message && e.message.indexOf('ResizeObserver') !== -1) return;
   /* A released finger racing setPointerCapture is not a game crash. */
   if (e.message && e.message.indexOf('setPointerCapture') !== -1) return;
-  showError('Erreur JavaScript', '<p><code>' + escHtml(e.message || e.type) + '</code></p>' +
+  showError('JavaScript error', '<p><code>' + escHtml(e.message || e.type) + '</code></p>' +
     (e.filename ? '<p><code>' + escHtml(e.filename + ':' + e.lineno) + '</code></p>' : ''));
 });
 window.addEventListener('unhandledrejection', function (e) {
   var r = e.reason;
-  showError('Erreur JavaScript (promesse)', '<p><code>' + escHtml(r && r.message ? r.message : r) + '</code></p>');
+  showError('JavaScript error (promise)', '<p><code>' + escHtml(r && r.message ? r.message : r) + '</code></p>');
 });
 
 /* ============================================================ diag2
@@ -591,7 +598,11 @@ function diag2Run() {
 var DIAG2_SHELL_ONLY = diag2Run();
 
 resizeCanvas();
-if (!DIAG2_SHELL_ONLY) loadGame();
+if (!DIAG2_SHELL_ONLY) {
+  if (window.FableAuth) FableAuth.whenReady(function () { loadGame(); });
+  else loadGame();
+}
+window.FableAuthOnLogout = function () { location.reload(); };
 </script>
 </body>
 </html>
