@@ -9,7 +9,6 @@
   var ACCOUNTS_KEY = "ff_accounts_v1";
   var SESSION_KEY = "ff_session_v1";
   var ITERATIONS = 120000;
-  var USER_RE = /^[A-Za-z0-9_-]{3,24}$/;
 
   function $(id) { return document.getElementById(id); }
 
@@ -128,23 +127,15 @@
       '<div class="card">' +
       '<h1>Fable<span>Flight</span></h1>' +
       '<p class="lead">Sign in to open the flight menus.</p>' +
-      '<div class="tabs">' +
-      '<button type="button" id="ffTabLogin" class="sel">Sign in</button>' +
-      '<button type="button" id="ffTabRegister">Create account</button>' +
-      "</div>" +
       '<form id="ffAuthForm" autocomplete="on">' +
       '<label for="ffUser">Username</label>' +
       '<input id="ffUser" name="username" maxlength="24" autocomplete="username" required>' +
       '<label for="ffPass">Password</label>' +
       '<input id="ffPass" name="password" type="password" maxlength="72" autocomplete="current-password" required>' +
-      '<div id="ffPass2Wrap" hidden>' +
-      '<label for="ffPass2">Confirm password</label>' +
-      '<input id="ffPass2" name="password2" type="password" maxlength="72" autocomplete="new-password">' +
-      "</div>" +
       '<p class="err" id="ffAuthErr"></p>' +
       '<button class="go" id="ffAuthGo" type="submit">Sign in</button>' +
       "</form>" +
-      '<p class="note">Accounts are stored only on this device. There is no online server for sign-in.</p>' +
+      '<p class="note">New accounts are closed. Sign in with the account already saved on this device.</p>' +
       "</div>";
     document.body.appendChild(wrap);
   }
@@ -183,18 +174,7 @@
     if ($("ffClassicAccount")) $("ffClassicAccount").style.display = user ? "flex" : "none";
   }
 
-  var mode = "login";
   var waiters = [];
-
-  function setMode(next) {
-    mode = next;
-    $("ffTabLogin").classList.toggle("sel", mode === "login");
-    $("ffTabRegister").classList.toggle("sel", mode === "register");
-    $("ffPass2Wrap").hidden = mode !== "register";
-    $("ffAuthGo").textContent = mode === "login" ? "Sign in" : "Create account";
-    $("ffPass").autocomplete = mode === "login" ? "current-password" : "new-password";
-    $("ffAuthErr").textContent = "";
-  }
 
   function showOverlay(show) {
     var el = $("ffAuth");
@@ -210,27 +190,6 @@
     if (user) {
       document.dispatchEvent(new CustomEvent("fable-auth", { detail: user }));
     }
-  }
-
-  async function register(username, password, password2) {
-    if (!crypto.subtle) throw new Error("This browser cannot store a secure password hash.");
-    if (!USER_RE.test(username)) throw new Error("Use 3–24 letters, numbers, _ or - for the username.");
-    if (password.length < 8) throw new Error("Password must be at least 8 characters.");
-    if (password !== password2) throw new Error("The two passwords do not match.");
-    var map = accounts();
-    var key = username.toLowerCase();
-    if (map[key]) throw new Error("That username is already taken on this device.");
-    var salt = randomBytes(16);
-    var token = bytesToB64(randomBytes(24));
-    map[key] = {
-      username: username,
-      salt: bytesToB64(salt),
-      hash: await hashPassword(password, salt, ITERATIONS),
-      iterations: ITERATIONS,
-      sessionToken: token
-    };
-    saveAccounts(map);
-    setSession(username, token);
   }
 
   async function login(username, password) {
@@ -260,15 +219,11 @@
     }
     clearSession();
     if ($("ffPass")) $("ffPass").value = "";
-    if ($("ffPass2")) $("ffPass2").value = "";
-    setMode("login");
     notify();
     if ($("menu") && typeof window.FableAuthOnLogout === "function") window.FableAuthOnLogout();
   }
 
   function bind() {
-    $("ffTabLogin").onclick = function () { setMode("login"); };
-    $("ffTabRegister").onclick = function () { setMode("register"); };
     $("ffAuthForm").onsubmit = async function (e) {
       e.preventDefault();
       $("ffAuthErr").textContent = "";
@@ -276,10 +231,8 @@
       try {
         var username = $("ffUser").value.trim();
         var password = $("ffPass").value;
-        if (mode === "register") await register(username, password, $("ffPass2").value);
-        else await login(username, password);
+        await login(username, password);
         $("ffPass").value = "";
-        $("ffPass2").value = "";
         notify();
       } catch (err) {
         $("ffAuthErr").textContent = err && err.message ? err.message : String(err);
@@ -297,7 +250,6 @@
     injectCss();
     injectOverlay();
     bind();
-    setMode("login");
     notify();
   }
 
