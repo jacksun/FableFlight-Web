@@ -23,12 +23,19 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .hidden{display:none!important}
 #menu{position:fixed;inset:0;display:flex;gap:18px;padding:22px;pointer-events:none;background:linear-gradient(90deg,rgba(4,22,40,.55),rgba(4,22,40,.08) 55%,transparent);z-index:6}
 #menu>*{pointer-events:auto}
-#menuLeft{display:flex;flex-direction:column;gap:10px;width:min(430px,52vw);min-height:0}
+#menuLeft{display:flex;flex-direction:column;gap:10px;width:min(430px,52vw);min-height:0;max-height:calc(100dvh - 44px);overflow-y:auto;scrollbar-width:none}
+#menuLeft::-webkit-scrollbar{display:none}
 .brand{display:flex;align-items:baseline;gap:12px;text-shadow:0 2px 18px rgba(0,20,40,.55)}
 .brand h1{margin:0;font-size:clamp(34px,5.2vw,58px);letter-spacing:-.02em;font-weight:800}
 .brand h1 span{color:var(--accent)}
 .badge{background:var(--accent);color:#231600;font-weight:800;border-radius:999px;padding:3px 12px;font-size:15px;transform:translateY(-6px)}
 .sub{margin:-8px 2px 0;color:#eaf4ff;font-size:15.5px;text-shadow:0 1px 10px rgba(0,20,40,.7)}
+#fleetHead{margin:2px 2px 0;color:#fff;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,20,40,.8)}
+#fleet{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.craft{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:7px 10px;backdrop-filter:blur(10px)}
+.craft b{display:block;font-size:13.5px}
+.craft small{color:var(--mut);font-size:11.5px}
+.craft.sel{border-color:var(--accent);background:var(--panel2)}
 #starts{display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding-right:2px;scrollbar-width:none}
 #starts::-webkit-scrollbar{display:none}
 .start{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:8px 15px;backdrop-filter:blur(10px);transition:transform .12s,border-color .12s}
@@ -133,7 +140,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
 <div id="menu">
   <div id="menuLeft">
     <div class="brand"><h1>Fable<span>Flight</span></h1><div class="badge">v49</div></div>
-    <p class="sub">Real Côte d'Azur terrain, takeoff from Cannes Mandelieu, and a synced satellite map. One tap and you fly.</p>
+    <p class="sub">Real Côte d'Azur terrain and a synced satellite map. Choose an aircraft, then fly.</p>
+    <div id="fleetHead">Aircraft</div>
+    <div id="fleet"></div>
     <div id="starts"></div>
     <button id="go">✈&nbsp; Fly</button>
     <div id="loadbar"><div id="loadfill"></div></div>
@@ -272,9 +281,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;heigh
     <div><b>Space / B</b> ground brake &nbsp; <b>C</b> camera &nbsp; <b>M</b> map</div>
     <div><b>Tab</b> panel &nbsp; <b>P / Esc</b> pause &nbsp; <b>R</b> restart &nbsp; <b>H</b> help</div>
   </div>
-  <p style="margin-top:14px">Takeoff: full throttle, rudder A/E to stay on the centreline, at 55 knots gently pull the stick (S or ↓). Landing: aim for 60 knots, flare just before touchdown.</p>
+  <p style="margin-top:14px" id="helpSpeeds">Takeoff: full throttle, rudder A/E to stay on the centreline, at 55 knots gently pull the stick (S or ↓). Landing: aim for 60 knots, flare just before touchdown.</p>
   <div class="row"><button class="primary" id="bCloseHelp">Got it</button></div>
 </div></div>
+<script src="assets/fleet.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1216,6 +1226,42 @@ function buildPlane(cockpit){
  return g.build();
 }
 const planeGeo=buildPlane(false), cockpitGeo=buildPlane(true);
+const fleetGpu={};
+function activeCraft(){return (window.FableFleet&&FableFleet.current)||{id:"light",maxSpd:92,stall:23,rotate:27,landMax:44,cruise:54,thrust:4.6,drag:0.00105,cam:15.5,camMin:8,camMax:46,shadow:12,cockpitY:1,wingX:5.6,wingY:1.9,prop:true,name:"Light aircraft"};}
+function fleetGeo(){
+ const craft=activeCraft();
+ if(!craft.url||!window.FableFleet)return null;
+ const mesh=FableFleet.mesh();
+ if(!mesh)return null;
+ if(!fleetGpu[craft.id]){
+  fleetGpu[craft.id]={pos:makeBuf(mesh.pos),nor:makeBuf(mesh.nor),col:makeBuf(mesh.col),spc:makeBuf(mesh.spc),dat:makeBuf(mesh.dat),idx:makeBuf(mesh.idx,gl.ELEMENT_ARRAY_BUFFER),count:mesh.count,verts:mesh.verts};
+ }
+ return fleetGpu[craft.id];
+}
+function buildFleetMenu(){
+ const box=$("fleet"); if(!box||!window.FableFleet)return;
+ box.innerHTML="";
+ FableFleet.list.forEach(function(craft){
+  const b=document.createElement("button");
+  b.type="button";
+  b.className="craft"+(craft.id===FableFleet.current.id?" sel":"");
+  b.innerHTML="<b>"+craft.name+"</b><small>"+craft.blurb+"</small>";
+  b.onclick=function(){
+   FableFleet.select(craft.id).then(function(){
+    buildFleetMenu();
+    camDist=camDistTarget=activeCraft().cam;
+    camSmooth=null;
+    const help=$("helpSpeeds");
+    if(help){
+     const rotate=Math.round(activeCraft().rotate*1.944);
+     const land=Math.round((activeCraft().landMax-8)*1.944);
+     help.textContent="Takeoff: full throttle, rudder A/E to stay on the centreline, at "+rotate+" knots gently pull the stick (S or ↓). Landing: aim for "+land+" knots, flare just before touchdown.";
+    }
+   }).catch(function(err){showMsg(String(err&&err.message||err),3200);});
+  };
+  box.appendChild(b);
+ });
+}
 const aileronL=controlSurface(-5.28,-3.05,0.38,0.11), aileronR=controlSurface(3.05,5.28,0.38,0.11); // v30 épaisseur aile
 const elevatorGeo=controlSurface(-1.68,1.68,0.40,0.085);
 const rudderGeo=(()=>{const g=new GeoBuilder();
@@ -2200,11 +2246,12 @@ function* buildDecorGen(cx,cz){ // P3 générateur : jamais synchrone dans la fr
 /* ---------- Physique arcade-réaliste ---------- */
 function resetFlight(s){
  const [x,z]=ll2xz(s.lat,s.lon);
- P.x=x;P.z=z;P.y=s.alt;P.hdg=s.hdg;P.pitch=0;P.roll=0;P.spd=s.spd;P.thr=s.thr;
+ P.x=x;P.z=z;P.y=s.alt;P.hdg=s.hdg;P.pitch=0;P.roll=0;P.spd=s.ground?s.spd:Math.max(s.spd,activeCraft().cruise);P.thr=s.thr;
  P.vs=0;P.ground=!!s.ground;P.crashed=false;flightTime=0;
+ camDist=camDistTarget=activeCraft().cam;
  camSmooth=null;orbitReset(true);updateTiles(P.x,P.z,true);buildClouds(P.x,P.z);ensureBdCells(P.x,P.z);if(menuFocus)ensureBdCells(menuFocus[0],menuFocus[1],true,menuFocus[2]); // v35 prefetch depart reel, pas Cannes code en dur
  decorTries=0;decorCenter=[1e9,1e9];decorJob=null;cityDirty=true;vegDirty=true;cityCenter=[1e9,1e9];vegCenter=[1e9,1e9];cityRetryAt=0;vegRetryAt=0;
- showMsg(s.ground?"Full throttle, then pull the stick at 55 knots ✈":"Enjoy the flight over the Côte d'Azur ✈",4200);
+ showMsg(s.ground?"Full throttle, then pull the stick at "+Math.round(activeCraft().rotate*1.944)+" knots ✈":"Enjoy the flight over the Côte d'Azur ✈",4200);
  updateMap(true);
 }
 function stepPhysics(dt){
@@ -2232,12 +2279,13 @@ function stepPhysics(dt){
  if(input.thrUp)P.thr=clamp(P.thr+dt*0.55,0,1);
  if(input.thrDn)P.thr=clamp(P.thr-dt*0.55,0,1);
  // vitesse
- const drag=0.00105*P.spd*P.spd + (P.ground?0.012*P.spd:0);
- let accel=P.thr*4.6-drag-9.81*Math.sin(P.pitch)*(P.ground?0:0.62);
+ const craft=activeCraft();
+ const drag=craft.drag*P.spd*P.spd + (P.ground?0.012*P.spd:0);
+ let accel=P.thr*craft.thrust-drag-9.81*Math.sin(P.pitch)*(P.ground?0:0.62);
  if(P.ground&&P.thr<0.05)accel-=1.6; // roulement
  if(P.ground&&input.brake)accel-=4.2; // frein Espace / B
- P.spd=clamp(P.spd+accel*dt,0,92);
- const stall=!P.ground&&P.spd<23;
+ P.spd=clamp(P.spd+accel*dt,0,craft.maxSpd);
+ const stall=!P.ground&&P.spd<craft.stall;
  if(stall)P.pitch=clamp(P.pitch-dt*0.55,-0.62,0.55);
  const hd=P.hdg*D2R;
  const windMs=W.windKt*0.514, wFrom=W.windFrom*D2R;
@@ -2247,19 +2295,19 @@ function stepPhysics(dt){
  P.x+=(Math.sin(hd)*vh+(P.ground?0:windX))*dt;
  P.z+=(-Math.cos(hd)*vh+(P.ground?0:windZ))*dt;
  let vs=P.spd*Math.sin(P.pitch);
- if(!P.ground)vs-=Math.max(0,26-P.spd)*0.42;         // enfoncement à basse vitesse
+ if(!P.ground)vs-=Math.max(0,activeCraft().stall+3-P.spd)*0.42;         // enfoncement à basse vitesse
  P.y+=vs*dt;
  P.vs=lerp(P.vs,dt>0?(P.y-prevY)/dt:0,0.25);
  const gh=groundHeight(P.x,P.z), gearY=Math.max(gh,0)+1.15;
  if(P.ground){
   P.y=gearY;
-  if(P.spd>27&&pitchIn>0.25){P.ground=false;P.pitch=0.16;showMsg("Takeoff! 🛫",2600);}
+  if(P.spd>activeCraft().rotate&&pitchIn>0.25){P.ground=false;P.pitch=0.16;showMsg("Takeoff! 🛫",2600);}
  }else if(P.y<=gearY){
   const onWater=gh<0.5;
   if(onWater)crash("Forced ditching 🌊","You hit the Mediterranean. Climb again and try once more.");
-  else if(P.vs<-6.5)crash("Impact too hard 💥","Sink rate of "+Math.round(-P.vs*196.85)+" ft/min at touchdown. Flare earlier and aim for 60 knots.");
+  else if(P.vs<-6.5)crash("Impact too hard 💥","Sink rate of "+Math.round(-P.vs*196.85)+" ft/min at touchdown. Flare earlier and aim for "+Math.round((activeCraft().landMax-8)*1.944)+" knots.");
   else if(Math.abs(P.roll)>0.62)crash("Wing strike 💥","Too much bank at touchdown. Level the wings before the flare.");
-  else if(P.spd>44)crash("Too fast 💥",""+Math.round(P.spd*1.944)+" knots at touchdown: the gear did not hold. Aim for 60 knots.");
+  else if(P.spd>activeCraft().landMax)crash("Too fast 💥",""+Math.round(P.spd*1.944)+" knots at touchdown: the gear did not hold. Aim for "+Math.round((activeCraft().landMax-8)*1.944)+" knots.");
   else{P.ground=true;P.y=gearY;P.pitch=0;P.roll=0;
    showMsg(P.vs>-1.6?"Butter landing, well done! 🎉":"Landing successful 🛬",4200);}
  }
@@ -2628,7 +2676,7 @@ function updateHUD(now){
 let camDist=15.5,camDistTarget=15.5,fovDeg=58,fovTarget=58;
 function zoomBy(factor){ // factor>1 = zoomer (rapprocher / resserrer le FOV cockpit)
  if(camMode===1)fovTarget=clamp(fovTarget/factor,38,68);
- else camDistTarget=clamp(camDistTarget/factor,8,46);}
+ else camDistTarget=clamp(camDistTarget/factor,activeCraft().camMin,activeCraft().camMax);}
 $("bZoomIn").onclick=()=>zoomBy(1.3);
 $("bZoomOut").onclick=()=>zoomBy(1/1.3);
 addEventListener("wheel",e=>{if(mode!=="flight")return;e.preventDefault();
@@ -2654,7 +2702,7 @@ function orbitReset(instant){orbAzT=Math.round(orbAzT/360)*360;orbElT=orbDefault
 let orbBtnShown=false;
 function orbSyncBtn(){const show=mode==="flight"&&orbDeviated();
  if(show!==orbBtnShown){orbBtnShown=show;$("bRecenter").classList.toggle("hidden",!show);}}
-$("bRecenter").onclick=()=>{camDistTarget=15.5;orbitReset(true);camSmooth=null;}; // zoom défaut AVANT élévation par défaut
+$("bRecenter").onclick=()=>{camDistTarget=activeCraft().cam;orbitReset(true);camSmooth=null;}; // zoom défaut AVANT élévation par défaut
 function orbDrag(dx,dy,dtMs){ // doigt/souris : droite = caméra vers le flanc droit, haut = au-dessus
  if(camMode!==0||mode!=="flight")return;
  if(orbElT===null){orbElT=orbDefaultEl();orbEl=orbElT;}
@@ -2710,7 +2758,7 @@ canvas.addEventListener("pointermove",e=>{
   const d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])||1,ratio=d/pinchDist0;
   const eff=ratio>=1.03?ratio/1.03:ratio<=0.97?ratio/0.97:1; // P7 deadzone pinch 3 % (0,97-1,03 ignoré, continu aux bornes)
   if(camMode===1)fovTarget=clamp(pinchTarget0/eff,38,68);
-  else camDistTarget=clamp(pinchTarget0/eff,8,46);
+  else camDistTarget=clamp(pinchTarget0/eff,activeCraft().camMin,activeCraft().camMax);
   orbVelAz=0;orbVelEl=0;orbReturning=false;orbLastTouchAt=performance.now(); // P7 orbite verrouillée pendant le pinch
   orbMidX=(v[0][0]+v[1][0])/2;orbMidY=(v[0][1]+v[1][1])/2;}
  else if(pinchPtrs.size===1){orbDrag(e.clientX-orbMidX,e.clientY-orbMidY,dtMs);
@@ -2734,20 +2782,22 @@ function cameraFor(dt){
   const a=menuT*0.045;
   P.x=cx+Math.cos(a)*2100;P.z=cz+Math.sin(a)*2100;P.y=460+Math.sin(menuT*0.11)*60;
   P.hdg=((Math.atan2(-Math.sin(a),-Math.cos(a))*R2D)+360)%360;
-  P.roll=0.30;P.pitch=0;P.spd=54;P.thr=0.72;
-  const eye=[cx+Math.cos(a+0.62)*3350,640,cz+Math.sin(a+0.62)*3350];
-  return{eye,at:[P.x,P.y,P.z],up:[0,1,0]};
+  P.roll=0.18;P.pitch=0;P.spd=activeCraft().cruise;P.thr=0.72;
+  const hd=P.hdg*D2R, fx=Math.sin(hd), fz=-Math.cos(hd);
+  const dist=Math.max(34, activeCraft().cam*1.15);
+  const eye=[P.x-fx*dist+Math.cos(hd)*dist*0.42, P.y+dist*0.28, P.z-fz*dist+Math.sin(hd)*dist*0.42];
+  return{eye,at:[P.x,P.y+1.2,P.z],up:[0,1,0]};
  }
  const hd=P.hdg*D2R,fx=Math.sin(hd),fz=-Math.cos(hd);
  if(camMode===1){ // cockpit
-  const eye=[P.x-fx*0.05,P.y+1.00,P.z-fz*0.05];
+  const eye=[P.x-fx*0.05,P.y+activeCraft().cockpitY,P.z-fz*0.05];
   const at=[P.x+fx*60,P.y+0.78+Math.tan(P.pitch)*60,P.z+fz*60];
   const up=[Math.sin(P.roll)*Math.cos(hd),Math.cos(P.roll),Math.sin(P.roll)*Math.sin(hd)];
   return{eye,at,up};
  }
  if(camMode===2){ // aile
   const rx=Math.cos(hd),rz=Math.sin(hd);
-  const eye=[P.x+rx*5.6,P.y+1.9,P.z+rz*5.6];
+  const eye=[P.x+rx*activeCraft().wingX,P.y+activeCraft().wingY,P.z+rz*activeCraft().wingX];
   return{eye,at:[P.x+fx*40,P.y,P.z+fz*40],up:[0,1,0]};
  }
  // poursuite zoomable + orbite v16 : azimut/élévation autour de l'avion,
@@ -2876,7 +2926,7 @@ function render(now,dt){
  // ombre portée au sol (ancre l'avion, s'estompe avec la hauteur)
  {const gh=Math.max(groundHeight(P.x,P.z),0),agl=P.y-gh;
   if(agl<1500&&mode==="flight"){
-   const sc=12+agl*0.022,alpha=0.58*clamp(1-agl/1100,0.08,1)*clamp(DAY,0.15,1); // ombre prolongée, pénombre douce
+   const sc=activeCraft().shadow+agl*0.022,alpha=0.58*clamp(1-agl/1100,0.08,1)*clamp(DAY,0.15,1); // ombre prolongée, pénombre douce
    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-4,-8);
    const _off=Math.min(agl*Math.hypot(SUN[0],SUN[2])/Math.max(SUN[1],0.30),220),_il=1/(Math.hypot(SUN[0],SUN[2])||1);
@@ -2887,8 +2937,9 @@ function render(now,dt){
  // avion + gouvernes animées (ailerons roulis, profondeur tangage, direction palonnier)
  const model=mMul(mT(P.x,P.y,P.z),mMul(mRY(-P.hdg*D2R),mMul(mRX(P.pitch),mRZ(-P.roll))));
  const cockpitView=camMode===1&&mode==="flight";
- drawGeo(vp,model,cockpitView?cockpitGeo:planeGeo);
- if(!cockpitView){
+ const airliner=fleetGeo();
+ drawGeo(vp,model,cockpitView&&!airliner?cockpitGeo:(airliner||planeGeo));
+ if(!cockpitView&&!airliner){
   const ail=clamp(input.roll,-1,1)*0.42, ele=clamp(input.pitch,-1,1)*0.38, rud=clamp(input.yaw,-1,1)*0.45;
   drawGeo(vp,mMul(model,mMul(mT(0,1.30,-0.30),mRX(ail))),aileronL); // v30 charnière au bord de fuite, fini le gap
   drawGeo(vp,mMul(model,mMul(mT(0,1.30,-0.30),mRX(-ail))),aileronR);
@@ -2899,11 +2950,13 @@ function render(now,dt){
    const rm=mMul(model,mMul(mT(sx*0.062,1.58,3.92),mMul(mRY(sx>0?Math.PI/2:-Math.PI/2),q)));
    drawTexQuad(vp,rm,regTex);}
  }
- const propModel=mMul(model,mMul(mT(0,-0.01,-4.08),mRZ(propAngle)));
- if(!cockpitView&&(P.thr>0.22||P.spd>18)){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.depthMask(false);drawGeo(vp,propModel,propDiscGeo,0.13);gl.depthMask(true);gl.disable(gl.BLEND);
-  drawGeo(vp,propModel,propGeo);}
- else drawGeo(vp,propModel,propGeo);
+ if(activeCraft().prop){
+  const propModel=mMul(model,mMul(mT(0,-0.01,-4.08),mRZ(propAngle)));
+  if(!cockpitView&&(P.thr>0.22||P.spd>18)){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+   gl.depthMask(false);drawGeo(vp,propModel,propDiscGeo,0.13);gl.depthMask(true);gl.disable(gl.BLEND);
+   drawGeo(vp,propModel,propGeo);}
+  else drawGeo(vp,propModel,propGeo);
+ }
  // nuages
  const cloudCount=Math.round(CLOUD_MAX*(0.30+0.70*W.cloud/100)*(quality>=3?(W.cloud>70?1:0.55):quality>=2?(W.cloud>70?1:0.9):1)); // v46 plein cap existant en couvert, CLOUD_MAX inchange // v32 moins epars, max inchange // v27 fort couvert plein max, max inchange
  if(cloudBuf&&cloudCount>0){
@@ -2994,7 +3047,8 @@ function loop(now){
 }
 
 /* ---------- Init ---------- */
-buildStarts();updateMenuMap();
+buildStarts();buildFleetMenu();updateMenuMap();
+if(window.FableFleet){FableFleet.onChange(function(){buildFleetMenu();});FableFleet.preload();}
 {const [x,z]=ll2xz(43.532,6.985);P.x=x;P.z=z;updateTiles(x,z,true);buildClouds(x,z);prefetchStart(selStart);} // v32 menu: depart par defaut parse des l'ouverture
 requestAnimationFrame(loop);
 
